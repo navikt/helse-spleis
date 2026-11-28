@@ -1,6 +1,9 @@
-modul med person-repository for å slette data
+# sykepenger-opprydding-dev
 
-* ment for å rydde opp i dev
+Sletter personer fra Spleis-databasen i dev, slik at testpersoner kan brukes på nytt. Appen kjører bare i dev.
 
+## Integrasjoner
 
-(tekst stjålet fra git, kanskje dette er sant, kanskje det ikke er sant.)
+- **Mottar** `slett_person` fra rapiden.
+- **Sletter** personen og meldingene om personen fra Spleis-databasen.
+- **Sender** `person_slettet` på rapiden når personen er slettet.

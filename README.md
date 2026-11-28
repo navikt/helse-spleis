@@ -2,9 +2,34 @@
 ![Bygg og deploy app](https://github.com/navikt/helse-spleis/workflows/Bygg%20og%20deploy%20app/badge.svg)
 ![Bygg og deploy api](https://github.com/navikt/helse-spleis/workflows/Bygg%20og%20deploy%20api/badge.svg)
 
-## Beskrivelse
+## Hva appen gjør
 
-Tar inn søknader og inntektsmeldinger for en person og foreslår utbetalinger.
+Spleis er kjernen i saksbehandlingen av sykepenger. Appen tar imot søknader og opplysninger fra arbeidsgivere for en person, og setter dem sammen til vedtaksperioder. For hver periode henter Spleis opplysningene den trenger, vurderer vilkårene, beregner sykepengene og lager utbetalingen. Perioden går så til godkjenning, enten automatisk eller hos en saksbehandler i Speil, før utbetalingen sendes til Oppdrag.
+
+Spleis lagrer hver person som ett JSON-dokument i en egen Postgres-database, og behandler alle meldinger om samme person i rekkefølge.
+
+## Apper
+
+| App | Modul | Hva den gjør |
+|---|---|---|
+| spleis | [sykepenger-mediators](sykepenger-mediators) | Behandler meldingene om personene på rapiden |
+| spleis-api | [sykepenger-api](sykepenger-api) | HTTP-API som gir personbildet til Speil og andre apper |
+| spleis-avstemming, spleis-gc, spleis-migrate | [jobs](jobs/README.md) | Jobber som avstemmer personene hver natt, rydder i databasen, migrerer personer og kjører feriepenger |
+| spleis-opprydding-dev | [sykepenger-opprydding-dev](sykepenger-opprydding-dev/README.md) | Sletter testpersoner i dev |
+
+Selve modellen ligger i [sykepenger-model](sykepenger-model), med reglene for blant annet [utbetaling](sykepenger-utbetaling/README.md), økonomi og [tid og perioder](sykepenger-primitiver/README.md) i egne moduler. Modulene som slutter på `-dto` og `sykepenger-serde` lagrer og henter personene fra databasen.
+
+## Integrasjoner
+
+- **Mottar** søknader og opplysninger fra arbeidsgivere fra rapiden, i praksis fra Spedisjon.
+- **Mottar** overstyringer, skjønnsfastsettelser og annulleringer fra saksbehandlerne via Spesialist, og påminnelser fra Spock.
+- **Henter** opplysninger ved å sende behov på rapiden, for eksempel om inntekter, andre ytelser, medlemskap og historikk i Infotrygd. Svarene kommer fra blant annet Sparkel-appene og sp-appene, samlet av Behovsakkumulator.
+- **Sender** perioder til godkjenning hos Spesialist, og utbetalinger og simuleringer til Spenn, som sender dem videre til Oppdrag.
+- **Sender** hendelser om vedtaksperioder, behandlinger, vedtak og utbetalinger på rapiden. Blant annet Spesialist, Spre, Sporbar og Sporing bruker dem.
+- **Sender** subsumsjoner, altså hvilke lovregler som er brukt og med hvilket resultat, på topicen `tbd.subsumsjon.v1`. spre-subsumsjon sender dem videre til etterlevelsestrømmen.
+- **Svarer** gjennom spleis-api på oppslag fra blant annet Speil, Spesialist, Spanner, Sporbar, Spøkelse og sp-appene. spleis-api henter pølsene til Speil fra Spekemat.
+
+Repoet eier også Kafka-topicene rapiden, `tbd.subsumsjon.v1` og `tbd.teknisk.v1`. Feriepengejobben sender behovene sine på `tbd.teknisk.v1`.
 
 ## Regler
 
@@ -29,17 +54,7 @@ Dette forutsetter at det ikke er noen 26 ukers opphold i sykepengeutbetalinger m
 
 ## Personoppslag
 
-`sykepenger-api` eksponerer personsnapshotet via `POST /api/person`.
-
-`POST /api/person` tar `{"fødselsnummer": "12345678910"}` og svarer med personobjektet direkte i bodyen.
-Feil følger RFC 9457 (`application/problem+json`): `400` ved ugyldig fødselsnummer, `401` uten gyldig
-token, `404` når personen ikke finnes, `500` ellers.
-
-Diskriminatoren heter `type`, og verdiene er uten `GraphQL`-prefiks (f.eks. `BeregnetPeriode`).
-Hendelsene bruker sitt eksisterende `type`-felt som diskriminator.
-
-DTO-ene ligger i modulen `sykepenger-api-rest`, mappingen i
-`sykepenger-api/src/main/kotlin/no/nav/helse/spleis/rest/RestMapping.kt`.
+`sykepenger-api` gir personbildet gjennom `POST /api/person`. Typene i svaret ligger i modulen `sykepenger-api-rest`.
 
 ## Migrere JSON til siste skjema
 
@@ -94,7 +109,7 @@ Valgfritt, men lurt er å også bare linte de steder man varit inom.
 Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på GitHub.
 
 ### For NAV-ansatte
-Interne henvendelser kan sendes via Slack i kanalen ![#team-sas-værsågod](https://nav-it.slack.com/archives/C019637N90X).
+Interne henvendelser kan sendes via Slack i kanalen ![#sykepenger-værsågod](https://nav-it.slack.com/archives/C019637N90X).
 
 ### For Øvrige 
 Eksterne henvendelser kan sendes via E-post til tbd(at)nav.no
