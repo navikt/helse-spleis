@@ -1029,7 +1029,10 @@ class Person private constructor(
     internal fun erBehandletIInfotrygd(vedtaksperiode: Periode): Boolean =
         infotrygdhistorikk.harUtbetaltI(vedtaksperiode) || infotrygdhistorikk.harFerieI(vedtaksperiode)
 
-    fun beregnGjenståendeSykedager(infotrygdperioder: List<Infotrygdperiode>): BeregnetMaksdato? {
+    fun beregnGjenståendeSykedager(
+        infotrygdperioder: List<Infotrygdperiode>,
+        regler: MaksimumSykepengedagerregler,
+    ): BeregnetMaksdato? {
         val sisteVedtatteBehandlinger = vedtaksperioder { true }.mapNotNull { it.behandlinger.forrigeVedtak() }
         val utbetalingerIInfotrygd = infotrygdperioder.filterIsInstance<Utbetalingsperiode>()
         val sisteUtbetalteDag =

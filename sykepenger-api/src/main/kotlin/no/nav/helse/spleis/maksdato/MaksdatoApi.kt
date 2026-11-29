@@ -18,12 +18,16 @@ import no.nav.helse.person.infotrygdhistorikk.Friperiode
 import no.nav.helse.person.infotrygdhistorikk.Infotrygdperiode
 import no.nav.helse.person.infotrygdhistorikk.PersonUtbetalingsperiode
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.AndreMedlemmer
+import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.NormalArbeidstaker
+import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.TrygdenBetalerFraFørsteDag
 import java.time.LocalDate
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 private data class MaksdatoRequest(
     val fødselsnummer: String,
     val infotrygdperioder: List<InfotrygdperiodeRequest>,
+    val maksSykepengedager: Int,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -59,6 +63,13 @@ internal fun Application.maksdatoApi(personDao: PersonDao) {
                 val request = call.receive<MaksdatoRequest>()
                 if (request.infotrygdperioder.isEmpty()) throw BadRequestException("infotrygdperioder må ha minst én periode")
                 val infotrygdperioder = request.infotrygdperioder.mapNotNull { it.tilInfotrygdperiode() }
+                val regler =
+                    when (request.maksSykepengedager) {
+                        248 -> NormalArbeidstaker
+                        250 -> AndreMedlemmer
+                        260 -> TrygdenBetalerFraFørsteDag
+                        else -> throw BadRequestException("Ugyldig maksSykepengedager: ${request.maksSykepengedager}")
+                    }
 
                 withContext(Dispatchers.IO) {
                     val serialisertPerson =
@@ -66,7 +77,7 @@ internal fun Application.maksdatoApi(personDao: PersonDao) {
                             ?: throw NotFoundException("Fant ikke person")
                     val person = Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto())
                     val beregnet =
-                        person.beregnGjenståendeSykedager(infotrygdperioder)
+                        person.beregnGjenståendeSykedager(infotrygdperioder, regler)
                             ?: throw NotFoundException("Fant ingen utbetalte dager å beregne gjenstående sykedager fra")
                     call.respond(MaksdatoResponse(beregnet.gjenståendeDager, beregnet.vurdertTilOgMed, beregnet.maksdato))
                 }

@@ -73,6 +73,15 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
         }
 
     @Test
+    fun `250 og 260 sykepengedager gir 2 og 12 flere gjenstående dager enn 248`() =
+        spleisApiTestApplication(testdata = opprettPerson()) {
+            val periode = """{"fom":"2018-02-05","tom":"2018-02-18","type":"UTBETALING"}"""
+
+            assertEquals(GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 2, hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 250)).gjenståendeDager)
+            assertEquals(GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 12, hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 260)).gjenståendeDager)
+        }
+
+    @Test
     fun `refusjon til arbeidsgiver i Infotrygd teller som brukte dager`() =
         spleisApiTestApplication(testdata = opprettPerson()) {
             val svar =
@@ -165,9 +174,11 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
     fun `ugyldig request gir 400`() =
         spleisApiTestApplication(testdata = opprettPerson()) {
             val periode = """{"fom":"2018-02-05","tom":"2018-02-09","type":"UTBETALING"}"""
-            post("""{"fødselsnummer":"$UNG_PERSON_FNR","infotrygdperioder":[]}""", HttpStatusCode.BadRequest)
-            post("""{"fødselsnummer":"$UNG_PERSON_FNR"}""", HttpStatusCode.BadRequest)
-            post("""{"infotrygdperioder":[$periode]}""", HttpStatusCode.BadRequest)
+            post("""{"fødselsnummer":"$UNG_PERSON_FNR","infotrygdperioder":[],"maksSykepengedager":248}""", HttpStatusCode.BadRequest)
+            post("""{"fødselsnummer":"$UNG_PERSON_FNR","maksSykepengedager":248}""", HttpStatusCode.BadRequest)
+            post("""{"infotrygdperioder":[$periode],"maksSykepengedager":248}""", HttpStatusCode.BadRequest)
+            post("""{"fødselsnummer":"$UNG_PERSON_FNR","infotrygdperioder":[$periode]}""", HttpStatusCode.BadRequest)
+            post(infotrygdperioder(periode, maksSykepengedager = 60), HttpStatusCode.BadRequest)
             post(infotrygdperioder("""{"tom":"2018-02-09","type":"UTBETALING"}"""), HttpStatusCode.BadRequest)
             post(infotrygdperioder("""{"fom":"2018-02-05","type":"UTBETALING"}"""), HttpStatusCode.BadRequest)
             post(infotrygdperioder("""{"fom":"2018-02-05","tom":"2018-02-09"}"""), HttpStatusCode.BadRequest)
@@ -178,7 +189,7 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
     fun `ukjent person gir 404`() =
         spleisApiTestApplication {
             post(
-                """{"fødselsnummer":"40440440440","infotrygdperioder":[{"fom":"2018-02-05","tom":"2018-02-09","type":"UTBETALING"}]}""",
+                """{"fødselsnummer":"40440440440","infotrygdperioder":[{"fom":"2018-02-05","tom":"2018-02-09","type":"UTBETALING"}],"maksSykepengedager":248}""",
                 HttpStatusCode.NotFound,
             )
         }
@@ -189,7 +200,7 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
         try {
             applikasjonsservere.kjørTest({}) {
                 val periode = """{"fom":"2018-02-05","tom":"2018-02-09","type":"UTBETALING"}"""
-                val body = """{"fødselsnummer":"40440440440","infotrygdperioder":[$periode]}"""
+                val body = """{"fødselsnummer":"40440440440","infotrygdperioder":[$periode],"maksSykepengedager":248}"""
                 post("/api/maksdato", body, HttpStatusCode.Unauthorized, accessToken = null)
                 post("/api/maksdato", body, HttpStatusCode.Unauthorized, accessToken = issuer.accessToken { withAudience("feil_audience") })
                 post("/api/maksdato", body, HttpStatusCode.NotFound, accessToken = issuer.accessToken())
@@ -208,8 +219,10 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
             }
         }
 
-    private fun infotrygdperioder(vararg perioder: String) =
-        """{"fødselsnummer":"$UNG_PERSON_FNR","infotrygdperioder":[${perioder.joinToString()}]}"""
+    private fun infotrygdperioder(
+        vararg perioder: String,
+        maksSykepengedager: Int = 248,
+    ) = """{"fødselsnummer":"$UNG_PERSON_FNR","infotrygdperioder":[${perioder.joinToString()}],"maksSykepengedager":$maksSykepengedager}"""
 
     private fun vedtaket() =
         eventBus.events

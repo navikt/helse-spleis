@@ -32,7 +32,9 @@ import no.nav.helse.ukedager
 import no.nav.helse.utbetalingstidslinje.Begrunnelse.MinimumSykdomsgrad
 import no.nav.helse.utbetalingstidslinje.Begrunnelse.SykepengedagerOppbrukt
 import no.nav.helse.utbetalingstidslinje.Maksdatoberegning.Companion.TILSTREKKELIG_OPPHOLD_I_SYKEDAGER
+import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.AndreMedlemmer
 import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.NormalArbeidstaker
+import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.TrygdenBetalerFraFørsteDag
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
@@ -70,6 +72,50 @@ internal class MaksdatoberegningTest {
         assertEquals(listOf(5), forbrukteDager)
         assertEquals(listOf(0), gjenståendeDager)
         assertEquals(listOf(23.januar), maksdatoer)
+    }
+
+    @Test
+    fun `andre medlemmer og når trygden betaler fra første dag gir 2 og 12 ukedager senere maksdato enn normal arbeidstaker`() {
+        val tidslinje = tidslinjeOf(16.AP, 10.NAV)
+        listOf(
+            Triple(NormalArbeidstaker, 240, 28.desember),
+            Triple(AndreMedlemmer, 242, 1.januar(2019)),
+            Triple(TrygdenBetalerFraFørsteDag, 252, 15.januar(2019)),
+        ).forEach { (regler, forventetGjenstående, forventetMaksdato) ->
+            tidslinje.utbetalingsavgrenser(UNG_PERSON_FNR_2018, regler = regler)
+            assertEquals(listOf(forventetGjenstående), gjenståendeDager, "regler=$regler")
+            assertEquals(listOf(forventetMaksdato), maksdatoer, "regler=$regler")
+        }
+    }
+
+    @Test
+    fun `60 dager etter fylte 67 år gjelder også når trygden betaler fra første dag`() {
+        val tidslinje = tidslinjeOf(11.NAV, 61.NAVDAGER)
+        val avslåtteDager = tidslinje.utbetalingsavgrenser(PERSON_67_ÅR_11_JANUAR_2018, regler = TrygdenBetalerFraFørsteDag)
+
+        assertEquals(listOf(6.april), avslåtteDager)
+        assertEquals(listOf(0), gjenståendeDager)
+        assertEquals(listOf(5.april), maksdatoer)
+    }
+
+    @Test
+    fun `utbetaling stopper ved 70 år også når trygden betaler fra første dag`() {
+        val tidslinje = tidslinjeOf(11.NAV)
+        val avslåtteDager = tidslinje.utbetalingsavgrenser(PERSON_70_ÅR_10_JANUAR_2018, regler = TrygdenBetalerFraFørsteDag)
+
+        assertEquals(listOf(10.januar, 11.januar), avslåtteDager)
+        assertEquals(listOf(0), gjenståendeDager)
+        assertEquals(listOf(9.januar), maksdatoer)
+    }
+
+    @Test
+    fun `utbetaling stopper ved dødsfall også når trygden betaler fra første dag`() {
+        val tidslinje = tidslinjeOf(16.AP, 10.NAV)
+        val avslåtteDager = tidslinje.utbetalingsavgrenser(UNG_PERSON_FNR_2018, dødsdato = 20.januar, regler = TrygdenBetalerFraFørsteDag)
+
+        assertEquals((21.januar til 26.januar).toList(), avslåtteDager)
+        assertEquals(listOf(0), gjenståendeDager)
+        assertEquals(listOf(20.januar), maksdatoer)
     }
 
     @Test
