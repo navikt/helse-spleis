@@ -61,12 +61,7 @@ internal class MaksdatoberegningTest {
         val avslåtteDager =
             tidslinje.utbetalingsavgrenser(
                 UNG_PERSON_FNR_2018,
-                regler =
-                    object : MaksimumSykepengedagerregler {
-                        override fun maksSykepengedager() = 5
-
-                        override fun maksSykepengedagerOver67() = 5
-                    },
+                regler = MaksimumSykepengedagerregler(maksSykepengedager = 5, maksSykepengedagerOver67 = 5),
             )
         assertEquals((24.januar til 26.januar).utenHelg(), avslåtteDager)
         assertEquals(listOf(5), forbrukteDager)

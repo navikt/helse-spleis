@@ -43,8 +43,8 @@ internal data class Maksdatokontekst(
     internal val forbrukteDager = betalteDager.size
     internal val forbrukteDagerOver67 = betalteDagerOver67.size
 
-    internal val gjenståendeDagerUnder67År = regler.maksSykepengedager() - forbrukteDager
-    internal val gjenståendeDagerOver67År = regler.maksSykepengedagerOver67() - forbrukteDagerOver67
+    internal val gjenståendeDagerUnder67År = regler.maksSykepengedager - forbrukteDager
+    internal val gjenståendeDagerOver67År = regler.maksSykepengedagerOver67 - forbrukteDagerOver67
 
     internal val erDagerUnder67ÅrForbrukte = gjenståendeDagerUnder67År == 0
     internal val erDagerOver67ÅrForbrukte = gjenståendeDagerOver67År == 0

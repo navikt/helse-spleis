@@ -418,12 +418,7 @@ internal abstract class AbstractDslTest {
     private fun regler(
         maksSykedager: Int,
         maksSykedagerOver67: Int = maksSykedager,
-    ): MaksimumSykepengedagerregler =
-        object : MaksimumSykepengedagerregler {
-            override fun maksSykepengedager() = maksSykedager
-
-            override fun maksSykepengedagerOver67() = maksSykedagerOver67
-        }
+    ) = MaksimumSykepengedagerregler(maksSykepengedager = maksSykedager, maksSykepengedagerOver67 = maksSykedagerOver67)
 
     protected fun medJSONPerson(
         filsti: String,
