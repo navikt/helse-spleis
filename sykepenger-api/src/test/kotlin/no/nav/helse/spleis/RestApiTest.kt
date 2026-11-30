@@ -46,6 +46,21 @@ internal class RestApiTest : AbstractApiTest() {
         }
 
     @Test
+    fun `hent serialisert person med fnr`() =
+        blackboxTestApplication(::opprettTestdata) {
+            "/api/serialisert-person".httpPost(HttpStatusCode.OK, mapOf("fødselsnummer" to UNG_PERSON_FNR)) {
+                assertTrue(contains("\"skjæringstidspunkter\""))
+                assertTrue(contains("\"fødselsnummer\":\"$UNG_PERSON_FNR\""))
+            }
+        }
+
+    @Test
+    fun `finner ikke serialisert person`() =
+        blackboxTestApplication(::opprettTestdata) {
+            "/api/serialisert-person".httpPost(HttpStatusCode.NotFound, mapOf("fødselsnummer" to nyttFødselsnummer()))
+        }
+
+    @Test
     fun `personApi krever gyldig access token`() =
         blackboxTestApplication(::opprettTestdata) {
             val body = """{"fødselsnummer": "tullball"}"""

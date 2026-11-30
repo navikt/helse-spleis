@@ -40,6 +40,16 @@ internal fun Application.spannerApi(
                 }
             }
 
+            post("/api/serialisert-person") {
+                val request = call.receive<PersonRequest>()
+                withContext(Dispatchers.IO) {
+                    val serialisertPerson =
+                        personDao.hentPersonFraFnr(request.fødselsnummer.toLong())
+                            ?: throw NotFoundException("Kunne ikke finne person for fødselsnummer")
+                    call.respondText(serialisertPerson.json, ContentType.Application.Json)
+                }
+            }
+
             post("/api/vedtaksperiode/{vedtaksperiodeId}") {
                 val vedtaksperiodeId =
                     call.parameters["vedtaksperiodeId"] ?: throw IllegalArgumentException("Kall Mangler vedtaksperiodeId")
