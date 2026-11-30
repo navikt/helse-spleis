@@ -5,6 +5,7 @@ import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
+import io.ktor.server.routing.routing
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import no.nav.helse.serde.spleisJsonMapperBuilder
@@ -18,6 +19,10 @@ import no.nav.helse.spleis.medlemskap.medlemskapApi
 import no.nav.helse.spleis.opptjening.opptjeningApi
 import no.nav.helse.spleis.rest.personApi
 import no.nav.helse.spleis.rettighetskategori.rettighetskategoriApi
+import no.nav.helse.spleis.tilgang.Personoppslag
+import no.nav.helse.spleis.tilgang.personressurser
+import no.nav.sykepenger.libs.ktor.auth.AzureAdConfig
+import no.nav.sykepenger.libs.ktor.auth.TilgangsgrupperTilTilganger
 import org.slf4j.LoggerFactory
 import tools.jackson.core.util.DefaultIndenter
 import tools.jackson.core.util.DefaultPrettyPrinter
@@ -46,6 +51,9 @@ fun main() {
     val app =
         createApp(
             azureConfig = config.azureConfig,
+            saksbehandlerAzureConfig = config.saksbehandlerAzureConfig,
+            tilgangsgrupper = config.tilgangsgrupper,
+            personoppslag = config.personoppslag,
             spekematClient = config.spekematClient,
             dataSourceProvider = { config.dataSource },
             meterRegistry = meterRegistry,
@@ -55,6 +63,9 @@ fun main() {
 
 internal fun createApp(
     azureConfig: AzureAdAppConfig,
+    saksbehandlerAzureConfig: AzureAdConfig,
+    tilgangsgrupper: TilgangsgrupperTilTilganger,
+    personoppslag: Personoppslag,
     spekematClient: SpekematClient,
     dataSourceProvider: () -> DataSource,
     meterRegistry: PrometheusMeterRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT),
@@ -78,12 +89,16 @@ internal fun createApp(
         ),
     port = port,
     applicationModule = {
-        azureAdAppAuthentication(azureConfig)
+        azureAdAppAuthentication(azureConfig, saksbehandlerAzureConfig, tilgangsgrupper)
         lagApplikasjonsmodul(
             spekematClient = spekematClient,
             dataSourceProvider = dataSourceProvider,
             meterRegistry = meterRegistry,
         )
+        routing {
+            // De første ressursene kommer med navikt/sas-issues#474
+            personressurser(personoppslag) {}
+        }
     },
 )
 

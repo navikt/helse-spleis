@@ -78,7 +78,7 @@ internal class RestApiTest : AbstractApiTest() {
             )
             post("/api/person", body, HttpStatusCode.Unauthorized, accessToken = annenIssuer.accessToken())
             // med gyldig token kommer vi forbi autentiseringen og helt fram til validering av requesten
-            post("/api/person", body, HttpStatusCode.BadRequest, accessToken = issuer.accessToken())
+            post("/api/person", body, HttpStatusCode.BadRequest, accessToken = issuer.apptoken())
         }
 
     @Test

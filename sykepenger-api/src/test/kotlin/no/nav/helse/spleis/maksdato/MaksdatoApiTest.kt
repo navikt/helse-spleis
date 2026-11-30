@@ -23,6 +23,7 @@ import no.nav.helse.person.Person
 import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.spleis.AbstractSpleisApiTest
 import no.nav.helse.spleis.Applikasjonsservere
+import no.nav.helse.spleis.apptoken
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.TestObservatør
 import no.nav.helse.spleis.testhelpers.YrkesaktivitetHendelsefabrikk
@@ -203,7 +204,7 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
                 val body = """{"fødselsnummer":"40440440440","infotrygdperioder":[$periode],"maksSykepengedager":248}"""
                 post("/api/maksdato", body, HttpStatusCode.Unauthorized, accessToken = null)
                 post("/api/maksdato", body, HttpStatusCode.Unauthorized, accessToken = issuer.accessToken { withAudience("feil_audience") })
-                post("/api/maksdato", body, HttpStatusCode.NotFound, accessToken = issuer.accessToken())
+                post("/api/maksdato", body, HttpStatusCode.NotFound, accessToken = issuer.apptoken())
             }
         } finally {
             applikasjonsservere.ryddOpp()

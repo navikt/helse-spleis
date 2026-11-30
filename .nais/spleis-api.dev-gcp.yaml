@@ -26,3 +26,13 @@ spec:
       value: helse-spleis
     - name: SPEKEMAT_SCOPE
       value: api://dev-gcp.tbd.spekemat/.default
+    - name: TILGANGSMASKINEN_SCOPE
+      value: "api://dev-gcp.tilgangsmaskin.populasjonstilgangskontroll/.default"
+    # 0000-CA-Speil-Saksbehandler, 0000-CA-Speil_Lesetilgang
+    - name: TILGANG_LES
+      value: cda797bb-ac3b-4440-b661-2cd5eb3edba0,216b7219-3906-43c5-8e22-03fb74133b42
+    # Grupper som får bruke de eksisterende ressursene med saksbehandlertoken. De har ingen populasjonstilgangskontroll,
+    # så lista skal bare ha gruppene som hadde tilgang fra før. Skal på sikt erstattes av tilgangsmaskinen.
+    # 0000-CA-Speil-Saksbehandler, 0000-CA-Speil_Lesetilgang
+    - name: TILGANG_UTEN_POPULASJONSKONTROLL
+      value: cda797bb-ac3b-4440-b661-2cd5eb3edba0,216b7219-3906-43c5-8e22-03fb74133b42

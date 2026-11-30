@@ -31,6 +31,12 @@ dependencies {
     implementation(libs.ktor.server.auth.jwt) {
         exclude(group = "junit")
     }
+    implementation(libs.sykepenger.libs.ktor.auth)
+    implementation(libs.tbd.access.token.provider.texas)
+    implementation(libs.tbd.person.pseudo.id)
+    implementation(libs.tbd.populasjonstilgangskontroll.provider.api)
+    implementation(libs.tbd.populasjonstilgangskontroll.provider.tilgangsmaskinen)
+    implementation(libs.logback.syslog4j)
 
     testImplementation(testFixtures(project(":sykepenger-primitiver")))
     testImplementation(project(":sykepenger-mediators")) // for å få tilgang på db/migrations-filene
@@ -47,6 +53,7 @@ dependencies {
         exclude(group = "org.wiremock", module = "wiremock")
     }
     testImplementation(libs.wiremock)
+    testImplementation(libs.ktor.server.test.host)
 
     testImplementation(libs.spekemat.fabrikk)
 

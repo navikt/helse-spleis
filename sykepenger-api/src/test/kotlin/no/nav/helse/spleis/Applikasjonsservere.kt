@@ -14,7 +14,13 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import io.mockk.mockk
 import kotlinx.coroutines.*
 import no.nav.helse.spleis.config.AzureAdAppConfig
+import no.nav.helse.spleis.tilgang.FakeAuditlogger
+import no.nav.helse.spleis.tilgang.FakePersonProvider
+import no.nav.helse.spleis.tilgang.FakeTilgangskontroll
+import no.nav.helse.spleis.tilgang.Personoppslag
 import no.nav.helse.testdatabase.TestDataSource
+import no.nav.sykepenger.libs.ktor.auth.AzureAdConfig
+import no.nav.sykepenger.libs.ktor.auth.TilgangsgrupperTilTilganger
 import org.junit.jupiter.api.Assertions
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -42,6 +48,11 @@ private class SuspendableIssuer {
         }
 }
 
+internal const val GRUPPE_UTEN_POPULASJONSKONTROLL = "gruppe-uten-populasjonskontroll"
+
+/** Maskintoken fra Entra ID har alltid `idtyp=app`. */
+internal fun Issuer.apptoken() = accessToken { withClaim("idtyp", "app") }
+
 internal class Applikasjonsservere {
     private val suspendableIssuer = SuspendableIssuer()
     private val azureConfig =
@@ -49,6 +60,7 @@ internal class Applikasjonsservere {
             clientId = "spleis_azure_ad_app_id",
             issuer = suspendableIssuer.issuer.navn,
             jwkProvider = JwkProviderBuilder(suspendableIssuer.issuer.jwksUri().toURL()).build(),
+            grupperUtenPopulasjonskontroll = setOf(GRUPPE_UTEN_POPULASJONSKONTROLL),
         )
     private val appserver by lazy { Applikasjonserver(azureConfig, suspendableIssuer.issuer) }
 
@@ -81,9 +93,19 @@ internal class Applikasjonsservere {
         private lateinit var testDataSource: TestDataSource
         private val registry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
         private val spekematClient = mockk<SpekematClient>()
+        private val tilgangskontroll = FakeTilgangskontroll()
+        private val auditlogger = FakeAuditlogger()
         private val app =
             createApp(
                 azureConfig = azureConfig,
+                saksbehandlerAzureConfig =
+                    AzureAdConfig(
+                        clientId = "spleis_azure_ad_app_id",
+                        issuerUrl = issuer.navn,
+                        jwkProviderUri = issuer.jwksUri().toString(),
+                    ),
+                tilgangsgrupper = TilgangsgrupperTilTilganger(emptySet(), emptySet()),
+                personoppslag = Personoppslag(FakePersonProvider(), tilgangskontroll, auditlogger),
                 spekematClient = spekematClient,
                 dataSourceProvider = { testDataSource.ds },
                 meterRegistry = registry,
@@ -93,7 +115,7 @@ internal class Applikasjonsservere {
         private val testContext by lazy {
             app.start(wait = false)
             val port = runBlocking { app.engine.resolvedConnectors().first().port }
-            BlackboxTestContext(lagHttpklient(port), issuer)
+            BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger)
         }
 
         fun kjørTest(
@@ -138,6 +160,8 @@ internal class Applikasjonsservere {
     internal class BlackboxTestContext(
         val client: HttpClient,
         val issuer: Issuer,
+        val tilgangskontroll: FakeTilgangskontroll,
+        val auditlogger: FakeAuditlogger,
     ) {
         suspend fun post(
             path: String,
@@ -158,7 +182,7 @@ internal class Applikasjonsservere {
             headers: Map<String, String> = emptyMap(),
             testBlock: String.() -> Unit = {},
         ) {
-            val token = issuer.accessToken()
+            val token = issuer.apptoken()
 
             runBlocking {
                 client
@@ -178,7 +202,7 @@ internal class Applikasjonsservere {
             postBody: Map<String, String> = emptyMap(),
             testBlock: String.() -> Unit = {},
         ) {
-            val token = issuer.accessToken()
+            val token = issuer.apptoken()
 
             runBlocking {
                 client

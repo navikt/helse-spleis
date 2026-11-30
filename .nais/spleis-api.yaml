@@ -35,6 +35,9 @@ spec:
       claims:
         extra:
           - NAVident
+  valkey:
+    - instance: personpseudoid
+      access: read
   accessPolicy:
     inbound:
       rules:
@@ -52,6 +55,8 @@ spec:
         - application: logging
           namespace: nais-system
         - application: spekemat
+        - application: populasjonstilgangskontroll
+          namespace: tilgangsmaskin
   observability:
     autoInstrumentation:
       enabled: true
@@ -60,3 +65,6 @@ spec:
       destinations:
         - id: elastic
         - id: loki
+  env:
+    - name: TILGANGSMASKINEN_BASE_URL
+      value: http://populasjonstilgangskontroll.tilgangsmaskin

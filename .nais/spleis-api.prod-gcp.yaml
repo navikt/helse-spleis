@@ -19,6 +19,8 @@ spec:
           - id: f787f900-6697-440d-a086-d5bb56e26a9c # tbd
           - id: c0227409-2085-4eb2-b487-c4ba270986a3 # nais-tbd
           - id: 382f42f4-f46b-40c1-849b-38d6b5a1f639 # sykepenger-spanner
+          - id: c5f26254-c6fa-4942-b81b-5cdff847d3df # 0000-CA-Speil_Lesetilgang
+          - id: 54273224-e40a-4e3d-b3cb-2219603058f9 # speil-riksrevisjonen-lesetilgang
   filesFrom:
     - secret: google-sql-spleis-spleis-spleis-api-e80c8e59
       mountPath: /var/run/secrets/spleis_sql
@@ -27,3 +29,13 @@ spec:
       value: spleis2
     - name: SPEKEMAT_SCOPE
       value: api://prod-gcp.tbd.spekemat/.default
+    - name: TILGANGSMASKINEN_SCOPE
+      value: "api://prod-gcp.tilgangsmaskin.populasjonstilgangskontroll/.default"
+    # speil-brukere, 0000-CA-Speil_Lesetilgang, tbd, speil-riksrevisjonen-lesetilgang
+    - name: TILGANG_LES
+      value: 611669fa-de5c-4dc2-a0e8-6041a019992a,c5f26254-c6fa-4942-b81b-5cdff847d3df,f787f900-6697-440d-a086-d5bb56e26a9c,54273224-e40a-4e3d-b3cb-2219603058f9
+    # Grupper som får bruke de eksisterende ressursene med saksbehandlertoken. De har ingen populasjonstilgangskontroll,
+    # så lista skal bare ha gruppene som hadde tilgang fra før. Skal på sikt erstattes av tilgangsmaskinen.
+    # speil-brukere, tbd, nais-tbd, sykepenger-spanner
+    - name: TILGANG_UTEN_POPULASJONSKONTROLL
+      value: 611669fa-de5c-4dc2-a0e8-6041a019992a,f787f900-6697-440d-a086-d5bb56e26a9c,c0227409-2085-4eb2-b487-c4ba270986a3,382f42f4-f46b-40c1-849b-38d6b5a1f639
