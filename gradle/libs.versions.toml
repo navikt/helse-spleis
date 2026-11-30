@@ -1,5 +1,5 @@
 [versions]
-sykepengerGradlePlugins = "20261029.1945"
+sykepengerGradlePlugins = "20261129.0010"
 rapids-and-rivers = "2026111908531795074794"
 postgres = "42.7.14"
 hikari = "7.1.0"
