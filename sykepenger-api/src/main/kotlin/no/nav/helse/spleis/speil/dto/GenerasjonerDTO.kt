@@ -2,6 +2,7 @@ package no.nav.helse.spleis.speil.dto
 
 import no.nav.helse.dto.AnnulleringskandidatDto
 import no.nav.helse.dto.BeløpstidslinjeDto
+import no.nav.helse.dto.PeriodeDto
 import no.nav.helse.dto.serialisering.SelvstendigFaktaavklartInntektUtDto
 import no.nav.helse.spleis.speil.builders.ISpleisGrunnlag
 import no.nav.helse.spleis.speil.builders.IVilkårsgrunnlagHistorikk
@@ -68,6 +69,8 @@ sealed class SpeilTidslinjeperiode : Comparable<SpeilTidslinjeperiode> {
     abstract val hendelser: Set<UUID>
     abstract val pensjonsgivendeInntekter: List<SelvstendigFaktaavklartInntektUtDto.PensjonsgivendeInntektDto>
     abstract val grunnbeløpsjustertGjennomsnitt: Double?
+    abstract val arbeidsgiverperiode: List<PeriodeDto>?
+    abstract val ventetid: List<PeriodeDto>?
 
     internal open fun registrerBruk(
         vilkårsgrunnlaghistorikk: IVilkårsgrunnlagHistorikk,
@@ -119,6 +122,8 @@ data class UberegnetPeriode(
     override val hendelser: Set<UUID>,
     override val pensjonsgivendeInntekter: List<SelvstendigFaktaavklartInntektUtDto.PensjonsgivendeInntektDto>,
     override val grunnbeløpsjustertGjennomsnitt: Double? = null,
+    override val arbeidsgiverperiode: List<PeriodeDto>? = null,
+    override val ventetid: List<PeriodeDto>? = null,
 ) : SpeilTidslinjeperiode() {
     override fun toString(): String = "${fom.format()}-${tom.format()} - $periodetilstand"
 
@@ -166,6 +171,8 @@ data class BeregnetPeriode(
     override val grunnbeløpsjustertGjennomsnitt: Double? = null,
     val graderteAndreYtelserVersjon: UUID? = null,
     val grunnlagForLøpendeVilkårId: UUID? = null,
+    override val arbeidsgiverperiode: List<PeriodeDto>? = null,
+    override val ventetid: List<PeriodeDto>? = null,
 ) : SpeilTidslinjeperiode() {
     override fun registrerBruk(
         vilkårsgrunnlaghistorikk: IVilkårsgrunnlagHistorikk,
@@ -221,6 +228,8 @@ data class AnnullertPeriode(
     override val sammenslåttTidslinje: List<SammenslåttDag> = emptyList() // feltet gir ikke mening for annullert periode
     override val erForkastet = true
     override val skjæringstidspunkt = fom // feltet gir ikke mening for annullert periode
+    override val arbeidsgiverperiode: List<PeriodeDto>? = null
+    override val ventetid: List<PeriodeDto>? = null
     override val periodetype =
         Tidslinjeperiodetype.FØRSTEGANGSBEHANDLING // feltet gir ikke mening for annullert periode
 

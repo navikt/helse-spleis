@@ -2,6 +2,7 @@ package no.nav.helse.spleis.speil.builders
 
 import no.nav.helse.dto.*
 import no.nav.helse.dto.BeløpstidslinjeDto.BeløpstidslinjeperiodeDto
+import no.nav.helse.dto.deserialisering.YrkesaktivitetstypeDto
 import no.nav.helse.dto.serialisering.*
 import no.nav.helse.forrigeDag
 import no.nav.helse.mapWithNext
@@ -134,6 +135,8 @@ internal class SpeilGenerasjonerBuilder(
                     ?.beløp
                     ?.årlig
                     ?.beløp,
+            arbeidsgiverperiode = sisteEndring.arbeidsgiverperiode(),
+            ventetid = sisteEndring.ventetid(),
             periodetilstand =
                 periodetilstand ?: generasjon.avsluttet?.let { Periodetilstand.IngenUtbetaling } ?: when (vedtaksperiode.tilstand) {
                     is VedtaksperiodetilstandDto.AVVENTER_REVURDERING_TIL_UTBETALING -> Periodetilstand.VenterPåAnnenPeriode
@@ -228,8 +231,16 @@ internal class SpeilGenerasjonerBuilder(
                     ?.beløp,
             graderteAndreYtelserVersjon = sisteEndring.graderteAndreYtelserId,
             grunnlagForLøpendeVilkårId = sisteEndring.grunnlagForLøpendeVilkårId,
+            arbeidsgiverperiode = sisteEndring.arbeidsgiverperiode(),
+            ventetid = sisteEndring.ventetid(),
         )
     }
+
+    private fun BehandlingendringUtDto.arbeidsgiverperiode() =
+        dagerUtenNavAnsvar.dager.takeIf { arbeidsgiverUtDto.yrkesaktivitetstype == YrkesaktivitetstypeDto.ARBEIDSTAKER }
+
+    private fun BehandlingendringUtDto.ventetid() =
+        dagerUtenNavAnsvar.dager.takeIf { arbeidsgiverUtDto.yrkesaktivitetstype == YrkesaktivitetstypeDto.SELVSTENDIG }
 
     private fun mapAnnullertPeriode(
         vedtaksperiode: VedtaksperiodeUtDto,

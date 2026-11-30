@@ -589,6 +589,13 @@
                             ],
                             "graderteAndreYtelserVersjon": null,
                             "grunnlagForLøpendeVilkårId": null,
+                            "arbeidsgiverperiode": [
+                                {
+                                    "fom": "2018-01-01",
+                                    "tom": "2018-01-16"
+                                }
+                            ],
+                            "ventetid": null,
                             "inntektstype": "EnArbeidsgiver"
                         }
                     ],

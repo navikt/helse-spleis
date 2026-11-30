@@ -5,6 +5,7 @@ import no.nav.helse.april
 import no.nav.helse.august
 import no.nav.helse.desember
 import no.nav.helse.dto.InntektDto
+import no.nav.helse.dto.PeriodeDto
 import no.nav.helse.dto.InntektbeløpDto.DagligDouble
 import no.nav.helse.dto.InntektbeløpDto.DagligInt
 import no.nav.helse.dto.InntektbeløpDto.MånedligDouble
@@ -58,6 +59,7 @@ import no.nav.helse.spleis.speil.dto.Tidslinjeperiodetype.FORLENGELSE
 import no.nav.helse.spleis.speil.dto.Tidslinjeperiodetype.FØRSTEGANGSBEHANDLING
 import no.nav.helse.spleis.speil.dto.UberegnetPeriode
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus
+import no.nav.helse.spleis.speil.dto.UtbetalingstidslinjedagType
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.GodkjentUtenUtbetaling
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.IkkeGodkjent
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.Overført
@@ -73,6 +75,7 @@ import no.nav.helse.økonomi.Inntekt.Companion.daglig
 import no.nav.helse.økonomi.Inntekt.Companion.årlig
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -91,6 +94,64 @@ internal class SpeilBehandlingerBuilderTest : AbstractSpeilBuilderTest() {
                 this.annullertPeriode(0).also {
                     assertEquals(TilAnnullering, it.periodetilstand)
                 }
+            }
+        }
+    }
+
+    @Test
+    fun `uberegnet periode viser arbeidsgiverperioden`() {
+        håndterSøknad(januar)
+        generasjoner(a1) {
+            0.generasjon {
+                uberegnetPeriode(0).also {
+                    assertEquals(AvventerInntektsopplysninger, it.periodetilstand)
+                    assertEquals(listOf(PeriodeDto(1.januar, 16.januar)), it.arbeidsgiverperiode)
+                    assertNull(it.ventetid)
+                    assertTrue(
+                        it.sammenslåttTidslinje.none { dag ->
+                            dag.utbetalingstidslinjedagtype == UtbetalingstidslinjedagType.ArbeidsgiverperiodeDag
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `beregnet periode viser arbeidsgiverperioden`() {
+        nyttVedtak(1.januar, 31.januar)
+        generasjoner(a1) {
+            0.generasjon {
+                val periode = beregnetPeriode(0)
+                assertEquals(listOf(PeriodeDto(1.januar, 16.januar)), periode.arbeidsgiverperiode)
+                assertNull(periode.ventetid)
+            }
+        }
+    }
+
+    @Test
+    fun `uberegnet periode med annet skjæringstidspunkt har arbeidsgiverperioden fra tidligere periode`() {
+        nyttVedtak(1.januar, 31.januar)
+        håndterSøknad(5.februar til 28.februar)
+        håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), vedtaksperiode = 2)
+        generasjoner(a1) {
+            0.generasjon {
+                val periodeMedAnnetSkjæringstidspunkt = perioder.single { it.fom == 5.februar }
+                assertTrue(periodeMedAnnetSkjæringstidspunkt is UberegnetPeriode)
+                assertEquals(5.februar, periodeMedAnnetSkjæringstidspunkt.skjæringstidspunkt)
+                assertEquals(listOf(PeriodeDto(1.januar, 16.januar)), periodeMedAnnetSkjæringstidspunkt.arbeidsgiverperiode)
+            }
+        }
+    }
+
+    @Test
+    fun `uberegnet selvstendig periode viser ventetiden`() {
+        håndterSøknadSelvstendig(1.januar til 31.januar, 1.januar til 16.januar)
+        generasjoner(organisasjonsnummer = selvstendig) {
+            0.generasjon {
+                val periode = uberegnetPeriode(0)
+                assertEquals(listOf(PeriodeDto(1.januar, 16.januar)), periode.ventetid)
+                assertNull(periode.arbeidsgiverperiode)
             }
         }
     }

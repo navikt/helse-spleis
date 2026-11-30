@@ -174,6 +174,11 @@ data class ApiDag(
     val vurderingerAvLøpendeVilkår: List<ApiVurderingAvLøpendeVilkår>,
 )
 
+data class ApiDatoperiode(
+    val fom: LocalDate,
+    val tom: LocalDate,
+)
+
 data class ApiVurderingAvLøpendeVilkår(
     val vilkår: ApiLøpendeVilkår,
     val vurderingId: UUID,
@@ -212,6 +217,8 @@ sealed interface ApiTidslinjeperiode {
     val skjaeringstidspunkt: LocalDate
     val pensjonsgivendeInntekter: List<ApiPensjonsgivendeInntekt>
     val grunnbeløpsjustertGjennomsnitt: BigDecimal?
+    val arbeidsgiverperiode: List<ApiDatoperiode>?
+    val ventetid: List<ApiDatoperiode>?
 }
 
 data class ApiUberegnetPeriode(
@@ -229,6 +236,8 @@ data class ApiUberegnetPeriode(
     override val hendelser: List<ApiHendelse>,
     override val pensjonsgivendeInntekter: List<ApiPensjonsgivendeInntekt>,
     override val grunnbeløpsjustertGjennomsnitt: BigDecimal? = null,
+    override val arbeidsgiverperiode: List<ApiDatoperiode>? = null,
+    override val ventetid: List<ApiDatoperiode>? = null,
 ) : ApiTidslinjeperiode {
     override val inntektstype: ApiInntektstype get() = ApiInntektstype.EnArbeidsgiver
 }
@@ -258,6 +267,8 @@ data class ApiBeregnetPeriode(
     override val grunnbeløpsjustertGjennomsnitt: BigDecimal? = null,
     val graderteAndreYtelserVersjon: UUID? = null,
     val grunnlagForLøpendeVilkårId: UUID? = null,
+    override val arbeidsgiverperiode: List<ApiDatoperiode>? = null,
+    override val ventetid: List<ApiDatoperiode>? = null,
 ) : ApiTidslinjeperiode {
     override val inntektstype: ApiInntektstype get() = ApiInntektstype.EnArbeidsgiver
 }

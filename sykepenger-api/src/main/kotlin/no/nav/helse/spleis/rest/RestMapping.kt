@@ -1,12 +1,14 @@
 package no.nav.helse.spleis.rest
 
 import no.nav.helse.dto.AnnulleringskandidatDto
+import no.nav.helse.dto.PeriodeDto
 import no.nav.helse.dto.serialisering.SelvstendigFaktaavklartInntektUtDto
 import no.nav.helse.spleis.dto.HendelseDTO
 import no.nav.helse.spleis.dto.HendelsetypeDto
 import no.nav.helse.spleis.rest.dto.ApiAnnulleringskandidat
 import no.nav.helse.spleis.rest.dto.ApiBegrunnelse
 import no.nav.helse.spleis.rest.dto.ApiDag
+import no.nav.helse.spleis.rest.dto.ApiDatoperiode
 import no.nav.helse.spleis.rest.dto.ApiHendelse
 import no.nav.helse.spleis.rest.dto.ApiInfotrygdVilkarsgrunnlag
 import no.nav.helse.spleis.rest.dto.ApiInntektFraAOrdningen
@@ -403,6 +405,8 @@ internal fun mapTidslinjeperiode(
             hendelser = periode.hendelser.tilHendelseDto(hendelser),
             pensjonsgivendeInntekter = mapPensjonsgivendeInntekter(periode.pensjonsgivendeInntekter),
             grunnbeløpsjustertGjennomsnitt = periode.grunnbeløpsjustertGjennomsnitt?.let(::BigDecimal),
+            arbeidsgiverperiode = periode.arbeidsgiverperiode?.tilApiDatoperioder(),
+            ventetid = periode.ventetid?.tilApiDatoperioder(),
         )
 }
 
@@ -434,7 +438,11 @@ private fun mapBeregnetPeriode(
     grunnbeløpsjustertGjennomsnitt = periode.grunnbeløpsjustertGjennomsnitt?.let(::BigDecimal),
     graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
     grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
+    arbeidsgiverperiode = periode.arbeidsgiverperiode?.tilApiDatoperioder(),
+    ventetid = periode.ventetid?.tilApiDatoperioder(),
 )
+
+private fun List<PeriodeDto>.tilApiDatoperioder() = map { ApiDatoperiode(it.fom, it.tom) }
 
 private fun mapAnnulleringskandidater(annulleringskandidater: List<AnnulleringskandidatDto>) =
     annulleringskandidater.map {
