@@ -39,15 +39,11 @@ internal data class ArbeidsgiverInntektsopplysning(
             "Hva holder du på med? Du skal ikke sende inntekter med kilde ${arbeidstakerFaktaavklartInntekt.inntektsopplysningskilde::class.simpleName} hit!"
         }
 
-        if (this.orgnummer != organisasjonsnummer) return Utfall.Uendret(this)
-
-        // Samme inntekt vi allerede har lagt til grunn
-        if (this.faktaavklartInntekt.id == arbeidstakerFaktaavklartInntekt.id) return Utfall.Uendret(this)
+        if (!skalBytteUtInntekt(organisasjonsnummer, førsteFraværsdag, skjæringstidspunkt, arbeidstakerFaktaavklartInntekt)) {
+            return Utfall.Uendret(this)
+        }
 
         val liggerSkattTilGrunnNå = this.faktaavklartInntekt.inntektsopplysningskilde is Arbeidstakerinntektskilde.AOrdningen
-
-        // Om arbeidsgiver er syk i annen måned enn skjæringstidspunktet og det ligger skatt til grunn skal vi beholde skatt.
-        if (førsteFraværsdag.yearMonth != skjæringstidspunkt.yearMonth && liggerSkattTilGrunnNå) return Utfall.Uendret(this)
 
         // Samme beløp som vi allerede har, men nå går fra å ha lagt skatt til grunn til å ha lagt arbeidsgivers inntekt til grunn
         if (omregnetÅrsinntekt.beløp == arbeidstakerFaktaavklartInntekt.inntektsdata.beløp && liggerSkattTilGrunnNå) {
@@ -69,6 +65,23 @@ internal data class ArbeidsgiverInntektsopplysning(
                 skjønnsmessigFastsatt = null,
             ),
         )
+    }
+
+    internal fun skalBytteUtInntekt(
+        organisasjonsnummer: String,
+        førsteFraværsdag: LocalDate,
+        skjæringstidspunkt: LocalDate,
+        arbeidstakerFaktaavklartInntekt: ArbeidstakerFaktaavklartInntekt,
+    ): Boolean {
+        if (this.orgnummer != organisasjonsnummer) return false
+
+        // Samme inntekt vi allerede har lagt til grunn
+        if (this.faktaavklartInntekt.id == arbeidstakerFaktaavklartInntekt.id) return false
+
+        val liggerSkattTilGrunnNå = this.faktaavklartInntekt.inntektsopplysningskilde is Arbeidstakerinntektskilde.AOrdningen
+
+        // Om arbeidsgiver er syk i annen måned enn skjæringstidspunktet og det ligger skatt til grunn skal vi beholde skatt.
+        return førsteFraværsdag.yearMonth == skjæringstidspunkt.yearMonth || !liggerSkattTilGrunnNå
     }
 
     private fun håndterKorrigerteInntekter(korrigerteInntekter: List<KorrigertArbeidsgiverInntektsopplysning>): Utfall {

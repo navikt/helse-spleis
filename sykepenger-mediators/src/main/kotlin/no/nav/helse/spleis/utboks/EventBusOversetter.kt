@@ -38,6 +38,7 @@ internal class EventBusOversetter(
                     is EventSubscription.OverlappendeInfotrygdperioder -> mapOverlappendeInfotrygdperioder(event)
                     is EventSubscription.PlanlagtAnnulleringEvent -> mapPlanlagtAnnullering(event) // ✅ Legger kun til organisasjonsnummer når det er Arbeidstaker
                     is EventSubscription.SkatteinntekterLagtTilGrunnEvent -> mapSkatteinntekterLagtTilGrunn(event) // ✅ Er arbeidstaker-spesifikk
+                    is EventSubscription.KorrigertInntektsmeldingEvent -> mapKorrigertInntektsmelding(event) // ✅ Er arbeidstaker-spesifikk
                     is EventSubscription.SykefraværstilfelleIkkeFunnet -> mapSykefraværstilfelleIkkeFunnet(event) // ✅ Meldingen er på person-nivå, så den er grei
                     is EventSubscription.SøknadHåndtertEvent -> mapSøknadHåndtert(event) // ✅ Legger kun til organisasjonsnummer når det er Arbeidstaker
                     is EventSubscription.TrengerArbeidsgiveropplysningerEvent -> mapTrengerArbeidsgiveropplysninger(event) // ✅ Er arbeidstaker-spesifikk
@@ -1284,6 +1285,16 @@ internal class EventBusOversetter(
                             "beløp" to it.beløp,
                         )
                     },
+            ),
+        )
+
+    private fun mapKorrigertInntektsmelding(event: EventSubscription.KorrigertInntektsmeldingEvent): Utboksmelding =
+        utgåendeSomBeholdesEtterSending(
+            "korrigert_inntektsmelding",
+            mapOf(
+                "skjæringstidspunkt" to event.skjæringstidspunkt,
+                "orgnummer" to event.arbeidstaker.organisasjonsnummer,
+                "inntektsmeldingMeldingsreferanseId" to event.inntektsmeldingMeldingsreferanseId,
             ),
         )
 

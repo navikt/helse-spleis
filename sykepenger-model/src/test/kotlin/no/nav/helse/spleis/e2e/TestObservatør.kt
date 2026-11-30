@@ -43,6 +43,7 @@ internal class TestObservatør(
     val inntektsmeldingIkkeHåndtert = mutableListOf<InntektsmeldingId>()
     val inntektsmeldingHåndtert: MutableList<Pair<InntektsmeldingId, VedtaksperiodeId>> = other?.inntektsmeldingHåndtert ?: mutableListOf()
     val skatteinntekterLagtTilGrunnEventer = mutableListOf<EventSubscription.SkatteinntekterLagtTilGrunnEvent>()
+    val korrigertInntektsmeldingEventer = mutableListOf<EventSubscription.KorrigertInntektsmeldingEvent>()
     val søknadHåndtert = mutableListOf<Pair<UUID, UUID>>()
     val vedtaksperiodeAnnullertEventer = mutableListOf<EventSubscription.VedtaksperiodeAnnullertEvent>()
     val vedtaksperiodeOpprettetEventer = mutableListOf<EventSubscription.VedtaksperiodeOpprettet>()
@@ -285,6 +286,10 @@ internal class TestObservatør(
 
     override fun skatteinntekterLagtTilGrunn(event: EventSubscription.SkatteinntekterLagtTilGrunnEvent) {
         skatteinntekterLagtTilGrunnEventer.add(event)
+    }
+
+    override fun korrigertInntektsmelding(event: EventSubscription.KorrigertInntektsmeldingEvent) {
+        korrigertInntektsmeldingEventer.add(event)
     }
 
     override fun søknadHåndtert(event: EventSubscription.SøknadHåndtertEvent) {

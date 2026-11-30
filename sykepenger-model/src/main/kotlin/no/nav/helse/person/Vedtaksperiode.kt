@@ -507,6 +507,8 @@ internal class Vedtaksperiode private constructor(
                 yrkesaktivitet.arbeidstakerFaktaavklarteInntekter(skjæringstidspunkt),
             ) { "La akkurat til inntekt på skjæringstidspunktet, jo" }
 
+        publiserKorrigertInntektsmelding(eventBus, gammeltGrunnlag, arbeidstakerFaktaavklarteInntekter)
+
         val nyttGrunnlag =
             gammeltGrunnlag.håndterArbeidstakerFaktaavklartInntekt(
                 organisasjonsnummer = yrkesaktivitet.organisasjonsnummer,
@@ -517,6 +519,28 @@ internal class Vedtaksperiode private constructor(
         person.lagreVilkårsgrunnlag(nyttGrunnlag)
         aktivitetsloggMedVedtaksperiodekontekst.varsel(RV_IM_4)
         return Revurderingseventyr.korrigertInntektsmeldingInntektsopplysninger(inntektsmelding, skjæringstidspunkt, skjæringstidspunkt)
+    }
+
+    private fun publiserKorrigertInntektsmelding(
+        eventBus: EventBus,
+        gammeltGrunnlag: VilkårsgrunnlagHistorikk.KomplettVilkårsgrunnlag,
+        arbeidstakerFaktaavklarteInntekter: ArbeidstakerFaktaavklarteInntekter,
+    ) {
+        val besteInntekt = arbeidstakerFaktaavklarteInntekter.besteInntekt().faktaavklartInntekt
+        val skalBytteUtInntekt =
+            gammeltGrunnlag.skalBytteUtInntekt(
+                organisasjonsnummer = yrkesaktivitet.organisasjonsnummer,
+                førsteFraværsdag = arbeidstakerFaktaavklarteInntekter.førsteFraværsdag,
+                arbeidstakerFaktaavklartInntekt = besteInntekt,
+            )
+        if (!skalBytteUtInntekt) return
+        eventBus.korrigertInntektsmelding(
+            EventSubscription.KorrigertInntektsmeldingEvent(
+                arbeidstaker = yrkesaktivitet.yrkesaktivitetstype.somArbeidstakerOrThrow,
+                skjæringstidspunkt = skjæringstidspunkt,
+                inntektsmeldingMeldingsreferanseId = besteInntekt.inntektsdata.hendelseId.id,
+            ),
+        )
     }
 
     private fun lagreInntektsmeldingInntektPåBehandling(
@@ -1180,6 +1204,8 @@ internal class Vedtaksperiode private constructor(
             checkNotNull(
                 yrkesaktivitet.arbeidstakerFaktaavklarteInntekter(skjæringstidspunkt),
             ) { "La akkurat til inntekt på skjæringstidspunktet, jo" }
+
+        publiserKorrigertInntektsmelding(eventBus, grunnlag, arbeidstakerFaktaavklarteInntekter)
 
         val nyttGrunnlag =
             grunnlag.håndterArbeidstakerFaktaavklartInntekt(

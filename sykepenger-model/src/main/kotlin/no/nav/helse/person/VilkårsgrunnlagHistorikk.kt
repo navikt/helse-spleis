@@ -278,6 +278,15 @@ internal class VilkårsgrunnlagHistorikk private constructor(
             }
         }
 
+        internal fun skalBytteUtInntekt(
+            organisasjonsnummer: String,
+            førsteFraværsdag: LocalDate,
+            arbeidstakerFaktaavklartInntekt: ArbeidstakerFaktaavklartInntekt,
+        ): Boolean {
+            if (this !is Grunnlagsdata) return false
+            return inntektsgrunnlag.skalBytteUtInntekt(organisasjonsnummer, førsteFraværsdag, arbeidstakerFaktaavklartInntekt)
+        }
+
         internal fun håndterKorrigerteInntekter(
             hendelse: OverstyrArbeidsgiveropplysninger,
         ): Pair<Grunnlagsdata, List<EndretArbeidsgiver>>? {

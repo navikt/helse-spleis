@@ -164,6 +164,12 @@ interface EventSubscription {
         )
     }
 
+    data class KorrigertInntektsmeldingEvent(
+        val arbeidstaker: Behandlingsporing.Yrkesaktivitet.Arbeidstaker,
+        val skjæringstidspunkt: LocalDate,
+        val inntektsmeldingMeldingsreferanseId: UUID,
+    ) : Event
+
     data class TrengerInntektsmeldingReplayEvent(
         val opplysninger: TrengerArbeidsgiveropplysninger,
     ) : Event
@@ -928,6 +934,8 @@ interface EventSubscription {
     fun inntektsmeldingHåndtert(event: InntektsmeldingHåndtertEvent) {}
 
     fun skatteinntekterLagtTilGrunn(event: SkatteinntekterLagtTilGrunnEvent) {}
+
+    fun korrigertInntektsmelding(event: KorrigertInntektsmeldingEvent) {}
 
     fun søknadHåndtert(event: SøknadHåndtertEvent) {}
 

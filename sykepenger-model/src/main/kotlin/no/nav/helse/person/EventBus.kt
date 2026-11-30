@@ -221,6 +221,11 @@ class EventBus {
         observers.forEach { it.skatteinntekterLagtTilGrunn(skatteinntekterLagtTilGrunnEvent) }
     }
 
+    internal fun korrigertInntektsmelding(event: EventSubscription.KorrigertInntektsmeldingEvent) {
+        _events.add(event)
+        observers.forEach { it.korrigertInntektsmelding(event) }
+    }
+
     internal fun emitSøknadHåndtert(
         meldingsreferanseId: UUID,
         vedtaksperiodeId: UUID,

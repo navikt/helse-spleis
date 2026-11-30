@@ -254,6 +254,19 @@ internal class Inntektsgrunnlag(
         }
     }
 
+    internal fun skalBytteUtInntekt(
+        organisasjonsnummer: String,
+        førsteFraværsdag: LocalDate,
+        arbeidstakerFaktaavklartInntekt: ArbeidstakerFaktaavklartInntekt,
+    ) = arbeidsgiverInntektsopplysninger.any {
+        it.skalBytteUtInntekt(
+            organisasjonsnummer = organisasjonsnummer,
+            førsteFraværsdag = førsteFraværsdag,
+            skjæringstidspunkt = skjæringstidspunkt,
+            arbeidstakerFaktaavklartInntekt = arbeidstakerFaktaavklartInntekt,
+        )
+    }
+
     internal fun håndterKorrigerteInntekter(hendelse: OverstyrArbeidsgiveropplysninger): Utfall {
         val arbeidsgiverInntektsopplysningerUtfall =
             arbeidsgiverInntektsopplysninger.håndterKorrigerteInntekter(
