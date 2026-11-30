@@ -20,11 +20,13 @@ import no.nav.helse.hendelser.til
 import no.nav.helse.inspectors.inspektør
 import no.nav.helse.januar
 import no.nav.helse.person.EventSubscription
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.aktivitetslogg.Varselkode.RV_SØ_8
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING
 import no.nav.helse.serde.tilPersonData
 import no.nav.helse.serde.tilSerialisertPerson
 import no.nav.helse.spleis.e2e.AktivitetsloggFilter.Companion.filter
+import no.nav.helse.spleis.e2e.enesteGodkjenningsbehovSomFølgeAv
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -155,7 +157,8 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
         a1 {
             tilYtelser(januar)
             håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(førsteGrunnlag))
-            håndterSimulering(1.vedtaksperiode)
+            val førsteGodkjenning = enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) { håndterSimulering(1.vedtaksperiode) }
+            assertEquals(førsteGrunnlag, førsteGodkjenning.event.grunnlagForLøpendeVilkårId)
             assertEquals(listOf(førsteGrunnlag), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
 
             håndterPåminnelse(
@@ -163,7 +166,12 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
                 AVVENTER_GODKJENNING,
                 flagg = setOf("ønskerReberegning"),
             )
-            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(andreGrunnlag))
+            val andreGodkjenning =
+                enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) {
+                    håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(andreGrunnlag))
+                    håndterSimulering(1.vedtaksperiode)
+                }
+            assertEquals(andreGrunnlag, andreGodkjenning.event.grunnlagForLøpendeVilkårId)
             assertEquals(listOf(andreGrunnlag), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
     }
@@ -177,7 +185,12 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
             håndterSimulering(1.vedtaksperiode)
 
             håndterPåminnelse(1.vedtaksperiode, AVVENTER_GODKJENNING, flagg = setOf("ønskerReberegning"))
-            håndterYtelser(1.vedtaksperiode)
+            val godkjenning =
+                enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) {
+                    håndterYtelser(1.vedtaksperiode)
+                    håndterSimulering(1.vedtaksperiode)
+                }
+            assertEquals(grunnlagId, godkjenning.event.grunnlagForLøpendeVilkårId)
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
     }
@@ -231,7 +244,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
     ) = Avslagsdager(
         vurderteDager = emptyList(),
         avslagsdager = emptyList(),
-        grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
+        grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId),
         varsler = varsler.map { Avslagsdager.Varsel(it, RV_SØ_8) },
     )
 }

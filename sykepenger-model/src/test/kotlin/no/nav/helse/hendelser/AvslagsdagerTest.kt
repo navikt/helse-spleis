@@ -3,6 +3,7 @@ package no.nav.helse.hendelser
 import no.nav.helse.januar
 import no.nav.helse.person.Avslagstidslinje
 import no.nav.helse.person.Avslagstidslinje.Avslagsdag
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår.IkkeOppfylt
@@ -28,7 +29,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering1, 2.januar, IkkeOppfylt), vurdertDag(vurdering1, 3.januar, Oppfylt)),
                 avslagsdager = listOf(avslagsdag(3.januar)),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -44,7 +45,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering2, 9.januar, IkkeOppfylt)),
                 avslagsdager = listOf(avslagsdag(9.januar)),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -62,7 +63,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering1, 2.januar, IkkeOppfylt), vurdertDag(vurdering1, 20.januar, IkkeOppfylt)),
                 avslagsdager = listOf(avslagsdag(2.januar), avslagsdag(20.januar)),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -79,7 +80,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering1, 1.januar, IkkeOppfylt)),
                 avslagsdager = listOf(avslagsdag(1.januar)),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -95,7 +96,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering1, 2.januar, Oppfylt)),
                 avslagsdager = emptyList(),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -111,7 +112,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering1, 1.januar, Oppfylt)),
                 avslagsdager = emptyList(),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 
@@ -131,7 +132,7 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 listOf(vurdertDag(vurdering2, 9.januar, Oppfylt), vurdertDag(vurdering2, 10.januar, IkkeOppfylt)),
                 avslagsdager = listOf(avslagsdag(10.januar)),
-                grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                 varsler = emptyList(),
             )
 

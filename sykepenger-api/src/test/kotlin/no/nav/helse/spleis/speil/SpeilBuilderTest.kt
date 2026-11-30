@@ -18,6 +18,7 @@ import no.nav.helse.juni
 import no.nav.helse.mai
 import no.nav.helse.mars
 import no.nav.helse.november
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
 import no.nav.helse.person.VurderingAvLøpendeVilkår
@@ -240,7 +241,7 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
                         vurdertDag(23.januar, oppfylt, UtfallAvLøpendeVilkår.Oppfylt),
                     ),
                     avslagsdager = listOf(Avslagsdager.Avslagsdag(22.januar, LøpendeVilkår.Oppholdskrav)),
-                    grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                    grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                     varsler = emptyList(),
                 ),
         )
@@ -964,7 +965,7 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
     fun `beregnet periode har grunnlaget for løpende vilkår som behandlingen ble beregnet med`() {
         val grunnlagId = UUID.randomUUID()
         tilYtelser(1.januar, 31.januar, a1 to 1)
-        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), emptyList(), grunnlagId, emptyList()))
+        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()))
 
         assertEquals(grunnlagId, beregnedePerioder().single().grunnlagForLøpendeVilkårId)
     }

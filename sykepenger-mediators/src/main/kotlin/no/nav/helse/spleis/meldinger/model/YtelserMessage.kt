@@ -7,6 +7,7 @@ import com.github.navikt.tbd_libs.rapids_and_rivers.isMissingOrNull
 import no.nav.helse.Toggle
 import no.nav.helse.hendelser.*
 import no.nav.helse.hendelser.Institusjonsopphold.Institusjonsoppholdsperiode
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.VurderingAvLøpendeVilkår
 import no.nav.helse.spleis.BehandlingContext
 import no.nav.helse.spleis.Behov.Behovstype
@@ -117,7 +118,7 @@ internal class YtelserMessage(
                                 vilkår = Avslagsdager.løpendeVilkår(dag.path("vilkår").asString()),
                             )
                         },
-                    grunnlagForLøpendeVilkårId = UUID.fromString(løsning.path("grunnlagForLøpendeVilkårId").asString()),
+                    grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.fromString(løsning.path("grunnlagForLøpendeVilkårId").asString())),
                     varsler =
                         løsning.path("varsler").values().map { varsel ->
                             Avslagsdager.Varsel(

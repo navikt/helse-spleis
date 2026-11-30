@@ -976,6 +976,7 @@ internal class TestMessageFactory(
         yrkesaktivitetstype: String = "ARBEIDSTAKER",
         opptjeningsvurderingResultatOk: Boolean = true,
         rettighetskategoriResultat: String? = null,
+        grunnlagForLøpendeVilkårId: UUID? = null,
     ): Pair<String, String> {
         val behovliste =
             mutableListOf(
@@ -996,6 +997,9 @@ internal class TestMessageFactory(
         }
         if (rettighetskategoriResultat != null) {
             behovliste.add(Behov.Behovstype.RettighetskategoriResultat.utgåendeNavn)
+        }
+        if (grunnlagForLøpendeVilkårId != null) {
+            behovliste.add(Behov.Behovstype.Avslagsdager.utgåendeNavn)
         }
 
         return lagBehovMedLøsning(
@@ -1107,6 +1111,15 @@ internal class TestMessageFactory(
                         listOfNotNull(
                             rettighetskategoriResultat?.let {
                                 Behov.Behovstype.RettighetskategoriResultat.utgåendeNavn to mapOf("hovedkategori" to it)
+                            },
+                            grunnlagForLøpendeVilkårId?.let {
+                                Behov.Behovstype.Avslagsdager.utgåendeNavn to
+                                    mapOf(
+                                        "grunnlagForLøpendeVilkårId" to it,
+                                        "vurderteDager" to emptyList<Any>(),
+                                        "avslagsdager" to emptyList<Any>(),
+                                        "varsler" to emptyList<Any>(),
+                                    )
                             },
                         ),
                     ),

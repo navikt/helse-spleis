@@ -9,8 +9,7 @@ import no.nav.helse.person.EventSubscription.UtkastTilVedtakEvent.FastsattEtterS
 import no.nav.helse.person.EventSubscription.UtkastTilVedtakEvent.FastsattIInfotrygd
 import no.nav.helse.person.EventSubscription.UtkastTilVedtakEvent.Inntektskilde
 import no.nav.helse.person.EventSubscription.UtkastTilVedtakEvent.Sykepengegrunnlagsfakta
-import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.VurderingerAvLøpendeVilkår
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.beløp.Beløpstidslinje
 import no.nav.helse.person.inntekt.SelvstendigFaktaavklartInntekt
 import no.nav.helse.sykdomstidslinje.Dag
@@ -223,19 +222,10 @@ internal class UtkastTilVedtakBuilder(
             if (sykdomstidslinje.any { it is Dag.Feriedag }) tags.add(Tag.Ferie)
         }
 
-    private var dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList()
+    private var grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId? = null
 
-    // Saksbehandler må vurdere oppholdskravet for hver dag med syk utenfor EØS før perioden kan godkjennes (ADR 0016). Utfallet spiller ingen rolle.
-    internal fun dagerUtenVurderingAvOppholdskrav(
-        sykdomstidslinje: Sykdomstidslinje,
-        vurderinger: VurderingerAvLøpendeVilkår,
-    ) = apply {
-        this.dagerUtenVurderingAvOppholdskrav =
-            sykdomstidslinje
-                .filterIsInstance<Dag.SykUtenforEØS>()
-                .filter { dag -> vurderinger[dag.dato].orEmpty().none { it.vilkår == LøpendeVilkår.Oppholdskrav } }
-                .map { it.dato }
-    }
+    internal fun grunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId?) =
+        apply { this.grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId }
 
     private fun refusjonstidslinje(refusjonstidslinje: Beløpstidslinje) =
         apply {
@@ -396,7 +386,7 @@ internal class UtkastTilVedtakBuilder(
                 gjenståendeSykedager = gjenståendeSykedager,
                 foreløpigBeregnetSluttPåSykepenger = foreløpigBeregnetSluttPåSykepenger,
                 utbetalingsdager = utbetalingsdager,
-                dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+                grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId?.id,
                 sykepengegrunnlagsfakta =
                     when (yrkesaktivitetssporing) {
                         Behandlingsporing.Yrkesaktivitet.Arbeidsledig,

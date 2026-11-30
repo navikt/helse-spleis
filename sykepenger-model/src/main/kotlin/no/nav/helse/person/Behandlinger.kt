@@ -927,7 +927,7 @@ internal class Behandlinger private constructor(
             val korrigertInntekt: Saksbehandler?,
             val beregningId: UUID,
             val graderteAndreYtelserId: UUID?,
-            val grunnlagForLøpendeVilkårId: UUID?,
+            val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId?,
             val vurderingerAvLøpendeVilkår: VurderingerAvLøpendeVilkår,
         ) {
             companion object {
@@ -1027,7 +1027,7 @@ internal class Behandlinger private constructor(
                         korrigertInntekt = dto.korrigertInntekt?.let { Saksbehandler.gjenopprett(it) },
                         beregningId = dto.beregningId,
                         graderteAndreYtelserId = dto.graderteAndreYtelserId,
-                        grunnlagForLøpendeVilkårId = dto.grunnlagForLøpendeVilkårId,
+                        grunnlagForLøpendeVilkårId = dto.grunnlagForLøpendeVilkårId?.let(::GrunnlagForLøpendeVilkårId),
                         vurderingerAvLøpendeVilkår = VurderingerAvLøpendeVilkår.gjenopprett(dto.vurderingerAvLøpendeVilkår),
                     )
                 }
@@ -1056,7 +1056,7 @@ internal class Behandlinger private constructor(
                 faktaavklartInntekt: FaktaavklartInntekt? = this.faktaavklartInntekt,
                 korrigertInntekt: Saksbehandler? = this.korrigertInntekt,
                 graderteAndreYtelserId: UUID? = this.graderteAndreYtelserId,
-                grunnlagForLøpendeVilkårId: UUID? = this.grunnlagForLøpendeVilkårId,
+                grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId? = this.grunnlagForLøpendeVilkårId,
                 avslagstidslinje: Avslagstidslinje = this.avslagstidslinje,
                 vurderingerAvLøpendeVilkår: VurderingerAvLøpendeVilkår = this.vurderingerAvLøpendeVilkår,
             ) = copy(
@@ -1167,7 +1167,7 @@ internal class Behandlinger private constructor(
                     .periode(dagerUtenNavAnsvar.dager, dagerUtenNavAnsvar.ferdigAvklart, periode)
                     .skjæringstidspunkt(skjæringstidspunkt)
                     .utbetalingsinformasjon(utbetaling, utbetalingstidslinje, sykdomstidslinje, refusjonstidslinje)
-                    .dagerUtenVurderingAvOppholdskrav(sykdomstidslinje.subset(periode), vurderingerAvLøpendeVilkår)
+                    .grunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId)
                     .sykepengerettighet(maksdatoresultat.antallForbrukteDager, maksdatoresultat.gjenståendeDager, maksdatoresultat.maksdato)
                     .apply {
                         grunnlagsdata.inntektsgrunnlag.selvstendigInntektsopplysning?.faktaavklartInntekt?.also {
@@ -1213,7 +1213,7 @@ internal class Behandlinger private constructor(
                     korrigertInntekt = korrigertInntekt?.dto(),
                     beregningId = beregningId,
                     graderteAndreYtelserId = graderteAndreYtelserId,
-                    grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
+                    grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId?.id,
                     vurderingerAvLøpendeVilkår = vurderingerAvLøpendeVilkår.dto(),
                 )
             }
@@ -2519,5 +2519,5 @@ internal data class BeregnetBehandling(
 internal data class AvslagsdagerFraLøsning(
     val avslagstidslinje: Avslagstidslinje,
     val vurderinger: VurderingerAvLøpendeVilkår,
-    val grunnlagForLøpendeVilkårId: UUID,
+    val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId,
 )

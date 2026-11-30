@@ -590,6 +590,7 @@ internal abstract class AbstractEndToEndMediatorTest {
         forsikringsvurderingResultat: ForsikringsvurderingResultat? = null,
         orgnummer: String = ORGNUMMER,
         rettighetskategoriResultat: String? = null,
+        grunnlagForLøpendeVilkårId: UUID? = null,
     ) {
         assertTrue(testRapid.inspektør.harEtterspurteBehov(vedtaksperiodeIndeks, Behov.Behovstype.Foreldrepenger))
         assertTrue(testRapid.inspektør.harEtterspurteBehov(vedtaksperiodeIndeks, Behov.Behovstype.Pleiepenger))
@@ -628,6 +629,7 @@ internal abstract class AbstractEndToEndMediatorTest {
                 orgnummer = orgnummer,
                 yrkesaktivitetstype = yrkesaktivitetstype,
                 rettighetskategoriResultat = rettighetskategoriResultat,
+                grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
             )
         testRapid.sendTestMessage(message)
     }

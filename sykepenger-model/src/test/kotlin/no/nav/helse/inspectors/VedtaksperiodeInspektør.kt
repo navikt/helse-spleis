@@ -78,7 +78,7 @@ internal class VedtaksperiodeInspektør(
         behandlinger.map { it.endringer().last().graderteAndreYtelserId }
 
     internal val grunnlagForLøpendeVilkårIder =
-        behandlinger.map { it.endringer().last().grunnlagForLøpendeVilkårId }
+        behandlinger.map { it.endringer().last().grunnlagForLøpendeVilkårId?.id }
 
     internal val vurderingIderAvLøpendeVilkår get() =
         vurderingerAvLøpendeVilkår

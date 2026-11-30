@@ -433,6 +433,25 @@ internal class BehovkontraktTest : AbstractEndToEndMediatorTest() {
     }
 
     @Test
+    fun `godkjenning har ID-en fra grunnlaget for løpende vilkår`() =
+        Toggle.Avslagsdagerbehov.enable {
+            val grunnlagId = UUID.randomUUID()
+            sendNySøknad(SoknadsperiodeDTO(fom = 3.januar, tom = 26.januar, sykmeldingsgrad = 100))
+            sendSøknad(
+                perioder = listOf(SoknadsperiodeDTO(fom = 3.januar, tom = 26.januar, sykmeldingsgrad = 100)),
+            )
+            sendNavNoInntektsmelding(listOf(Periode(fom = 3.januar, tom = 18.januar)))
+            sendVilkårsgrunnlag(0)
+            sendYtelser(0, grunnlagForLøpendeVilkårId = grunnlagId)
+            sendSimulering(0, SimuleringMessage.Simuleringstatus.OK)
+
+            val behov = testRapid.inspektør.etterspurteBehov(Godkjenning)
+            assertVedtaksperiodeBehov(behov, Godkjenning)
+            val godkjenning = behov.path(Godkjenning.utgåendeNavn)
+            assertEquals(grunnlagId.toString(), godkjenning.path("grunnlagForLøpendeVilkårId").asString())
+        }
+
+    @Test
     fun godkjenning() {
         val opptjeningsvurderingId = UUID.randomUUID()
         val medlemskapsvurderingId = UUID.randomUUID()
@@ -636,7 +655,7 @@ internal class BehovkontraktTest : AbstractEndToEndMediatorTest() {
         assertTrue(godkjenning.path("kanAvvises").isBoolean)
         assertTrue(godkjenning.path("behandlingId").asString().isNotEmpty())
         assertTrue(godkjenning.path("perioderMedSammeSkjæringstidspunkt").isArray)
-        assertTrue(godkjenning.path("dagerUtenVurderingAvOppholdskrav").isArray)
+        assertTrue(godkjenning.path("grunnlagForLøpendeVilkårId").isMissingNode)
         assertFalse(godkjenning.path("perioderMedSammeSkjæringstidspunkt").isEmpty)
         godkjenning.path("perioderMedSammeSkjæringstidspunkt").path(0).also {
             assertTrue(it.path("vedtaksperiodeId").asString().isNotEmpty())

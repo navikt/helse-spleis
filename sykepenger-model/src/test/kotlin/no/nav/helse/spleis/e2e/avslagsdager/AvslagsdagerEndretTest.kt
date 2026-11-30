@@ -12,6 +12,7 @@ import no.nav.helse.inspectors.inspektør
 import no.nav.helse.januar
 import no.nav.helse.mars
 import no.nav.helse.person.Avslagstidslinje
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
 import no.nav.helse.person.VurderingAvLøpendeVilkår
@@ -187,7 +188,7 @@ internal class AvslagsdagerEndretTest : AbstractDslTest() {
             } else {
                 emptyList()
             },
-        grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+        grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
         varsler = emptyList(),
     )
 

@@ -15,6 +15,7 @@ import no.nav.helse.hendelser.ManuellOverskrivingDag
 import no.nav.helse.hendelser.til
 import no.nav.helse.person.EventBus
 import no.nav.helse.person.EventSubscription
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.Person
 import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.spleis.testhelpers.TestObservatør
@@ -92,7 +93,7 @@ internal class BehandlingApiTest : AbstractSpleisApiTest() {
         val grunnlagId = UUID.randomUUID()
         val simuleringsutfisker = Simuleringsutfisker()
         val eventBus = nyPerson(simuleringsutfisker)
-        val avslagsdager = Avslagsdager(emptyList(), emptyList(), grunnlagId, emptyList())
+        val avslagsdager = Avslagsdager(emptyList(), emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList())
 
         spleisApiTestApplication(testdata = opprettPersonMedUtbetaling(eventBus, avslagsdager = avslagsdager)) {
             val json = objectMapper.readTree(hentBehandling(simuleringsutfisker.behandlingId))

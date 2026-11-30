@@ -605,7 +605,7 @@ interface EventSubscription {
         val foreløpigBeregnetSluttPåSykepenger: LocalDate,
         val utbetalingsdager: List<Utbetalingsdag>,
         val sykepengegrunnlagsfakta: Sykepengegrunnlagsfakta,
-        val dagerUtenVurderingAvOppholdskrav: List<LocalDate>,
+        val grunnlagForLøpendeVilkårId: UUID?,
     ) : Event {
         data class PeriodeMedSammeSkjæringstidspunkt(
             val vedtaksperiodeId: UUID,

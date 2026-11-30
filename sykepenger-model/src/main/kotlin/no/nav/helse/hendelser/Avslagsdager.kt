@@ -1,6 +1,7 @@
 package no.nav.helse.hendelser
 
 import no.nav.helse.person.AvslagsdagerFraLøsning
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.Avslagstidslinje
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
@@ -20,7 +21,7 @@ import java.util.UUID
 data class Avslagsdager(
     val vurderteDager: List<VurdertDag>,
     val avslagsdager: List<Avslagsdag>,
-    val grunnlagForLøpendeVilkårId: UUID,
+    val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId,
     val varsler: List<Varsel>,
 ) {
     data class Varsel(

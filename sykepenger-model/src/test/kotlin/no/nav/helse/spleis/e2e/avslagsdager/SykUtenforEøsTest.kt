@@ -19,6 +19,7 @@ import no.nav.helse.inspectors.SubsumsjonInspektør
 import no.nav.helse.inspectors.inspektør
 import no.nav.helse.januar
 import no.nav.helse.juni
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
 import no.nav.helse.person.VurderingAvLøpendeVilkår
@@ -32,6 +33,7 @@ import no.nav.helse.sykdomstidslinje.Dag
 import no.nav.helse.utbetalingstidslinje.Arbeidsgiverberegning.Inntektskilde.Yrkesaktivitet.Arbeidstaker
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.util.UUID
@@ -195,20 +197,21 @@ internal class SykUtenforEøsTest : AbstractDslTest() {
         }
 
     @Test
-    fun `godkjenningsbehov har dagene som mangler vurdering av oppholdskravet`() =
+    fun `godkjenningsbehov har ingen grunnlag-ID uten løsning selv om sykdomstidslinja har syk utenfor EØS`() =
         Toggle.SykUtenforEøs.enable {
             a1 {
                 tilYtelser()
                 val godkjenningsbehov = enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) { håndterSimulering(1.vedtaksperiode) }
 
-                assertEquals(utenlandsopphold.toList(), godkjenningsbehov.event.dagerUtenVurderingAvOppholdskrav)
+                assertNull(godkjenningsbehov.event.grunnlagForLøpendeVilkårId)
                 assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             }
         }
 
     @Test
-    fun `vurderte dager mangler ikke vurdering av oppholdskravet uansett utfall`() =
+    fun `godkjenningsbehov har grunnlag-ID uansett utfall av vurderte dager`() =
         Toggle.SykUtenforEøs.enable {
+            val grunnlagId = UUID.randomUUID()
             a1 {
                 tilYtelser(
                     avslagsdager =
@@ -216,19 +219,19 @@ internal class SykUtenforEøsTest : AbstractDslTest() {
                             (22.januar til 24.januar).map { oppholdskrav(it, UtfallAvLøpendeVilkår.Oppfylt) } +
                                 oppholdskrav(25.januar, UtfallAvLøpendeVilkår.IkkeOppfylt),
                             avslagsdager = listOf(Avslagsdager.Avslagsdag(25.januar, LøpendeVilkår.Oppholdskrav)),
-                            grunnlagForLøpendeVilkårId = UUID.randomUUID(),
+                            grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagId),
                             varsler = emptyList(),
                         ),
                 )
                 val godkjenningsbehov = enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) { håndterSimulering(1.vedtaksperiode) }
 
-                assertEquals(listOf(26.januar, 27.januar, 28.januar), godkjenningsbehov.event.dagerUtenVurderingAvOppholdskrav)
+                assertEquals(grunnlagId, godkjenningsbehov.event.grunnlagForLøpendeVilkårId)
                 assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             }
         }
 
     @Test
-    fun `dag som er overstyrt fra syk utenfor EØS mangler ikke vurdering`() =
+    fun `overstyring fra syk utenfor EØS lager ingen grunnlag-ID uten løsning`() =
         Toggle.SykUtenforEøs.enable {
             a1 {
                 tilYtelser()
@@ -237,19 +240,19 @@ internal class SykUtenforEøsTest : AbstractDslTest() {
                 håndterYtelser(1.vedtaksperiode)
                 val godkjenningsbehov = enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) { håndterSimulering(1.vedtaksperiode) }
 
-                assertEquals((23.januar til 28.januar).toList(), godkjenningsbehov.event.dagerUtenVurderingAvOppholdskrav)
+                assertNull(godkjenningsbehov.event.grunnlagForLøpendeVilkårId)
                 assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             }
         }
 
     @Test
-    fun `uten syk utenfor EØS er listen over dager som mangler vurdering tom`() =
+    fun `uten syk utenfor EØS og løsning har godkjenningsbehov ingen grunnlag-ID`() =
         Toggle.SykUtenforEøs.disable {
             a1 {
                 tilYtelser()
                 val godkjenningsbehov = enesteGodkjenningsbehovSomFølgeAv({ 1.vedtaksperiode }) { håndterSimulering(1.vedtaksperiode) }
 
-                assertEquals(emptyList<LocalDate>(), godkjenningsbehov.event.dagerUtenVurderingAvOppholdskrav)
+                assertNull(godkjenningsbehov.event.grunnlagForLøpendeVilkårId)
                 assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             }
         }

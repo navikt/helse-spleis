@@ -11,6 +11,7 @@ import no.nav.helse.hendelser.Behandlingsporing
 import no.nav.helse.januar
 import no.nav.helse.juni
 import no.nav.helse.mars
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.UtfallAvLøpendeVilkår
 import no.nav.helse.person.VurderingAvLøpendeVilkår
@@ -211,7 +212,7 @@ internal class YtelserRiverMappingTest :
                             Avslagsdager.Avslagsdag(1.januar, LøpendeVilkår.Oppholdskrav),
                             Avslagsdager.Avslagsdag(2.januar, LøpendeVilkår.Oppholdskrav),
                         ),
-                    grunnlagForLøpendeVilkårId = grunnlagId,
+                    grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagId),
                     varsler =
                         listOf(
                             Avslagsdager.Varsel(Behandlingsporing.Yrkesaktivitet.Arbeidstaker("987654321"), Varselkode.RV_SØ_8),
@@ -227,7 +228,7 @@ internal class YtelserRiverMappingTest :
         Toggle.Avslagsdagerbehov.enable {
             val grunnlagId = UUID.randomUUID()
             assertEquals(
-                Avslagsdager(emptyList(), emptyList(), grunnlagId, emptyList()),
+                Avslagsdager(emptyList(), emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()),
                 sendJson(medVurderteDager(grunnlagForLøpendeVilkårId = grunnlagId)).avslagsdager,
             )
         }
