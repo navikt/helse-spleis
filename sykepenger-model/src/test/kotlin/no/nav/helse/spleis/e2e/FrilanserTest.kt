@@ -2,6 +2,8 @@ package no.nav.helse.spleis.e2e
 
 import no.nav.helse.dsl.*
 import no.nav.helse.februar
+import no.nav.helse.hendelser.Dagtype
+import no.nav.helse.hendelser.ManuellOverskrivingDag
 import no.nav.helse.hendelser.Sykmeldingsperiode
 import no.nav.helse.hendelser.Søknad.Søknadsperiode.Sykdom
 import no.nav.helse.hendelser.Vilkårsgrunnlag
@@ -45,7 +47,7 @@ internal class FrilanserTest : AbstractDslTest() {
     }
 
     @Test
-    fun `Person med frilanserinntekt i løpet av de siste 3 månedene`() {
+    fun `Person med frilanserinntekt i løpet av de siste 3 månedene sendes til infotrygd`() {
         a1 {
             håndterSykmelding(januar)
             håndterSøknad(januar)
@@ -59,8 +61,9 @@ internal class FrilanserTest : AbstractDslTest() {
                         Vilkårsgrunnlag.Arbeidsforhold(a2, EPOCH, type = Arbeidsforholdtype.FRILANSER),
                     ),
             )
-            assertVarsler(listOf(Varselkode.RV_VV_1, Varselkode.RV_IV_3), 1.vedtaksperiode.filter())
-            assertTilstander(
+            assertVarsler(listOf(Varselkode.RV_VV_1), 1.vedtaksperiode.filter())
+            assertFunksjonellFeil(Varselkode.RV_IV_3, 1.vedtaksperiode.filter())
+            assertForkastetPeriodeTilstander(
                 1.vedtaksperiode,
                 START,
                 AVVENTER_INFOTRYGDHISTORIKK,
@@ -68,10 +71,68 @@ internal class FrilanserTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
-                AVVENTER_HISTORIKK,
+                TIL_INFOTRYGD,
             )
         }
     }
+
+    @Test
+    fun `Forlengelse av AUU med frilanserinntekt i løpet av de siste 3 månedene sendes til infotrygd`() {
+        a1 {
+            håndterSøknad(1.januar til 16.januar)
+            håndterSøknad(17.januar til 31.januar)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), vedtaksperiodeId = 2.vedtaksperiode)
+            håndterVilkårsgrunnlag(
+                2.vedtaksperiode,
+                skatteinntekter = listOf(a1 to INNTEKT),
+                arbeidsforhold =
+                    listOf(
+                        Vilkårsgrunnlag.Arbeidsforhold(a1, 1.oktober(2017), 31.oktober(2017), Arbeidsforholdtype.FRILANSER),
+                        Vilkårsgrunnlag.Arbeidsforhold(a2, EPOCH, type = Arbeidsforholdtype.FRILANSER),
+                    ),
+            )
+            assertVarsler(listOf(Varselkode.RV_VV_1), 2.vedtaksperiode.filter())
+            assertFunksjonellFeil(Varselkode.RV_IV_3, 2.vedtaksperiode.filter())
+            assertSisteForkastetTilstand(2.vedtaksperiode, TIL_INFOTRYGD)
+        }
+    }
+
+    @Test
+    fun `Revurdering med frilanserinntekt i løpet av de siste 3 månedene gir varsel`() {
+        a1 {
+            nyttVedtak(januar)
+            håndterOverstyrTidslinje(listOf(ManuellOverskrivingDag(1.januar, Dagtype.Arbeidsdag, 100)))
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING_REVURDERING)
+
+            håndterVilkårsgrunnlag(1.vedtaksperiode, skatteinntekter = listOf(a1 to INNTEKT), arbeidsforhold = frilansarbeidsforholdMedInntektSiste3Måneder)
+            assertVarsler(listOf(Varselkode.RV_IV_7, Varselkode.RV_IV_3), 1.vedtaksperiode.filter())
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK_REVURDERING)
+        }
+    }
+
+    @Test
+    fun `Forlengelse av periode med frilanserinntekt i løpet av de siste 3 månedene sendes ikke til infotrygd`() {
+        a1 {
+            nyttVedtak(januar)
+            håndterOverstyrTidslinje(listOf(ManuellOverskrivingDag(1.januar, Dagtype.Arbeidsdag, 100)))
+            håndterVilkårsgrunnlag(1.vedtaksperiode, skatteinntekter = listOf(a1 to INNTEKT), arbeidsforhold = frilansarbeidsforholdMedInntektSiste3Måneder)
+            håndterYtelser(1.vedtaksperiode)
+            håndterSimulering(1.vedtaksperiode)
+            håndterUtbetalingsgodkjenning(1.vedtaksperiode)
+            håndterUtbetalt()
+            assertVarsler(listOf(Varselkode.RV_IV_7, Varselkode.RV_UT_23, Varselkode.RV_IV_3), 1.vedtaksperiode.filter())
+
+            forlengVedtak(februar)
+            assertIngenFunksjonelleFeil(2.vedtaksperiode.filter())
+            assertSisteTilstand(2.vedtaksperiode, AVSLUTTET)
+        }
+    }
+
+    private val frilansarbeidsforholdMedInntektSiste3Måneder =
+        listOf(
+            Vilkårsgrunnlag.Arbeidsforhold(a1, EPOCH, type = Arbeidsforholdtype.ORDINÆRT),
+            Vilkårsgrunnlag.Arbeidsforhold(a1, 1.oktober(2017), 31.oktober(2017), Arbeidsforholdtype.FRILANSER),
+        )
 
     @Test
     fun `Person med frilanserarbeidsforhold uten inntekt i løpet av de siste 3 månedene skal `() {

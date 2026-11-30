@@ -845,7 +845,7 @@ internal class SelvstendigTest : AbstractDslTest() {
     }
 
     @Test
-    fun `Person med frilanserinntekt i løpet av de siste 3 månedene`() {
+    fun `Person med frilanserinntekt i løpet av de siste 3 månedene sendes til infotrygd`() {
         selvstendig {
             håndterFørstegangssøknadSelvstendig(januar)
             håndterVilkårsgrunnlag(
@@ -856,15 +856,15 @@ internal class SelvstendigTest : AbstractDslTest() {
                         Vilkårsgrunnlag.Arbeidsforhold(a1, 1.oktober(2017), 31.oktober(2017), Arbeidsforholdtype.FRILANSER),
                     ),
             )
-            assertVarsler(listOf(Varselkode.RV_IV_3), 1.vedtaksperiode.filter())
-            assertTilstander(
+            assertFunksjonellFeil(Varselkode.RV_IV_3, 1.vedtaksperiode.filter())
+            assertForkastetPeriodeTilstander(
                 1.vedtaksperiode,
                 START,
                 AVVENTER_INFOTRYGDHISTORIKK,
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
-                AVVENTER_HISTORIKK,
+                TIL_INFOTRYGD,
             )
         }
     }

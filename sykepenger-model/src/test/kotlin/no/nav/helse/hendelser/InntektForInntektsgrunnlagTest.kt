@@ -8,7 +8,7 @@ import no.nav.helse.hendelser.ArbeidsgiverInntekt.MånedligInntekt.Inntekttype.L
 import no.nav.helse.januar
 import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.person.aktivitetslogg.Varselkode
-import no.nav.helse.spleis.e2e.assertVarsel
+import no.nav.helse.spleis.e2e.assertFunksjonellFeil
 import no.nav.helse.økonomi.Inntekt.Companion.månedlig
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -72,7 +72,7 @@ internal class InntektForInntektsgrunnlagTest {
     }
 
     @Test
-    fun `Frilanserinntekt i løpet av de 3 månedene gir error`() {
+    fun `Frilansoppdrag med inntekt fra oppdragsgiveren gir funksjonell feil`() {
         val aktivitetslogg = Aktivitetslogg()
         val inntektForSykepengegrunnlag = lagStandardSykepengegrunnlag("orgnummer", 31000.månedlig, 1.april(2017))
         val arbeidsforhold =
@@ -83,11 +83,11 @@ internal class InntektForInntektsgrunnlagTest {
                 Vilkårsgrunnlag.Arbeidsforhold.Arbeidsforholdtype.FRILANSER,
             )
         arbeidsforhold.validerFrilans(aktivitetslogg, 1.februar(2017), emptyList(), inntektForSykepengegrunnlag)
-        aktivitetslogg.assertVarsel(Varselkode.RV_IV_3)
+        aktivitetslogg.assertFunksjonellFeil(Varselkode.RV_IV_3)
     }
 
     @Test
-    fun `Frilanserarbeidsforhold og frilanserinntekt i forskjellige måneder gir ikke error`() {
+    fun `Frilansinntekt i en måned uten frilansoppdrag gir ikke funksjonell feil`() {
         val aktivitetslogg = Aktivitetslogg()
         val inntekter =
             listOf(
@@ -117,7 +117,7 @@ internal class InntektForInntektsgrunnlagTest {
     }
 
     @Test
-    fun `Frilanser-arbeidsforhold uten inntekt de siste 3 månedene gir ikke error`() {
+    fun `Frilansoppdrag uten inntekt fra oppdragsgiveren gir ikke funksjonell feil`() {
         val aktivitetslogg = Aktivitetslogg()
         val inntektForSykepengegrunnlag = lagStandardSykepengegrunnlag("orgnummer", 31000.månedlig, 1.april(2017))
         val arbeidsforhold =
@@ -132,7 +132,7 @@ internal class InntektForInntektsgrunnlagTest {
     }
 
     @Test
-    fun `Finner frilansinntekt måneden før skjæringstidspunkt`() {
+    fun `Frilansoppdrag med inntekt fra oppdragsgiveren tre måneder før skjæringstidspunktet gir funksjonell feil`() {
         val inntektForSykepengegrunnlag = lagStandardSykepengegrunnlag("orgnummer", 31000.månedlig, 1.april(2017))
         val arbeidsforhold =
             Vilkårsgrunnlag.Arbeidsforhold(
@@ -143,11 +143,11 @@ internal class InntektForInntektsgrunnlagTest {
             )
         val aktivitetslogg = Aktivitetslogg()
         arbeidsforhold.validerFrilans(aktivitetslogg, 1.april(2017), emptyList(), inntektForSykepengegrunnlag)
-        aktivitetslogg.assertVarsel(Varselkode.RV_IV_3)
+        aktivitetslogg.assertFunksjonellFeil(Varselkode.RV_IV_3)
     }
 
     @Test
-    fun `Finner ikke frilansinntekt måneden før skjæringstidspunkt`() {
+    fun `Frilansoppdrag uten inntekt fra oppdragsgiveren tre måneder før skjæringstidspunktet gir ikke funksjonell feil`() {
         val inntektForSykepengegrunnlag = lagStandardSykepengegrunnlag("orgnummer", 31000.månedlig, 1.april(2017))
         val arbeidsforhold =
             Vilkårsgrunnlag.Arbeidsforhold(

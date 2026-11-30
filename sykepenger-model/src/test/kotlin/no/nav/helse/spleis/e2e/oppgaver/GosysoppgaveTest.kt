@@ -85,8 +85,7 @@ internal class GosysoppgaveTest : AbstractDslTest() {
                         Vilkårsgrunnlag.Arbeidsforhold(a2, ansattFom = 1.oktober(2017), type = FRILANSER),
                     ),
             )
-            håndterAnmodningOmForkasting(1.vedtaksperiode, force = true)
-            assertVarsler(1.vedtaksperiode, RV_VV_1, RV_IV_3)
+            assertVarsler(1.vedtaksperiode, RV_VV_1)
             assertForkastetPeriodeTilstander(
                 1.vedtaksperiode,
                 START,
@@ -94,8 +93,8 @@ internal class GosysoppgaveTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
-                AVVENTER_HISTORIKK,
                 TIL_INFOTRYGD,
+                varselkode = RV_IV_3,
             )
             assertOppgaveIInfotrygdkø(1.vedtaksperiode)
         }
