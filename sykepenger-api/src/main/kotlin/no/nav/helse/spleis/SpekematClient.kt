@@ -16,13 +16,21 @@ import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
 import java.util.*
 
+/** Henter pølsepakkene til en person fra Spekemat. */
+fun interface Spekematoppslag {
+    fun hentSpekemat(
+        fnr: String,
+        callId: String,
+    ): SpekematDTO
+}
+
 class SpekematClient(
     private val httpClient: HttpClient = HttpClient.newHttpClient(),
     private val tokenProvider: AzureTokenProvider,
     private val scope: String,
     private val objectMapper: ObjectMapper,
     baseUrl: String? = null,
-) {
+) : Spekematoppslag {
     private val baseUrl = baseUrl ?: "http://spekemat"
 
     private companion object {
@@ -31,7 +39,7 @@ class SpekematClient(
         private const val CALL_ID_HEADER = "callId"
     }
 
-    fun hentSpekemat(
+    override fun hentSpekemat(
         fnr: String,
         callId: String,
     ): SpekematDTO {

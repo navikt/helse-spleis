@@ -1,0 +1,384 @@
+{
+  "openapi" : "3.1.1",
+  "info" : {
+    "title" : "spleis-api",
+    "version" : "1"
+  },
+  "paths" : {
+    "/api/personer/{personPseudoId}/vilkarsgrunnlag/{vilkarsgrunnlagId}" : {
+      "get" : {
+        "operationId" : "hentVilkarsgrunnlag",
+        "tags" : [ "vilkarsgrunnlag" ],
+        "summary" : "Henter et vilkårsgrunnlag",
+        "description" : "Et vilkårsgrunnlag endres aldri. En overstyring eller ny vilkårsprøving lager et nytt grunnlag med ny id.",
+        "parameters" : [ {
+          "name" : "personPseudoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "vilkarsgrunnlagId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiVilkarsgrunnlag"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "azure-ad-jwt" : [ ]
+        } ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ApiRefusjonsopplysning" : {
+        "type" : "object",
+        "title" : "ApiRefusjonsopplysning",
+        "required" : [ "belop", "fom", "meldingsreferanseId" ],
+        "properties" : {
+          "belop" : {
+            "type" : "number"
+          },
+          "fom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "meldingsreferanseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }
+      },
+      "ApiArbeidsgiverrefusjon" : {
+        "type" : "object",
+        "title" : "ApiArbeidsgiverrefusjon",
+        "required" : [ "arbeidsgiver", "refusjonsopplysninger" ],
+        "properties" : {
+          "arbeidsgiver" : {
+            "type" : "string"
+          },
+          "refusjonsopplysninger" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiRefusjonsopplysning"
+            }
+          }
+        }
+      },
+      "ApiInntektFraAOrdningen" : {
+        "type" : "object",
+        "title" : "ApiInntektFraAOrdningen",
+        "required" : [ "maned", "sum" ],
+        "properties" : {
+          "maned" : {
+            "type" : "string",
+            "pattern" : "^\\d{4}-\\d{2}$"
+          },
+          "sum" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ApiInntekt" : {
+        "type" : [ "object", "null" ],
+        "title" : "ApiInntekt",
+        "required" : [ "belop", "kilde", "manedsbelop" ],
+        "properties" : {
+          "belop" : {
+            "type" : "number"
+          },
+          "inntektFraAOrdningen" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/ApiInntektFraAOrdningen"
+            }
+          },
+          "kilde" : {
+            "type" : "string",
+            "enum" : [ "AORDNINGEN", "INFOTRYGD", "INNTEKTSMELDING", "SAKSBEHANDLER", "IKKE_RAPPORTERT", "SKJONNSMESSIG_FASTSATT" ]
+          },
+          "manedsbelop" : {
+            "type" : "number"
+          }
+        }
+      },
+      "ApiInntektIGrunnlaget" : {
+        "type" : "object",
+        "title" : "ApiInntektIGrunnlaget",
+        "required" : [ "arbeidsgiver", "deaktivert" ],
+        "properties" : {
+          "arbeidsgiver" : {
+            "type" : "string"
+          },
+          "deaktivert" : {
+            "type" : "boolean"
+          },
+          "fom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "omregnetArsinntekt" : {
+            "$ref" : "#/components/schemas/ApiInntekt"
+          },
+          "skjonnsmessigFastsatt" : {
+            "$ref" : "#/components/schemas/ApiInntekt"
+          },
+          "tom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }
+      },
+      "ApiSykepengegrunnlagsgrense" : {
+        "type" : "object",
+        "title" : "ApiSykepengegrunnlagsgrense",
+        "required" : [ "grense", "grunnbelop", "virkningstidspunkt" ],
+        "properties" : {
+          "grense" : {
+            "type" : "integer"
+          },
+          "grunnbelop" : {
+            "type" : "integer"
+          },
+          "virkningstidspunkt" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "ApiSpleisVilkarsgrunnlag" : {
+        "type" : "object",
+        "title" : "ApiSpleisVilkarsgrunnlag",
+        "required" : [ "antallOpptjeningsdagerErMinst", "arbeidsgiverrefusjoner", "beregningsgrunnlag", "grunnbelop", "id", "inntekter", "medlemskapsvurderingId", "oppfyllerKravOmMinstelonn", "oppfyllerKravOmOpptjening", "opptjeningFra", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "sykepengegrunnlagsgrense", "type", "vurderingAvKravOmMedlemskap" ],
+        "properties" : {
+          "antallOpptjeningsdagerErMinst" : {
+            "type" : "integer"
+          },
+          "arbeidsgiverrefusjoner" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiArbeidsgiverrefusjon"
+            }
+          },
+          "beregningsgrunnlag" : {
+            "type" : "string"
+          },
+          "forsikringsvurderingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "grunnbelop" : {
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inntekter" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiInntektIGrunnlaget"
+            }
+          },
+          "medlemskapsvurderingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "oppfyllerKravOmMinstelonn" : {
+            "type" : "boolean"
+          },
+          "oppfyllerKravOmOpptjening" : {
+            "type" : "boolean"
+          },
+          "opptjeningFra" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "opptjeningsvurderingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skjaeringstidspunkt" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "skjonnsmessigFastsattAarlig" : {
+            "type" : [ "number", "null" ]
+          },
+          "sykepengegrunnlag" : {
+            "type" : "number"
+          },
+          "sykepengegrunnlagsgrense" : {
+            "$ref" : "#/components/schemas/ApiSykepengegrunnlagsgrense"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "SPLEIS" ]
+          },
+          "vurderingAvKravOmMedlemskap" : {
+            "type" : "string",
+            "enum" : [ "OPPFYLT", "IKKE_OPPFYLT", "IKKE_VURDERT" ]
+          }
+        }
+      },
+      "ApiInfotrygdVilkarsgrunnlag" : {
+        "type" : "object",
+        "title" : "ApiInfotrygdVilkarsgrunnlag",
+        "required" : [ "arbeidsgiverrefusjoner", "id", "inntekter", "medlemskapsvurderingId", "omregnetArsinntekt", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "type" ],
+        "properties" : {
+          "arbeidsgiverrefusjoner" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiArbeidsgiverrefusjon"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inntekter" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiInntektIGrunnlaget"
+            }
+          },
+          "medlemskapsvurderingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "omregnetArsinntekt" : {
+            "type" : "number"
+          },
+          "opptjeningsvurderingId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skjaeringstidspunkt" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "sykepengegrunnlag" : {
+            "type" : "number"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "INFOTRYGD" ]
+          }
+        }
+      },
+      "ApiVilkarsgrunnlag" : {
+        "type" : "object",
+        "title" : "ApiVilkarsgrunnlag",
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/ApiSpleisVilkarsgrunnlag"
+        }, {
+          "$ref" : "#/components/schemas/ApiInfotrygdVilkarsgrunnlag"
+        } ],
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "SPLEIS" : "#/components/schemas/ApiSpleisVilkarsgrunnlag",
+            "INFOTRYGD" : "#/components/schemas/ApiInfotrygdVilkarsgrunnlag"
+          }
+        }
+      },
+      "ApiProblemDetails" : {
+        "type" : "object",
+        "title" : "ApiProblemDetails",
+        "required" : [ "detail", "instance", "status", "title", "type" ],
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "default" : {
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT",
+        "description" : "JWT Bearer Authentication",
+        "type" : "http"
+      },
+      "azure-ad-jwt" : {
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT",
+        "description" : "JWT Bearer Authentication",
+        "type" : "http"
+      }
+    }
+  }
+}

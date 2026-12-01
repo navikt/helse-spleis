@@ -21,6 +21,7 @@ json-schema-validator = "3.0.9"
 commons-codec = "1.23.0"
 sykepenger-libs-postgres = "20261120.1340"
 sykepenger-libs-ktor-auth = "20261120.1340"
+sykepenger-libs-ktor-openapi = "20261120.1340"
 logback-syslog4j = "1.0.0"
 
 [libraries]
@@ -55,6 +56,7 @@ cloudsql = { group = "com.google.cloud.sql", name = "postgres-socket-factory", v
 flyway-postgres = { group = "org.flywaydb", name = "flyway-database-postgresql", version.ref = "flyway" }
 sykepenger-libs-postgres = { group = "no.nav.sykepenger.libs", name = "postgres", version.ref = "sykepenger-libs-postgres" }
 sykepenger-libs-ktor-auth = { group = "no.nav.sykepenger.libs", name = "ktor-auth", version.ref = "sykepenger-libs-ktor-auth" }
+sykepenger-libs-ktor-openapi = { group = "no.nav.sykepenger.libs", name = "ktor-openapi", version.ref = "sykepenger-libs-ktor-openapi" }
 
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 

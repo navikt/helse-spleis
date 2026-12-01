@@ -32,6 +32,7 @@ dependencies {
         exclude(group = "junit")
     }
     implementation(libs.sykepenger.libs.ktor.auth)
+    implementation(libs.sykepenger.libs.ktor.openapi)
     implementation(libs.tbd.access.token.provider.texas)
     implementation(libs.tbd.person.pseudo.id)
     implementation(libs.tbd.populasjonstilgangskontroll.provider.api)
@@ -46,6 +47,7 @@ dependencies {
     testImplementation(libs.awaitility)
     testImplementation(libs.mockk)
     testImplementation(libs.jsonassert)
+    testImplementation(testFixtures(libs.sykepenger.libs.ktor.openapi))
 
     testImplementation(libs.tbd.mock.http.client)
     testImplementation(libs.tbd.signed.jwt.issuer.test) {

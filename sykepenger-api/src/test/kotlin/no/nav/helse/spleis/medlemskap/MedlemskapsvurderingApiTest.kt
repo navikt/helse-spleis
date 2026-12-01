@@ -18,6 +18,7 @@ import no.nav.helse.person.EventBus
 import no.nav.helse.person.EventSubscription
 import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.spleis.AbstractApiTest
+import no.nav.helse.spleis.lagrePerson
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.PersonHendelsefabrikk
 import no.nav.helse.spleis.testhelpers.YrkesaktivitetHendelsefabrikk

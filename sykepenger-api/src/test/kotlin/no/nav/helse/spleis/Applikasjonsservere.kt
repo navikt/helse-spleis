@@ -11,9 +11,9 @@ import io.ktor.http.*
 import io.ktor.serialization.jackson3.*
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
-import io.mockk.mockk
 import kotlinx.coroutines.*
 import no.nav.helse.spleis.config.AzureAdAppConfig
+import no.nav.helse.spleis.testhelpers.FakeSpekemat
 import no.nav.helse.spleis.tilgang.FakeAuditlogger
 import no.nav.helse.spleis.tilgang.FakePersonProvider
 import no.nav.helse.spleis.tilgang.FakeTilgangskontroll
@@ -22,6 +22,7 @@ import no.nav.helse.testdatabase.TestDataSource
 import no.nav.sykepenger.libs.ktor.auth.AzureAdConfig
 import no.nav.sykepenger.libs.ktor.auth.TilgangsgrupperTilTilganger
 import org.junit.jupiter.api.Assertions
+import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -50,8 +51,17 @@ private class SuspendableIssuer {
 
 internal const val GRUPPE_UTEN_POPULASJONSKONTROLL = "gruppe-uten-populasjonskontroll"
 
+internal const val LESEGRUPPE = "lesegruppe"
+
 /** Maskintoken fra Entra ID har alltid `idtyp=app`. */
 internal fun Issuer.apptoken() = accessToken { withClaim("idtyp", "app") }
+
+internal fun Issuer.saksbehandlertoken(grupper: List<String> = listOf(LESEGRUPPE)) =
+    accessToken {
+        withClaim("NAVident", "Z999999")
+        withClaim("oid", UUID.randomUUID().toString())
+        withClaim("groups", grupper)
+    }
 
 internal class Applikasjonsservere {
     private val suspendableIssuer = SuspendableIssuer()
@@ -92,7 +102,8 @@ internal class Applikasjonsservere {
     ) {
         private lateinit var testDataSource: TestDataSource
         private val registry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
-        private val spekematClient = mockk<SpekematClient>()
+        private val spekemat = FakeSpekemat()
+        private val personProvider = FakePersonProvider()
         private val tilgangskontroll = FakeTilgangskontroll()
         private val auditlogger = FakeAuditlogger()
         private val app =
@@ -104,9 +115,9 @@ internal class Applikasjonsservere {
                         issuerUrl = issuer.navn,
                         jwkProviderUri = issuer.jwksUri().toString(),
                     ),
-                tilgangsgrupper = TilgangsgrupperTilTilganger(emptySet(), emptySet()),
-                personoppslag = Personoppslag(FakePersonProvider(), tilgangskontroll, auditlogger),
-                spekematClient = spekematClient,
+                tilgangsgrupper = TilgangsgrupperTilTilganger(tilgangLesGruppeIder = setOf(LESEGRUPPE), tilgangSkrivGruppeIder = emptySet()),
+                personoppslag = Personoppslag(personProvider, tilgangskontroll, auditlogger),
+                spekematClient = spekemat,
                 dataSourceProvider = { testDataSource.ds },
                 meterRegistry = registry,
                 port = 0,
@@ -115,7 +126,7 @@ internal class Applikasjonsservere {
         private val testContext by lazy {
             app.start(wait = false)
             val port = runBlocking { app.engine.resolvedConnectors().first().port }
-            BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger)
+            BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger, personProvider, spekemat)
         }
 
         fun kjørTest(
@@ -162,6 +173,8 @@ internal class Applikasjonsservere {
         val issuer: Issuer,
         val tilgangskontroll: FakeTilgangskontroll,
         val auditlogger: FakeAuditlogger,
+        val personProvider: FakePersonProvider,
+        val spekemat: FakeSpekemat,
     ) {
         suspend fun post(
             path: String,

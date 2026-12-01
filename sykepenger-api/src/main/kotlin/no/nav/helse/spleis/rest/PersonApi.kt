@@ -15,7 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 import net.logstash.logback.argument.StructuredArguments.keyValue
-import no.nav.helse.spleis.SpekematClient
+import no.nav.helse.spleis.Spekematoppslag
 import no.nav.helse.spleis.dao.HendelseDao
 import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.hentPersonSnapshot
@@ -31,7 +31,7 @@ private val fødselsnummerRegex = "\\d{11}".toRegex()
  * REST-endepunktet for personoppslag.
  */
 internal fun Application.personApi(
-    spekematClient: SpekematClient,
+    spekematClient: Spekematoppslag,
     hendelseDao: HendelseDao,
     personDao: PersonDao,
     meterRegistry: MeterRegistry,
@@ -80,7 +80,7 @@ internal fun Application.personApi(
 }
 
 private fun hentPerson(
-    spekematClient: SpekematClient,
+    spekematClient: Spekematoppslag,
     personDao: PersonDao,
     hendelseDao: HendelseDao,
     ident: String,

@@ -9,6 +9,7 @@ import no.nav.helse.nyttFødselsnummer
 import no.nav.helse.person.Person
 import no.nav.helse.serde.tilPersonData
 import no.nav.helse.spleis.AbstractApiTest
+import no.nav.helse.spleis.lagrePerson
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.arbeidstakerMedInfotrygdforlengelse
 import no.nav.helse.spleis.testhelpers.selvstendig

@@ -26,38 +26,6 @@ abstract class AbstractApiTest {
         appservere.ryddOpp()
     }
 
-    protected fun DataSource.lagrePerson(
-        fødselsnummer: String,
-        person: Person,
-    ) {
-        val serialisertPerson = person.dto().tilPersonData().tilSerialisertPerson()
-        connection {
-            transaction {
-                @Language("PostgreSQL")
-                val opprettPerson = "INSERT INTO person(skjema_versjon, fnr, data) VALUES(:skjemaVersjon, :fnr, :data) RETURNING id"
-                val personId =
-                    prepareStatementWithNamedParameters(opprettPerson) {
-                        withParameter("fnr", fødselsnummer.toLong())
-                        withParameter("skjemaVersjon", serialisertPerson.skjemaVersjon)
-                        withParameter("data", serialisertPerson.json)
-                    }.use {
-                        it.executeQuery().use { rs ->
-                            rs.single { it.long(1) }
-                        }
-                    }
-
-                @Language("PostgreSQL")
-                val opprettPersonAlias = "INSERT INTO person_alias (fnr, person_id) VALUES (:fnr, :personId)"
-                prepareStatementWithNamedParameters(opprettPersonAlias) {
-                    withParameter("fnr", fødselsnummer.toLong())
-                    withParameter("personId", personId)
-                }.use {
-                    it.execute()
-                }
-            }
-        }
-    }
-
     internal fun DataSource.lagreHendelse(
         meldingsReferanse: UUID,
         meldingstype: HendelseDao.Meldingstype = HendelseDao.Meldingstype.NAV_NO_INNTEKTSMELDING,
@@ -73,6 +41,38 @@ abstract class AbstractApiTest {
                 withParameter("meldingType", meldingstype.name)
                 withParameter("data", data)
             }.use { it.execute() }
+        }
+    }
+}
+
+internal fun DataSource.lagrePerson(
+    fødselsnummer: String,
+    person: Person,
+) {
+    val serialisertPerson = person.dto().tilPersonData().tilSerialisertPerson()
+    connection {
+        transaction {
+            @Language("PostgreSQL")
+            val opprettPerson = "INSERT INTO person(skjema_versjon, fnr, data) VALUES(:skjemaVersjon, :fnr, :data) RETURNING id"
+            val personId =
+                prepareStatementWithNamedParameters(opprettPerson) {
+                    withParameter("fnr", fødselsnummer.toLong())
+                    withParameter("skjemaVersjon", serialisertPerson.skjemaVersjon)
+                    withParameter("data", serialisertPerson.json)
+                }.use {
+                    it.executeQuery().use { rs ->
+                        rs.single { it.long(1) }
+                    }
+                }
+
+            @Language("PostgreSQL")
+            val opprettPersonAlias = "INSERT INTO person_alias (fnr, person_id) VALUES (:fnr, :personId)"
+            prepareStatementWithNamedParameters(opprettPersonAlias) {
+                withParameter("fnr", fødselsnummer.toLong())
+                withParameter("personId", personId)
+            }.use {
+                it.execute()
+            }
         }
     }
 }

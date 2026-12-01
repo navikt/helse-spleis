@@ -21,6 +21,8 @@ import no.nav.helse.spleis.rest.personApi
 import no.nav.helse.spleis.rettighetskategori.rettighetskategoriApi
 import no.nav.helse.spleis.tilgang.Personoppslag
 import no.nav.helse.spleis.tilgang.personressurser
+import no.nav.helse.spleis.vilkarsgrunnlag.vilkarsgrunnlagApi
+import no.nav.sykepenger.libs.ktor.openapi.configureOpenApi
 import no.nav.sykepenger.libs.ktor.auth.AzureAdConfig
 import no.nav.sykepenger.libs.ktor.auth.TilgangsgrupperTilTilganger
 import org.slf4j.LoggerFactory
@@ -66,7 +68,7 @@ internal fun createApp(
     saksbehandlerAzureConfig: AzureAdConfig,
     tilgangsgrupper: TilgangsgrupperTilTilganger,
     personoppslag: Personoppslag,
-    spekematClient: SpekematClient,
+    spekematClient: Spekematoppslag,
     dataSourceProvider: () -> DataSource,
     meterRegistry: PrometheusMeterRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT),
     port: Int = 8080,
@@ -95,15 +97,17 @@ internal fun createApp(
             dataSourceProvider = dataSourceProvider,
             meterRegistry = meterRegistry,
         )
+        configureOpenApi(tittel = "spleis-api", versjon = "1")
         routing {
-            // De første ressursene kommer med navikt/sas-issues#474
-            personressurser(personoppslag) {}
+            personressurser(personoppslag) {
+                vilkarsgrunnlagApi(spekematClient, PersonDao(dataSourceProvider, meterRegistry), meterRegistry)
+            }
         }
     },
 )
 
 internal fun Application.lagApplikasjonsmodul(
-    spekematClient: SpekematClient,
+    spekematClient: Spekematoppslag,
     dataSourceProvider: () -> DataSource,
     meterRegistry: PrometheusMeterRegistry,
 ) {

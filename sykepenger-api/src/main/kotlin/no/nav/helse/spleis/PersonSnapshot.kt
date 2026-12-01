@@ -54,13 +54,27 @@ internal data class PersonSnapshot(
  * Henter og bygger speil-snapshotet for en person.
  */
 internal fun hentPersonSnapshot(
-    spekematClient: SpekematClient,
+    spekematClient: Spekematoppslag,
     personDao: PersonDao,
     hendelseDao: HendelseDao,
     fnr: String,
     callId: String,
     meterRegistry: MeterRegistry,
 ): PersonSnapshot? {
+    val personDto = hentSpeilperson(spekematClient, personDao, fnr, callId, meterRegistry) ?: return null
+    return PersonSnapshot(personDto, hendelseDao.hentHendelser(fnr.toLong()))
+}
+
+/**
+ * Bygger personen slik Speil ser den, uten hendelsene. Gir `null` når personen ikke finnes.
+ */
+internal fun hentSpeilperson(
+    spekematClient: Spekematoppslag,
+    personDao: PersonDao,
+    fnr: String,
+    callId: String,
+    meterRegistry: MeterRegistry,
+): PersonDTO? {
     val serialisertPerson =
         ApiMetrikker.målDatabase(meterRegistry) {
             personDao.hentPersonFraFnr(fnr.toLong())
@@ -70,6 +84,5 @@ internal fun hentPersonSnapshot(
         ApiMetrikker.målDeserialisering(meterRegistry) {
             Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto())
         }
-    val personDto = ApiMetrikker.målByggSnapshot(meterRegistry) { serializePersonForSpeil(person, spekemat) }
-    return PersonSnapshot(personDto, hendelseDao.hentHendelser(fnr.toLong()))
+    return ApiMetrikker.målByggSnapshot(meterRegistry) { serializePersonForSpeil(person, spekemat) }
 }

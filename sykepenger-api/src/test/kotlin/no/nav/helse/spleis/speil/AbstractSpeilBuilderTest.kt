@@ -33,6 +33,7 @@ import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.person.aktivitetslogg.IAktivitetslogg
 import no.nav.helse.person.tilstandsmaskin.TilstandType
 import no.nav.helse.spleis.IdInnhenter
+import no.nav.helse.spleis.lagrePerson
 import no.nav.helse.spleis.testhelpers.Behovssamler
 import no.nav.helse.spleis.testhelpers.Behovssamler.Companion.yrkesaktivitetstypeOgOrgnummer
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
@@ -55,6 +56,7 @@ import java.time.LocalDateTime
 import java.time.Year
 import java.time.YearMonth
 import java.util.UUID
+import javax.sql.DataSource
 
 internal abstract class AbstractSpeilBuilderTest {
     protected companion object {
@@ -121,6 +123,13 @@ internal abstract class AbstractSpeilBuilderTest {
     protected fun dto() = person.dto()
 
     protected fun speilApi() = serializePersonForSpeil(person, spekemat.resultat())
+
+    protected fun spekematresultat() = spekemat.resultat()
+
+    protected fun lagrePerson(
+        dataSource: DataSource,
+        fødselsnummer: String,
+    ) = dataSource.lagrePerson(fødselsnummer, person)
 
     protected fun <T : Hendelse> T.håndter(håndter: Person.(EventBus, T, IAktivitetslogg) -> Unit) =
         apply {
