@@ -1,9 +1,9 @@
 [versions]
 sykepengerGradlePlugins = "20261129.0010"
 rapids-and-rivers = "2026111908531795074794"
-postgres = "42.7.14"
+postgres = "42.7.15"
 hikari = "7.1.0"
-cloudsql = "1.31.0"
+cloudsql = "1.31.1"
 flyway = "13.13.0"
 logback = "1.6.8"
 logstash = "9.0"
