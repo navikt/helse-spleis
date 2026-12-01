@@ -12,6 +12,7 @@ import no.nav.helse.inspectors.hendelseId
 import no.nav.helse.januar
 import no.nav.helse.person.aktivitetslogg.Varselkode
 import no.nav.helse.person.aktivitetslogg.Varselkode.RV_IM_27
+import no.nav.helse.person.aktivitetslogg.Varselkode.RV_IV_10
 import no.nav.helse.person.beløp.Beløpstidslinje
 import no.nav.helse.person.beløp.Kilde
 import no.nav.helse.person.tilstandsmaskin.TilstandType
@@ -63,6 +64,83 @@ internal class InntektsopplysningerFraLagretInnteksmeldingTest : AbstractDslTest
     }
 
     @Test
+    fun `periode i AvventerGodkjenning etter bruk av inntekt fra a-ordningen`() {
+        a1 {
+            tilGodkjenningMedInntektFraAOrdningen()
+            assertInntektsgrunnlag(1.januar, forventetAntallArbeidsgivere = 1) {
+                assertInntektsgrunnlag(a1, INNTEKT, forventetkilde = Arbeidstakerkilde.AOrdningen)
+            }
+
+            val inntektssmeldingMeldingsreferanseId = MeldingsreferanseId(UUID.randomUUID())
+            val inntektsmeldingMottatt = LocalDateTime.now().minusMonths(1)
+
+            håndterInntektsopplysningerFraLagretInnteksmelding(
+                vedtaksperiodeId = 1.vedtaksperiode,
+                inntekt = INNTEKT * 1.1,
+                refusjon = INNTEKT * 0.8,
+                inntektssmeldingMeldingsreferanseId = inntektssmeldingMeldingsreferanseId,
+                inntektsmeldingMottatt = inntektsmeldingMottatt,
+            )
+
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
+            assertVarsler(1.vedtaksperiode, RV_IV_10, RV_IM_27)
+            assertInntektsgrunnlag(1.januar, forventetAntallArbeidsgivere = 1) {
+                assertInntektsgrunnlag(a1, INNTEKT * 1.1, forventetKildeId = inntektssmeldingMeldingsreferanseId.id)
+            }
+
+            val forventetRefusjonstidslinje =
+                Beløpstidslinje.fra(
+                    periode = januar,
+                    beløp = INNTEKT * 0.8,
+                    kilde = Kilde(inntektssmeldingMeldingsreferanseId, ARBEIDSGIVER, inntektsmeldingMottatt),
+                )
+            assertEquals(forventetRefusjonstidslinje, inspektør.refusjon(1.vedtaksperiode))
+            assertEquals(inntektssmeldingMeldingsreferanseId.id to 1.vedtaksperiode, observatør.inntektsmeldingHåndtert.single())
+            assertEquals(
+                inntektssmeldingMeldingsreferanseId.id,
+                observatør.korrigertInntektsmeldingEventer.single().inntektsmeldingMeldingsreferanseId,
+            )
+        }
+    }
+
+    @Test
+    fun `lagret inntektsmelding med samme beløp som a-ordningen gjør arbeidsgiver til kilde i vilkårsgrunnlaget`() {
+        a1 {
+            tilGodkjenningMedInntektFraAOrdningen()
+
+            val inntektssmeldingMeldingsreferanseId = MeldingsreferanseId(UUID.randomUUID())
+            håndterInntektsopplysningerFraLagretInnteksmelding(
+                vedtaksperiodeId = 1.vedtaksperiode,
+                inntekt = INNTEKT,
+                refusjon = INNTEKT,
+                inntektssmeldingMeldingsreferanseId = inntektssmeldingMeldingsreferanseId,
+            )
+
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
+            assertVarsler(1.vedtaksperiode, RV_IV_10, RV_IM_27)
+            assertInntektsgrunnlag(1.januar, forventetAntallArbeidsgivere = 1) {
+                assertInntektsgrunnlag(a1, INNTEKT, forventetKildeId = inntektssmeldingMeldingsreferanseId.id)
+            }
+        }
+    }
+
+    @Test
+    fun `arbeidsgiveropplysninger håndteres fortsatt ikke i AvventerGodkjenning`() {
+        a1 {
+            tilGodkjenningMedInntektFraAOrdningen()
+            nullstillTilstandsendringer()
+
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), beregnetInntekt = INNTEKT * 1.1, vedtaksperiodeId = 1.vedtaksperiode)
+
+            assertTilstander(1.vedtaksperiode, AVVENTER_GODKJENNING)
+            assertVarsler(1.vedtaksperiode, RV_IV_10)
+            assertInntektsgrunnlag(1.januar, forventetAntallArbeidsgivere = 1) {
+                assertInntektsgrunnlag(a1, INNTEKT, forventetkilde = Arbeidstakerkilde.AOrdningen)
+            }
+        }
+    }
+
+    @Test
     fun `periode i noe annet enn AvventerInntektsmelding`() {
         a1 {
             nyttVedtak(januar)
@@ -107,5 +185,14 @@ internal class InntektsopplysningerFraLagretInnteksmeldingTest : AbstractDslTest
             assertVarsler(2.vedtaksperiode, RV_IM_27)
             assertSisteTilstand(1.vedtaksperiode, TilstandType.AVVENTER_HISTORIKK_REVURDERING)
         }
+    }
+
+    private fun TestPerson.TestArbeidsgiver.tilGodkjenningMedInntektFraAOrdningen() {
+        håndterSøknad(januar)
+        håndterPåminnelse(1.vedtaksperiode, AVVENTER_INNTEKTSMELDING, flagg = setOf("ønskerInntektFraAOrdningen"))
+        håndterVilkårsgrunnlag(1.vedtaksperiode)
+        håndterYtelser(1.vedtaksperiode)
+        håndterSimulering(1.vedtaksperiode)
+        assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING)
     }
 }

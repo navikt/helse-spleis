@@ -500,8 +500,17 @@ internal class Vedtaksperiode private constructor(
             lagreInntektsmeldingInntektPåBehandling(eventBus, inntektsmelding, aktivitetsloggMedVedtaksperiodekontekst)
 
         val gammeltGrunnlag = vilkårsgrunnlag ?: return inntektPåBehandling
+        if (!byttUtInntektIVilkårsgrunnlag(eventBus, gammeltGrunnlag)) return inntektPåBehandling
 
-        // Skjæringstidspunktet har vært vilkårsprøvd før (revurdering)
+        aktivitetsloggMedVedtaksperiodekontekst.varsel(RV_IM_4)
+        return Revurderingseventyr.korrigertInntektsmeldingInntektsopplysninger(inntektsmelding, skjæringstidspunkt, skjæringstidspunkt)
+    }
+
+    // Skjæringstidspunktet har vært vilkårsprøvd før, så inntekten som nettopp er lagt på behandlingen må også inn i vilkårsgrunnlaget
+    private fun byttUtInntektIVilkårsgrunnlag(
+        eventBus: EventBus,
+        gammeltGrunnlag: VilkårsgrunnlagHistorikk.KomplettVilkårsgrunnlag,
+    ): Boolean {
         val arbeidstakerFaktaavklarteInntekter =
             checkNotNull(
                 yrkesaktivitet.arbeidstakerFaktaavklarteInntekter(skjæringstidspunkt),
@@ -514,11 +523,10 @@ internal class Vedtaksperiode private constructor(
                 organisasjonsnummer = yrkesaktivitet.organisasjonsnummer,
                 arbeidstakerFaktaavklartInntekt = arbeidstakerFaktaavklarteInntekter.besteInntekt().faktaavklartInntekt,
                 førsteFraværsdag = arbeidstakerFaktaavklarteInntekter.førsteFraværsdag,
-            ) ?: return inntektPåBehandling
+            ) ?: return false
 
         person.lagreVilkårsgrunnlag(nyttGrunnlag)
-        aktivitetsloggMedVedtaksperiodekontekst.varsel(RV_IM_4)
-        return Revurderingseventyr.korrigertInntektsmeldingInntektsopplysninger(inntektsmelding, skjæringstidspunkt, skjæringstidspunkt)
+        return true
     }
 
     private fun publiserKorrigertInntektsmelding(
@@ -607,7 +615,7 @@ internal class Vedtaksperiode private constructor(
         aktivitetslogg: IAktivitetslogg,
     ): Revurderingseventyr? {
         val aktivitetsloggMedVedtaksperiodekontekst = registrerKontekst(aktivitetslogg)
-        if (tilstand !is AvventerInntektsmelding) {
+        if (tilstand !is AvventerInntektsmelding && tilstand !is AvventerGodkjenning) {
             aktivitetsloggMedVedtaksperiodekontekst.info(
                 "Håndterer ikke inntektsopplysninger fra lagret inntektsmelding i tilstand ${tilstand::class.simpleName}",
             )
@@ -641,7 +649,19 @@ internal class Vedtaksperiode private constructor(
                     ).vedtaksperioder
                     .map { it.id },
         )
-        return Revurderingseventyr.inntektsopplysningerFraLagretInntektsmelding(inntektsopplysningerFraLagretInnteksmelding, periode)
+
+        val inntektPåBehandling =
+            Revurderingseventyr.inntektsopplysningerFraLagretInntektsmelding(inntektsopplysningerFraLagretInnteksmelding, periode)
+        if (tilstand !is AvventerGodkjenning) return inntektPåBehandling
+
+        val gammeltGrunnlag = checkNotNull(vilkårsgrunnlag) { "Forventer vilkårsgrunnlag i $tilstand" }
+        if (!byttUtInntektIVilkårsgrunnlag(eventBus, gammeltGrunnlag)) return inntektPåBehandling
+
+        return Revurderingseventyr.korrigertInntektsmeldingInntektsopplysninger(
+            inntektsopplysningerFraLagretInnteksmelding,
+            skjæringstidspunkt,
+            skjæringstidspunkt,
+        )
     }
 
     private fun inntektsmeldingHåndtert(
@@ -1198,23 +1218,8 @@ internal class Vedtaksperiode private constructor(
         )
 
         val grunnlag = vilkårsgrunnlag ?: return listOf(Revurderingseventyr.inntekt(hendelse, skjæringstidspunkt))
+        if (!byttUtInntektIVilkårsgrunnlag(eventBus, grunnlag)) return emptyList()
 
-        // Skjæringstidspunktet har vært vilkårsprøvd før (revurdering)
-        val arbeidstakerFaktaavklarteInntekter =
-            checkNotNull(
-                yrkesaktivitet.arbeidstakerFaktaavklarteInntekter(skjæringstidspunkt),
-            ) { "La akkurat til inntekt på skjæringstidspunktet, jo" }
-
-        publiserKorrigertInntektsmelding(eventBus, grunnlag, arbeidstakerFaktaavklarteInntekter)
-
-        val nyttGrunnlag =
-            grunnlag.håndterArbeidstakerFaktaavklartInntekt(
-                organisasjonsnummer = yrkesaktivitet.organisasjonsnummer,
-                arbeidstakerFaktaavklartInntekt = arbeidstakerFaktaavklarteInntekter.besteInntekt().faktaavklartInntekt,
-                førsteFraværsdag = arbeidstakerFaktaavklarteInntekter.førsteFraværsdag,
-            ) ?: return emptyList()
-
-        person.lagreVilkårsgrunnlag(nyttGrunnlag)
         if (hendelse !is Arbeidsgiveropplysninger) aktivitetslogg.varsel(RV_IM_4)
         return listOf(Revurderingseventyr.inntekt(hendelse, skjæringstidspunkt))
     }
