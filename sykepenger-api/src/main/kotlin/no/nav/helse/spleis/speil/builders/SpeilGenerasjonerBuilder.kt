@@ -26,15 +26,7 @@ internal class SpeilGenerasjonerBuilder(
     private val utbetalinger = mapUtbetalinger()
     private val annulleringer = mapAnnulleringer()
 
-    private val gjeldendeRefusjonsopplysningerPerSkjæringstidspunkt =
-        arbeidsgiverUtDto.vedtaksperioder
-            .groupBy { it.skjæringstidspunkt }
-            .tilRefusjonstidslinjer(arbeidsgiverUtDto.ubrukteRefusjonsopplysninger)
-            .slåSammenSammenhengendeRefusjonstidslinjer()
-            .tilRefusjonselementerUtenGapOgÅpenHale()
-            .mapValues { (_, refusjonselementer) ->
-                IArbeidsgiverrefusjon(organisasjonsnummer, refusjonselementer)
-            }
+    private val gjeldendeRefusjonsopplysningerPerSkjæringstidspunkt = gjeldendeRefusjonsopplysninger(arbeidsgiverUtDto)
 
     internal fun build(): List<SpeilGenerasjonDTO> = buildSpekemat()
 
@@ -532,6 +524,17 @@ internal class SpeilGenerasjonerBuilder(
     }
 
     companion object {
+        /** Refusjonsopplysningene fra siste behandling på hver aktive vedtaksperiode, samlet per skjæringstidspunkt. */
+        internal fun gjeldendeRefusjonsopplysninger(arbeidsgiver: ArbeidsgiverUtDto): Map<LocalDate, IArbeidsgiverrefusjon> =
+            arbeidsgiver.vedtaksperioder
+                .groupBy { it.skjæringstidspunkt }
+                .tilRefusjonstidslinjer(arbeidsgiver.ubrukteRefusjonsopplysninger)
+                .slåSammenSammenhengendeRefusjonstidslinjer()
+                .tilRefusjonselementerUtenGapOgÅpenHale()
+                .mapValues { (_, refusjonselementer) ->
+                    IArbeidsgiverrefusjon(arbeidsgiver.organisasjonsnummer, refusjonselementer)
+                }
+
         private fun mapRefusjonstidslinje(
             ubrukteRefusjonsopplysninger: UbrukteRefusjonsopplysningerUtDto,
             behandlingId: UUID,

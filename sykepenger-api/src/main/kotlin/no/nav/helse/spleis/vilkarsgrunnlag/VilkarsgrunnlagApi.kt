@@ -18,7 +18,6 @@ import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.hentSpeilperson
 import no.nav.helse.spleis.respondProblem
 import no.nav.helse.spleis.speil.dto.Arbeidsgiverinntekt
-import no.nav.helse.spleis.speil.dto.Arbeidsgiverrefusjon
 import no.nav.helse.spleis.speil.dto.InfotrygdVilkårsgrunnlag
 import no.nav.helse.spleis.speil.dto.Inntekt
 import no.nav.helse.spleis.speil.dto.Inntektkilde
@@ -80,7 +79,6 @@ internal fun Vilkårsgrunnlag.tilApi(id: UUID): ApiVilkarsgrunnlag =
                 skjaeringstidspunkt = skjæringstidspunkt,
                 sykepengegrunnlag = sykepengegrunnlag.toBigDecimal(),
                 inntekter = inntekter,
-                arbeidsgiverrefusjoner = arbeidsgiverrefusjoner.map { it.tilApi() },
                 opptjeningsvurderingId = opptjeningsvurderingId,
                 medlemskapsvurderingId = medlemskapsvurderingId,
                 beregningsgrunnlag = beregningsgrunnlag.toBigDecimal().toString(),
@@ -118,7 +116,6 @@ internal fun Vilkårsgrunnlag.tilApi(id: UUID): ApiVilkarsgrunnlag =
                 sykepengegrunnlag = sykepengegrunnlag.toBigDecimal(),
                 // Som i dagens visning fra Spesialist: grunnlag fra Infotrygd har verken skjønnsfastsettelse, fom eller tom.
                 inntekter = inntekter.map { it.tilApi(fom = null, medSkjønnsmessigFastsatt = false) },
-                arbeidsgiverrefusjoner = arbeidsgiverrefusjoner.map { it.tilApi() },
                 opptjeningsvurderingId = opptjeningsvurderingId,
                 medlemskapsvurderingId = medlemskapsvurderingId,
                 omregnetArsinntekt = beregningsgrunnlag.toBigDecimal(),
@@ -160,18 +157,4 @@ private fun Inntekt.tilApi() =
                 Inntektkilde.IkkeRapportert -> ApiInntektskilde.IKKE_RAPPORTERT
             },
         inntektFraAOrdningen = inntekterFraAOrdningen?.map { ApiInntektFraAOrdningen(maned = it.måned, sum = it.sum.toBigDecimal()) },
-    )
-
-private fun Arbeidsgiverrefusjon.tilApi() =
-    ApiArbeidsgiverrefusjon(
-        arbeidsgiver = arbeidsgiver,
-        refusjonsopplysninger =
-            refusjonsopplysninger.map {
-                ApiRefusjonsopplysning(
-                    fom = it.fom,
-                    tom = it.tom,
-                    belop = it.beløp.toBigDecimal(),
-                    meldingsreferanseId = it.meldingsreferanseId,
-                )
-            },
     )

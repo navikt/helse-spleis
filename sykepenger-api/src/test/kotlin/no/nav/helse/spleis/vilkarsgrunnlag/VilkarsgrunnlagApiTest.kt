@@ -1,6 +1,5 @@
 package no.nav.helse.spleis.vilkarsgrunnlag
 
-import com.github.navikt.tbd_libs.personpseudoid.Identitetsnummer
 import com.github.navikt.tbd_libs.personpseudoid.PersonPseudoId
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangSomMangler
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResultat
@@ -8,18 +7,14 @@ import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
 import no.nav.helse.hendelser.til
 import no.nav.helse.januar
 import no.nav.helse.mars
-import no.nav.helse.nyttFødselsnummer
-import no.nav.helse.spleis.Applikasjonsservere
 import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
 import no.nav.helse.spleis.saksbehandlertoken
-import no.nav.helse.spleis.speil.AbstractSpeilBuilderTest
+import no.nav.helse.spleis.AbstractPersonressursTest
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
 import no.nav.helse.økonomi.Inntekt.Companion.månedlig
 import org.intellij.lang.annotations.Language
@@ -30,11 +25,11 @@ import org.skyscreamer.jsonassert.JSONCompareMode.STRICT
 import java.util.UUID
 import kotlin.test.assertEquals
 
-internal class VilkarsgrunnlagApiTest : AbstractSpeilBuilderTest() {
+internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
     @Test
     fun `henter vilkårsgrunnlag fra Spleis`() {
         håndterSøknad(1.januar til 31.januar)
-        val inntektsmeldingId = håndterArbeidsgiveropplysninger(1.januar)
+        håndterArbeidsgiveropplysninger(1.januar)
         håndterVilkårsgrunnlag()
         håndterYtelserTilGodkjenning()
         håndterUtbetalingsgodkjenning()
@@ -66,14 +61,6 @@ internal class VilkarsgrunnlagApiTest : AbstractSpeilBuilderTest() {
                       "deaktivert": false,
                       "fom": "2018-01-01",
                       "tom": null
-                    }
-                  ],
-                  "arbeidsgiverrefusjoner": [
-                    {
-                      "arbeidsgiver": "a1",
-                      "refusjonsopplysninger": [
-                        { "fom": "2018-01-01", "tom": null, "belop": 48000.0, "meldingsreferanseId": "$inntektsmeldingId" }
-                      ]
                     }
                   ],
                   "opptjeningsvurderingId": "${vilkårsgrunnlag.opptjeningsvurderingId}",
@@ -125,14 +112,6 @@ internal class VilkarsgrunnlagApiTest : AbstractSpeilBuilderTest() {
                       "deaktivert": false,
                       "fom": null,
                       "tom": null
-                    }
-                  ],
-                  "arbeidsgiverrefusjoner": [
-                    {
-                      "arbeidsgiver": "a1",
-                      "refusjonsopplysninger": [
-                        { "fom": "2018-02-01", "tom": null, "belop": 31000.0, "meldingsreferanseId": "38b07028-2da3-4d82-8e56-54ca69505642" }
-                      ]
                     }
                   ],
                   "opptjeningsvurderingId": "${vilkårsgrunnlag.opptjeningsvurderingId}",
@@ -262,35 +241,12 @@ internal class VilkarsgrunnlagApiTest : AbstractSpeilBuilderTest() {
         }
     }
 
-    private suspend fun assertProblem(
-        response: HttpResponse,
-        status: HttpStatusCode,
-        instance: String,
-    ) {
-        assertEquals(status, response.status)
-        assertEquals(ContentType.Application.ProblemJson, response.contentType()?.withoutParameters())
-        JSONAssert.assertEquals("""{ "status": ${status.value}, "instance": "$instance" }""", response.bodyAsText(), LENIENT)
-    }
-
     private inline fun <reified T : VilkårsgrunnlagUtDto> vilkårsgrunnlag() =
         dto()
             .vilkårsgrunnlagHistorikk.historikk
             .flatMap { it.vilkårsgrunnlag }
             .filterIsInstance<T>()
             .distinctBy { it.vilkårsgrunnlagId }
-
-    private fun medApp(testblokk: suspend BlackboxTestContext.(PersonPseudoId) -> Unit) {
-        val fødselsnummer = nyttFødselsnummer()
-        val appservere = Applikasjonsservere()
-        try {
-            appservere.kjørTest({ lagrePerson(it.ds, fødselsnummer) }) {
-                spekemat.leggTil(fødselsnummer, spekematresultat())
-                testblokk(personProvider.nyPersonPseudoId(Identitetsnummer(fødselsnummer)))
-            }
-        } finally {
-            appservere.ryddOpp()
-        }
-    }
 
     private suspend fun BlackboxTestContext.hentVilkårsgrunnlag(
         personPseudoId: PersonPseudoId,

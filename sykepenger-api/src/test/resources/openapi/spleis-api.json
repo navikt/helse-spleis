@@ -84,48 +84,93 @@
           "azure-ad-jwt" : [ ]
         } ]
       }
+    },
+    "/api/personer/{personPseudoId}/sykefravaerstilfeller/{skjaeringstidspunkt}/refusjoner" : {
+      "get" : {
+        "operationId" : "hentRefusjoner",
+        "tags" : [ "refusjon" ],
+        "summary" : "Henter refusjonsopplysningene for et sykefraværstilfelle",
+        "description" : "De gjeldende refusjonsopplysningene per arbeidsgiver. Refusjonen er ikke en del av vilkårsgrunnlaget, så svaret kan endre seg etter en overstyring.",
+        "parameters" : [ {
+          "name" : "personPseudoId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "skjaeringstidspunkt",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApiArbeidsgiverrefusjon"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "azure-ad-jwt" : [ ]
+        } ]
+      }
     }
   },
   "components" : {
     "schemas" : {
-      "ApiRefusjonsopplysning" : {
-        "type" : "object",
-        "title" : "ApiRefusjonsopplysning",
-        "required" : [ "belop", "fom", "meldingsreferanseId" ],
-        "properties" : {
-          "belop" : {
-            "type" : "number"
-          },
-          "fom" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "meldingsreferanseId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "tom" : {
-            "type" : [ "string", "null" ],
-            "format" : "date"
-          }
-        }
-      },
-      "ApiArbeidsgiverrefusjon" : {
-        "type" : "object",
-        "title" : "ApiArbeidsgiverrefusjon",
-        "required" : [ "arbeidsgiver", "refusjonsopplysninger" ],
-        "properties" : {
-          "arbeidsgiver" : {
-            "type" : "string"
-          },
-          "refusjonsopplysninger" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ApiRefusjonsopplysning"
-            }
-          }
-        }
-      },
       "ApiInntektFraAOrdningen" : {
         "type" : "object",
         "title" : "ApiInntektFraAOrdningen",
@@ -210,16 +255,10 @@
       "ApiSpleisVilkarsgrunnlag" : {
         "type" : "object",
         "title" : "ApiSpleisVilkarsgrunnlag",
-        "required" : [ "antallOpptjeningsdagerErMinst", "arbeidsgiverrefusjoner", "beregningsgrunnlag", "grunnbelop", "id", "inntekter", "medlemskapsvurderingId", "oppfyllerKravOmMinstelonn", "oppfyllerKravOmOpptjening", "opptjeningFra", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "sykepengegrunnlagsgrense", "type", "vurderingAvKravOmMedlemskap" ],
+        "required" : [ "antallOpptjeningsdagerErMinst", "beregningsgrunnlag", "grunnbelop", "id", "inntekter", "medlemskapsvurderingId", "oppfyllerKravOmMinstelonn", "oppfyllerKravOmOpptjening", "opptjeningFra", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "sykepengegrunnlagsgrense", "type", "vurderingAvKravOmMedlemskap" ],
         "properties" : {
           "antallOpptjeningsdagerErMinst" : {
             "type" : "integer"
-          },
-          "arbeidsgiverrefusjoner" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ApiArbeidsgiverrefusjon"
-            }
           },
           "beregningsgrunnlag" : {
             "type" : "string"
@@ -285,14 +324,8 @@
       "ApiInfotrygdVilkarsgrunnlag" : {
         "type" : "object",
         "title" : "ApiInfotrygdVilkarsgrunnlag",
-        "required" : [ "arbeidsgiverrefusjoner", "id", "inntekter", "medlemskapsvurderingId", "omregnetArsinntekt", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "type" ],
+        "required" : [ "id", "inntekter", "medlemskapsvurderingId", "omregnetArsinntekt", "opptjeningsvurderingId", "skjaeringstidspunkt", "sykepengegrunnlag", "type" ],
         "properties" : {
-          "arbeidsgiverrefusjoner" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ApiArbeidsgiverrefusjon"
-            }
-          },
           "id" : {
             "type" : "string",
             "format" : "uuid"
@@ -362,6 +395,44 @@
           },
           "type" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiRefusjonsopplysning" : {
+        "type" : "object",
+        "title" : "ApiRefusjonsopplysning",
+        "required" : [ "belop", "fom", "meldingsreferanseId" ],
+        "properties" : {
+          "belop" : {
+            "type" : "number"
+          },
+          "fom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "meldingsreferanseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }
+      },
+      "ApiArbeidsgiverrefusjon" : {
+        "type" : "object",
+        "title" : "ApiArbeidsgiverrefusjon",
+        "required" : [ "arbeidsgiver", "refusjonsopplysninger" ],
+        "properties" : {
+          "arbeidsgiver" : {
+            "type" : "string"
+          },
+          "refusjonsopplysninger" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiRefusjonsopplysning"
+            }
           }
         }
       }

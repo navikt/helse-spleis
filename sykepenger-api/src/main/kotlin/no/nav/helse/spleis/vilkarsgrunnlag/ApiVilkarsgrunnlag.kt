@@ -23,7 +23,6 @@ internal data class ApiSpleisVilkarsgrunnlag(
     val skjaeringstidspunkt: LocalDate,
     val sykepengegrunnlag: BigDecimal,
     val inntekter: List<ApiInntektIGrunnlaget>,
-    val arbeidsgiverrefusjoner: List<ApiArbeidsgiverrefusjon>,
     val opptjeningsvurderingId: UUID,
     val medlemskapsvurderingId: UUID,
     // Desimaltall som streng, slik Speil får det fra Spesialist i dag
@@ -47,7 +46,6 @@ internal data class ApiInfotrygdVilkarsgrunnlag(
     val skjaeringstidspunkt: LocalDate,
     val sykepengegrunnlag: BigDecimal,
     val inntekter: List<ApiInntektIGrunnlaget>,
-    val arbeidsgiverrefusjoner: List<ApiArbeidsgiverrefusjon>,
     val opptjeningsvurderingId: UUID,
     val medlemskapsvurderingId: UUID,
     val omregnetArsinntekt: BigDecimal,
@@ -96,16 +94,4 @@ internal enum class ApiInntektskilde {
 internal data class ApiInntektFraAOrdningen(
     val maned: YearMonth,
     val sum: BigDecimal,
-)
-
-internal data class ApiArbeidsgiverrefusjon(
-    val arbeidsgiver: String,
-    val refusjonsopplysninger: List<ApiRefusjonsopplysning>,
-)
-
-internal data class ApiRefusjonsopplysning(
-    val fom: LocalDate,
-    val tom: LocalDate?,
-    val belop: BigDecimal,
-    val meldingsreferanseId: UUID,
 )

@@ -21,6 +21,7 @@ import no.nav.helse.spleis.rest.personApi
 import no.nav.helse.spleis.rettighetskategori.rettighetskategoriApi
 import no.nav.helse.spleis.tilgang.Personoppslag
 import no.nav.helse.spleis.tilgang.personressurser
+import no.nav.helse.spleis.refusjon.refusjonApi
 import no.nav.helse.spleis.vilkarsgrunnlag.vilkarsgrunnlagApi
 import no.nav.sykepenger.libs.ktor.openapi.configureOpenApi
 import no.nav.sykepenger.libs.ktor.auth.AzureAdConfig
@@ -99,8 +100,10 @@ internal fun createApp(
         )
         configureOpenApi(tittel = "spleis-api", versjon = "1")
         routing {
+            val personDao = PersonDao(dataSourceProvider, meterRegistry)
             personressurser(personoppslag) {
-                vilkarsgrunnlagApi(spekematClient, PersonDao(dataSourceProvider, meterRegistry), meterRegistry)
+                vilkarsgrunnlagApi(spekematClient, personDao, meterRegistry)
+                refusjonApi(personDao, meterRegistry)
             }
         }
     },
