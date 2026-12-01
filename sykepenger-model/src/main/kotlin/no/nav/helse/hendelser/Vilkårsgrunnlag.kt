@@ -152,6 +152,10 @@ class Vilkårsgrunnlag(
                     rettighetskategoriId ?: VilkårsgrunnlagHistorikk.VilkårsgrunnlagElement.deterministiskRettighetskategoriId(
                         vilkårsgrunnlagId,
                     ),
+                sykepengegrunnlagId =
+                    VilkårsgrunnlagHistorikk.KomplettVilkårsgrunnlag.deterministiskSykepengegrunnlagId(
+                        vilkårsgrunnlagId,
+                    ),
             )
         return aktivitetslogg
     }

@@ -60,6 +60,7 @@ internal class VilkårsgrunnlagHistorikkTest {
                 opptjeningsvurderingId = UUID.randomUUID(),
                 medlemskapsvurderingId = UUID.randomUUID(),
                 rettighetskategoriId = UUID.randomUUID(),
+                sykepengegrunnlagId = UUID.randomUUID(),
             )
         }
         val grunnlag1Januar = grunnlagMedSkjæringstidspunkt(1.januar)
@@ -92,6 +93,7 @@ internal class VilkårsgrunnlagHistorikkTest {
                 opptjeningsvurderingId = UUID.randomUUID(),
                 medlemskapsvurderingId = UUID.randomUUID(),
                 rettighetskategoriId = UUID.randomUUID(),
+                sykepengegrunnlagId = UUID.randomUUID(),
             ),
         )
 

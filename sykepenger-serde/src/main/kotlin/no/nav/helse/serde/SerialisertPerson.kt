@@ -78,6 +78,7 @@ class SerialisertPerson(
                 V347RenameSelvstendigAvsluttetTilAvsluttet(),
                 V348LeggeTilMedlemskapsvurderingId(),
                 V349LeggeTilRettighetskategoriId(),
+                V350LeggeTilSykepengegrunnlagId(),
             )
 
         fun gjeldendeVersjon() = JsonMigration.gjeldendeVersjon(migrations)

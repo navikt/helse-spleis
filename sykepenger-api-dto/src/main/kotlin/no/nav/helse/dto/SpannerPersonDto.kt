@@ -80,6 +80,7 @@ data class SpannerPersonDto(
         val opptjeningsvurderingId: UUID,
         val medlemskapsvurderingId: UUID,
         val rettighetskategoriId: UUID,
+        val sykepengegrunnlagId: UUID,
     ) {
         enum class MedlemskapstatusDto { JA, VET_IKKE, NEI, UAVKLART_MED_BRUKERSPØRSMÅL }
 
@@ -1860,6 +1861,7 @@ private fun VilkårsgrunnlagUtDto.Komplett.tilPersonData() =
         opptjeningsvurderingId = this.opptjeningsvurderingId,
         medlemskapsvurderingId = this.medlemskapsvurderingId,
         rettighetskategoriId = this.rettighetskategoriId,
+        sykepengegrunnlagId = this.sykepengegrunnlagId,
     )
 
 private fun OpptjeningUtDto.tilPersonData() =

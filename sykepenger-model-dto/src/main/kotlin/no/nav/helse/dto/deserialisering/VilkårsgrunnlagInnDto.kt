@@ -14,6 +14,7 @@ sealed class VilkårsgrunnlagInnDto {
         abstract val inntektsgrunnlag: InntektsgrunnlagInnDto
         abstract val opptjeningsvurderingId: UUID
         abstract val medlemskapsvurderingId: UUID
+        abstract val sykepengegrunnlagId: UUID
     }
 
     data class Rettighetskategori(
@@ -33,6 +34,7 @@ sealed class VilkårsgrunnlagInnDto {
         override val opptjeningsvurderingId: UUID,
         override val medlemskapsvurderingId: UUID,
         override val rettighetskategoriId: UUID,
+        override val sykepengegrunnlagId: UUID,
     ) : Komplett()
 
     data class Infotrygd(
@@ -42,5 +44,6 @@ sealed class VilkårsgrunnlagInnDto {
         override val opptjeningsvurderingId: UUID,
         override val medlemskapsvurderingId: UUID,
         override val rettighetskategoriId: UUID,
+        override val sykepengegrunnlagId: UUID,
     ) : Komplett()
 }

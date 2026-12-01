@@ -930,6 +930,7 @@ private fun VilkårsgrunnlagUtDto.tilPersonData() =
         opptjeningsvurderingId = (this as? VilkårsgrunnlagUtDto.Komplett)?.opptjeningsvurderingId,
         medlemskapsvurderingId = (this as? VilkårsgrunnlagUtDto.Komplett)?.medlemskapsvurderingId,
         rettighetskategoriId = this.rettighetskategoriId,
+        sykepengegrunnlagId = (this as? VilkårsgrunnlagUtDto.Komplett)?.sykepengegrunnlagId,
     )
 
 private fun OpptjeningUtDto.tilPersonData() =

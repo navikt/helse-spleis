@@ -134,6 +134,7 @@ data class PersonData(
         val opptjeningsvurderingId: UUID?,
         val medlemskapsvurderingId: UUID?,
         val rettighetskategoriId: UUID,
+        val sykepengegrunnlagId: UUID?,
     ) {
         fun tilDto() =
             when (type) {
@@ -145,6 +146,7 @@ data class PersonData(
                         opptjeningsvurderingId = opptjeningsvurderingId!!,
                         medlemskapsvurderingId = medlemskapsvurderingId!!,
                         rettighetskategoriId = rettighetskategoriId,
+                        sykepengegrunnlagId = sykepengegrunnlagId!!,
                     )
 
                 GrunnlagsdataType.Vilkårsprøving ->
@@ -159,6 +161,7 @@ data class PersonData(
                         opptjeningsvurderingId = this.opptjeningsvurderingId!!,
                         medlemskapsvurderingId = this.medlemskapsvurderingId!!,
                         rettighetskategoriId = this.rettighetskategoriId,
+                        sykepengegrunnlagId = this.sykepengegrunnlagId!!,
                     )
 
                 GrunnlagsdataType.Rettighetskategori ->

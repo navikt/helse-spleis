@@ -229,6 +229,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
         val opptjeningsvurderingId: UUID,
         val medlemskapsvurderingId: UUID,
         rettighetskategoriId: UUID,
+        val sykepengegrunnlagId: UUID,
     ) : VilkårsgrunnlagElement(vilkårsgrunnlagId, skjæringstidspunkt, rettighetskategoriId) {
         internal open fun valider(
             aktivitetslogg: IAktivitetslogg,
@@ -329,6 +330,9 @@ internal class VilkårsgrunnlagHistorikk private constructor(
         }
 
         internal companion object {
+            internal fun deterministiskSykepengegrunnlagId(vilkårsgrunnlagId: UUID): UUID =
+                UUID.nameUUIDFromBytes("$vilkårsgrunnlagId:Sykepengegrunnlag".toByteArray())
+
             internal fun skjæringstidspunktperioder(elementer: Collection<KomplettVilkårsgrunnlag>): List<Periode> {
                 val skjæringstidspunkter =
                     elementer
@@ -356,6 +360,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
         opptjeningsvurderingId: UUID,
         medlemskapsvurderingId: UUID,
         rettighetskategoriId: UUID,
+        sykepengegrunnlagId: UUID,
     ) : KomplettVilkårsgrunnlag(
             vilkårsgrunnlagId,
             skjæringstidspunkt,
@@ -363,6 +368,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
             opptjeningsvurderingId,
             medlemskapsvurderingId,
             rettighetskategoriId,
+            sykepengegrunnlagId,
         ) {
         internal fun validerFørstegangsvurderingArbeidstaker(aktivitetslogg: IAktivitetslogg) {
             if (opptjening != null) inntektsgrunnlag.måHaRegistrertOpptjeningForArbeidsgivere(aktivitetslogg, opptjening)
@@ -447,17 +453,19 @@ internal class VilkårsgrunnlagHistorikk private constructor(
             ) {
                 "Må endre minst et felt for at det skal gi mening å lage et nytt grunnlag!"
             }
+            val nyVilkårsgrunnlagId = UUID.randomUUID()
             return Grunnlagsdata(
                 skjæringstidspunkt = nyttSkjæringstidspunkt ?: skjæringstidspunkt,
                 inntektsgrunnlag = nyttInntektsgrunnlag ?: inntektsgrunnlag,
                 opptjening = nyOpptjening ?: opptjening,
                 medlemskapstatus = medlemskapstatus,
                 meldingsreferanseId = meldingsreferanseId,
-                vilkårsgrunnlagId = UUID.randomUUID(),
+                vilkårsgrunnlagId = nyVilkårsgrunnlagId,
                 forsikringsvurderingId = nyForsikringsvurderingId ?: forsikringsvurderingId,
                 opptjeningsvurderingId = nyOpptjeningsvurderingId ?: opptjeningsvurderingId,
                 medlemskapsvurderingId = nyMedlemskapsvurderingId ?: medlemskapsvurderingId,
                 rettighetskategoriId = rettighetskategoriId,
+                sykepengegrunnlagId = deterministiskSykepengegrunnlagId(nyVilkårsgrunnlagId),
             )
         }
 
@@ -479,6 +487,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
                 opptjeningsvurderingId = opptjeningsvurderingId,
                 medlemskapsvurderingId = medlemskapsvurderingId,
                 rettighetskategoriId = rettighetskategoriId,
+                sykepengegrunnlagId = sykepengegrunnlagId,
             )
 
         internal companion object {
@@ -500,6 +509,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
                     opptjeningsvurderingId = dto.opptjeningsvurderingId,
                     medlemskapsvurderingId = dto.medlemskapsvurderingId,
                     rettighetskategoriId = dto.rettighetskategoriId,
+                    sykepengegrunnlagId = dto.sykepengegrunnlagId,
                 )
         }
     }
@@ -511,6 +521,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
         opptjeningsvurderingId: UUID,
         medlemskapsvurderingId: UUID,
         rettighetskategoriId: UUID,
+        sykepengegrunnlagId: UUID,
     ) : KomplettVilkårsgrunnlag(
             vilkårsgrunnlagId,
             skjæringstidspunkt,
@@ -518,6 +529,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
             opptjeningsvurderingId,
             medlemskapsvurderingId,
             rettighetskategoriId,
+            sykepengegrunnlagId,
         ) {
         override fun vilkårsgrunnlagtype() = "Infotrygd"
 
@@ -529,6 +541,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
                 opptjeningsvurderingId = opptjeningsvurderingId,
                 medlemskapsvurderingId = medlemskapsvurderingId,
                 rettighetskategoriId = rettighetskategoriId,
+                sykepengegrunnlagId = sykepengegrunnlagId,
             )
 
         internal companion object {
@@ -540,6 +553,7 @@ internal class VilkårsgrunnlagHistorikk private constructor(
                     opptjeningsvurderingId = dto.opptjeningsvurderingId,
                     medlemskapsvurderingId = dto.medlemskapsvurderingId,
                     rettighetskategoriId = dto.rettighetskategoriId,
+                    sykepengegrunnlagId = dto.sykepengegrunnlagId,
                 )
         }
     }
