@@ -130,12 +130,6 @@ internal class ArbeidstakerUtbetalingstidslinjeBuilderVedtaksperiode(
 
                 is Dag.SykHelgedag -> sykHelgedag(builder, dag.dato, dag.grad, inntekt, inntektjusteringer)
 
-                is Dag.SykUtenforEØS ->
-                    when (dag.erHelg()) {
-                        true -> sykHelgedag(builder, dag.dato, dag.grad, inntekt, inntektjusteringer)
-                        false -> sykedag(builder, dag.dato, dag.grad, inntekt, inntektjusteringer, graderteAndreYtelserTidslinje)
-                    }
-
                 is Dag.AndreYtelser -> {
                     // andreytelse-dagen er fridag hvis den overlapper med en agp-dag, eller om vedtaksperioden ikke har noen agp -- fordi andre ytelsen spiser opp alt
                     if (erAGP(dag.dato)) {

@@ -93,7 +93,7 @@ internal class BehandlingApiTest : AbstractSpleisApiTest() {
         val grunnlagId = UUID.randomUUID()
         val simuleringsutfisker = Simuleringsutfisker()
         val eventBus = nyPerson(simuleringsutfisker)
-        val avslagsdager = Avslagsdager(emptyList(), emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList())
+        val avslagsdager = Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList())
 
         spleisApiTestApplication(testdata = opprettPersonMedUtbetaling(eventBus, avslagsdager = avslagsdager)) {
             val json = objectMapper.readTree(hentBehandling(simuleringsutfisker.behandlingId))

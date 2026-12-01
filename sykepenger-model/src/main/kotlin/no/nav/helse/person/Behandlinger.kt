@@ -98,7 +98,6 @@ internal class Behandlinger private constructor(
     internal val utbetaling get() = sisteBehandling.utbetaling()
 
     internal val avslagstidslinje get() = sisteBehandling.avslagstidslinje
-    internal val vurderingerAvLøpendeVilkår get() = sisteBehandling.vurderingerAvLøpendeVilkår
 
     internal fun harFattetVedtak() = tidligereBehandlinger.lastOrNull()?.erFattetVedtak() == true
 
@@ -579,7 +578,6 @@ internal class Behandlinger private constructor(
         val inntektsjusteringer get() = gjeldende.inntektjusteringer
         val behandlingOpprettetTidspunkt: LocalDateTime get() = endringer.first().tidsstempel
         val avslagstidslinje get() = gjeldende.avslagstidslinje
-        val vurderingerAvLøpendeVilkår get() = gjeldende.vurderingerAvLøpendeVilkår
 
         constructor(tilstand: Tilstand, endringer: List<Endring>, avsluttet: LocalDateTime?, kilde: Behandlingkilde) : this(
             UUID.randomUUID(),
@@ -928,7 +926,6 @@ internal class Behandlinger private constructor(
             val beregningId: UUID,
             val graderteAndreYtelserId: UUID?,
             val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId?,
-            val vurderingerAvLøpendeVilkår: VurderingerAvLøpendeVilkår,
         ) {
             companion object {
                 val IKKE_FASTSATT_SKJÆRINGSTIDSPUNKT = LocalDate.MIN
@@ -963,7 +960,6 @@ internal class Behandlinger private constructor(
                                     is ForeldetSykedag,
                                     is SykHelgedag,
                                     is Sykedag,
-                                    is Dag.SykUtenforEØS,
                                     -> true
 
                                     is AndreYtelser,
@@ -1028,7 +1024,6 @@ internal class Behandlinger private constructor(
                         beregningId = dto.beregningId,
                         graderteAndreYtelserId = dto.graderteAndreYtelserId,
                         grunnlagForLøpendeVilkårId = dto.grunnlagForLøpendeVilkårId?.let(::GrunnlagForLøpendeVilkårId),
-                        vurderingerAvLøpendeVilkår = VurderingerAvLøpendeVilkår.gjenopprett(dto.vurderingerAvLøpendeVilkår),
                     )
                 }
             }
@@ -1058,7 +1053,6 @@ internal class Behandlinger private constructor(
                 graderteAndreYtelserId: UUID? = this.graderteAndreYtelserId,
                 grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId? = this.grunnlagForLøpendeVilkårId,
                 avslagstidslinje: Avslagstidslinje = this.avslagstidslinje,
-                vurderingerAvLøpendeVilkår: VurderingerAvLøpendeVilkår = this.vurderingerAvLøpendeVilkår,
             ) = copy(
                 id = UUID.randomUUID(),
                 tidsstempel = LocalDateTime.now(),
@@ -1082,7 +1076,6 @@ internal class Behandlinger private constructor(
                 graderteAndreYtelserId = graderteAndreYtelserId,
                 grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
                 avslagstidslinje = avslagstidslinje,
-                vurderingerAvLøpendeVilkår = vurderingerAvLøpendeVilkår,
             )
 
             internal fun kopierMedNyttSkjæringstidspunkt(
@@ -1128,7 +1121,6 @@ internal class Behandlinger private constructor(
                 graderteAndreYtelserId = beregning.graderteAndreYtelserId,
                 grunnlagForLøpendeVilkårId = beregning.avslagsdager?.grunnlagForLøpendeVilkårId ?: this.grunnlagForLøpendeVilkårId,
                 avslagstidslinje = beregning.avslagsdager?.avslagstidslinje ?: this.avslagstidslinje,
-                vurderingerAvLøpendeVilkår = beregning.avslagsdager?.vurderinger ?: this.vurderingerAvLøpendeVilkår,
             )
 
             internal fun kopierMedUtbetaling(utbetaling: Utbetaling) = kopierMed(utbetaling = utbetaling)
@@ -1214,7 +1206,6 @@ internal class Behandlinger private constructor(
                     beregningId = beregningId,
                     graderteAndreYtelserId = graderteAndreYtelserId,
                     grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId?.id,
-                    vurderingerAvLøpendeVilkår = vurderingerAvLøpendeVilkår.dto(),
                 )
             }
         }
@@ -1672,9 +1663,7 @@ internal class Behandlinger private constructor(
             return sykdomstidslinje
                 .fremTilOgMed(dagenFørSisteSkjæringstidspunkt) // Ser kun på dager i denne behandlingen frem til og med dagen før siste skjæringstidspunkt
                 .fraOgMed(førstePotensielleUtbetalingsdag) // .. og kun fra og med første potensielle utbetalingsdag
-                .any {
-                    it is Sykedag || (it is Dag.SykUtenforEØS && !it.erHelg())
-                } // .. sitter vi nå igjen med noen sykedager så bør det flagges til saksbehandler
+                .any { it is Sykedag } // .. sitter vi nå igjen med noen sykedager så bør det flagges til saksbehandler
         }
 
         private fun behandlingLukket(
@@ -1764,7 +1753,6 @@ internal class Behandlinger private constructor(
                             beregningId = nyUuidv7(),
                             graderteAndreYtelserId = null,
                             grunnlagForLøpendeVilkårId = null,
-                            vurderingerAvLøpendeVilkår = VurderingerAvLøpendeVilkår(),
                         ),
                     ),
                 avsluttet = null,
@@ -2515,9 +2503,8 @@ internal data class BeregnetBehandling(
         ).build()
 }
 
-/** Avslagstidslinjen og vurderingene per dag fra løsningen på behovet `Avslagsdager`. */
+/** Avslagstidslinjen og grunnlaget for løpende vilkår fra løsningen på behovet `Avslagsdager`. */
 internal data class AvslagsdagerFraLøsning(
     val avslagstidslinje: Avslagstidslinje,
-    val vurderinger: VurderingerAvLøpendeVilkår,
     val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId,
 )

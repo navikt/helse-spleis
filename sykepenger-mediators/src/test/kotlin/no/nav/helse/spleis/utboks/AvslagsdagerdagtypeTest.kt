@@ -34,7 +34,6 @@ internal class AvslagsdagerdagtypeTest {
     fun `sykedager og helgedager med sykdom`() {
         assertEquals(SYKEDAG, SykdomstidslinjeDagDto.SykedagDto(dato, kilde, grad).avslagsdagerdagtype())
         assertEquals(SYKEDAG, SykdomstidslinjeDagDto.SykHelgedagDto(dato, kilde, grad).avslagsdagerdagtype())
-        assertEquals(SYKEDAG, SykdomstidslinjeDagDto.SykUtenforEøsDto(dato, kilde, grad).avslagsdagerdagtype())
         assertEquals(FORELDET_SYKEDAG, SykdomstidslinjeDagDto.ForeldetSykedagDto(dato, kilde, grad).avslagsdagerdagtype())
         assertEquals(ARBEIDSGIVERDAG, SykdomstidslinjeDagDto.ArbeidsgiverdagDto(dato, kilde, grad).avslagsdagerdagtype())
         assertEquals(ARBEIDSGIVERDAG, SykdomstidslinjeDagDto.ArbeidsgiverHelgedagDto(dato, kilde, grad).avslagsdagerdagtype())

@@ -1837,7 +1837,6 @@ internal class Vedtaksperiode private constructor(
                     beregningsperiode,
                     other.periode,
                     other.behandlinger.avslagstidslinje,
-                    other.behandlinger.vurderingerAvLøpendeVilkår,
                 )
         }
     }
@@ -1937,7 +1936,6 @@ internal class Vedtaksperiode private constructor(
                 tidslinje.harEndretSykdomsgradEtterFordeling(other.periode) { dato ->
                     when (val dag = sykdomstidslinje[dato]) {
                         is Dag.Sykedag -> dag.grad
-                        is Dag.SykUtenforEØS -> dag.grad.takeUnless { dag.erHelg() }
                         else -> null
                     }
                 }

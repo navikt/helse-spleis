@@ -82,18 +82,6 @@ internal class YtelserRiver(
 
         if (Toggle.Avslagsdagerbehov.enabled) {
             message.interestedIn("@løsning.${Avslagsdager.utgåendeNavn}") {
-                message.require("@løsning.${Avslagsdager.utgåendeNavn}.vurderteDager") { vurderteDager ->
-                    check(vurderteDager.isArray) { "Forventet vurderteDager som liste" }
-                    vurderteDager.values().forEach { dag ->
-                        UUID.fromString(dag.path("vurderingId").asString())
-                        dag.path("dato").asLocalDate()
-                        AvslagsdagerHendelse.utfall(dag.path("utfall").asString())
-                        val vilkår = AvslagsdagerHendelse.løpendeVilkår(dag.path("vilkår").asString())
-                        val vilkårskoder = dag.path("vilkårskoder")
-                        check(vilkårskoder.isArray) { "Forventet vilkårskoder som liste" }
-                        AvslagsdagerHendelse.validerVilkårskoder(vilkår, vilkårskoder.values().map { it.asString() })
-                    }
-                }
                 message.require("@løsning.${Avslagsdager.utgåendeNavn}.avslagsdager") { avslagsdager ->
                     check(avslagsdager.isArray) { "Forventet avslagsdager som liste" }
                     avslagsdager.values().forEach { dag ->

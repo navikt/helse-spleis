@@ -1,6 +1,5 @@
 package no.nav.helse.spleis.speil
 
-import no.nav.helse.Toggle
 import no.nav.helse.dto.AnnulleringskandidatDto
 import no.nav.helse.februar
 import no.nav.helse.hendelser.Avslagsdager
@@ -11,7 +10,6 @@ import no.nav.helse.hendelser.Inntektsmelding
 import no.nav.helse.hendelser.ManuellOverskrivingDag
 import no.nav.helse.hendelser.Periode
 import no.nav.helse.hendelser.Søknad.Søknadsperiode.Sykdom
-import no.nav.helse.hendelser.Søknad.Søknadsperiode.Utlandsopphold
 import no.nav.helse.hendelser.til
 import no.nav.helse.januar
 import no.nav.helse.juni
@@ -20,15 +18,12 @@ import no.nav.helse.mars
 import no.nav.helse.november
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.UtfallAvLøpendeVilkår
-import no.nav.helse.person.VurderingAvLøpendeVilkår
 import no.nav.helse.person.tilstandsmaskin.TilstandType
 import no.nav.helse.spleis.speil.dto.AnnullertPeriode
 import no.nav.helse.spleis.speil.dto.BegrunnelseDTO
 import no.nav.helse.spleis.speil.dto.BeregnetPeriode
 import no.nav.helse.spleis.speil.dto.InfotrygdVilkårsgrunnlag
 import no.nav.helse.spleis.speil.dto.Inntektkilde
-import no.nav.helse.spleis.speil.dto.LøpendeVilkårDTO
 import no.nav.helse.spleis.speil.dto.Periodetilstand
 import no.nav.helse.spleis.speil.dto.PersonDTO
 import no.nav.helse.spleis.speil.dto.SammenslåttDag
@@ -39,8 +34,6 @@ import no.nav.helse.spleis.speil.dto.SykdomstidslinjedagType
 import no.nav.helse.spleis.speil.dto.UberegnetPeriode
 import no.nav.helse.spleis.speil.dto.Utbetalingsinfo
 import no.nav.helse.spleis.speil.dto.UtbetalingstidslinjedagType
-import no.nav.helse.spleis.speil.dto.UtfallAvLøpendeVilkårDTO
-import no.nav.helse.spleis.speil.dto.VurderingAvLøpendeVilkårDTO
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
 import no.nav.helse.utbetalingstidslinje.Arbeidsgiverberegning.Inntektskilde.Yrkesaktivitet.Arbeidstaker
 import no.nav.helse.økonomi.Inntekt.Companion.INGEN
@@ -227,19 +220,13 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
     }
 
     @Test
-    fun `vurderinger av oppholdskravet mappes per dag`() {
-        val ikkeOppfylt = UUID.randomUUID()
-        val oppfylt = UUID.randomUUID()
+    fun `avslag for oppholdskravet mappes som begrunnelse per dag`() {
         håndterSøknad(januar)
         håndterArbeidsgiveropplysninger(1.januar)
         håndterVilkårsgrunnlag()
         håndterYtelser(
             avslagsdager =
                 Avslagsdager(
-                    listOf(
-                        vurdertDag(22.januar, ikkeOppfylt, UtfallAvLøpendeVilkår.IkkeOppfylt),
-                        vurdertDag(23.januar, oppfylt, UtfallAvLøpendeVilkår.Oppfylt),
-                    ),
                     avslagsdager = listOf(Avslagsdager.Avslagsdag(22.januar, LøpendeVilkår.Oppholdskrav)),
                     grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
                     varsler = emptyList(),
@@ -258,51 +245,9 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
                 .sammenslåttTidslinje
                 .associateBy { it.dagen }
 
-        assertEquals(
-            listOf(VurderingAvLøpendeVilkårDTO(LøpendeVilkårDTO.Oppholdskrav, ikkeOppfylt, UtfallAvLøpendeVilkårDTO.IkkeOppfylt)),
-            tidslinje.getValue(22.januar).vurderingerAvLøpendeVilkår,
-        )
         assertEquals(listOf(BegrunnelseDTO.Oppholdskrav), tidslinje.getValue(22.januar).begrunnelser)
-        assertEquals(
-            listOf(VurderingAvLøpendeVilkårDTO(LøpendeVilkårDTO.Oppholdskrav, oppfylt, UtfallAvLøpendeVilkårDTO.Oppfylt)),
-            tidslinje.getValue(23.januar).vurderingerAvLøpendeVilkår,
-        )
         assertEquals(UtbetalingstidslinjedagType.NavDag, tidslinje.getValue(23.januar).utbetalingstidslinjedagtype)
-        assertEquals(emptyList<VurderingAvLøpendeVilkårDTO>(), tidslinje.getValue(24.januar).vurderingerAvLøpendeVilkår)
     }
-
-    private fun vurdertDag(
-        dato: LocalDate,
-        vurderingId: UUID,
-        utfall: UtfallAvLøpendeVilkår,
-    ) = Avslagsdager.VurdertDag(dato, VurderingAvLøpendeVilkår(LøpendeVilkår.Oppholdskrav, vurderingId, utfall))
-
-    @Test
-    fun `syk utenfor EØS mappes til egen dagtype`() =
-        Toggle.SykUtenforEøs.enable {
-            håndterSøknad(Sykdom(1.januar, 31.januar, 100.prosent), Utlandsopphold(26.januar, 27.januar))
-            håndterArbeidsgiveropplysninger(1.januar)
-            håndterVilkårsgrunnlag()
-            håndterYtelser()
-            håndterSimulering()
-
-            val tidslinje =
-                speilApi()
-                    .arbeidsgivere
-                    .single()
-                    .generasjoner
-                    .single()
-                    .perioder
-                    .single()
-                    .sammenslåttTidslinje
-                    .associateBy { it.dagen }
-
-            assertEquals(SykdomstidslinjedagType.SYKEDAG, tidslinje.getValue(25.januar).sykdomstidslinjedagtype)
-            assertEquals(SykdomstidslinjedagType.SYK_UTENFOR_EØS, tidslinje.getValue(26.januar).sykdomstidslinjedagtype)
-            assertEquals(UtbetalingstidslinjedagType.NavDag, tidslinje.getValue(26.januar).utbetalingstidslinjedagtype)
-            assertEquals(SykdomstidslinjedagType.SYK_UTENFOR_EØS, tidslinje.getValue(27.januar).sykdomstidslinjedagtype)
-            assertEquals(UtbetalingstidslinjedagType.NavHelgDag, tidslinje.getValue(27.januar).utbetalingstidslinjedagtype)
-        }
 
     @Test
     fun `Skjæringstidspunkt er etter ny g, men før virkningstidspunkt for gyldigSomMinsteinntektKrav`() {
@@ -965,7 +910,7 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
     fun `beregnet periode har grunnlaget for løpende vilkår som behandlingen ble beregnet med`() {
         val grunnlagId = UUID.randomUUID()
         tilYtelser(1.januar, 31.januar, a1 to 1)
-        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()))
+        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()))
 
         assertEquals(grunnlagId, beregnedePerioder().single().grunnlagForLøpendeVilkårId)
     }

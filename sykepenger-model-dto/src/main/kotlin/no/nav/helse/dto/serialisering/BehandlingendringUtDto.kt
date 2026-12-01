@@ -30,5 +30,4 @@ data class BehandlingendringUtDto(
     val beregningId: UUID,
     val graderteAndreYtelserId: UUID?,
     val grunnlagForLøpendeVilkårId: UUID?,
-    val vurderingerAvLøpendeVilkår: VurderingerAvLøpendeVilkårDto,
 )

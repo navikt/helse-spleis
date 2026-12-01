@@ -80,19 +80,6 @@ internal class VedtaksperiodeInspektør(
     internal val grunnlagForLøpendeVilkårIder =
         behandlinger.map { it.endringer().last().grunnlagForLøpendeVilkårId?.id }
 
-    internal val vurderingIderAvLøpendeVilkår get() =
-        vurderingerAvLøpendeVilkår
-            .flatMap { it.verdi.orEmpty() }
-            .map { it.vurderingId }
-            .toSet()
-
-    internal val vurderingerAvLøpendeVilkår get() =
-        behandlinger
-            .last()
-            .endringer()
-            .last()
-            .vurderingerAvLøpendeVilkår
-
     internal val hendelser: Set<Dokumentsporing> = vedtaksperiode.behandlinger.hendelseIder()
 
     internal val hendelseIder get() = hendelser.map { it.id }.toSet()

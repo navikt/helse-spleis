@@ -309,18 +309,6 @@ private fun SykdomstidslinjeDagDto.tilPersonData() =
                 fom = null,
                 tom = null,
             )
-
-        is SykdomstidslinjeDagDto.SykUtenforEøsDto ->
-            DagData(
-                type = PersonData.ArbeidsgiverData.SykdomstidslinjeData.JsonDagType.SYK_UTENFOR_EØS,
-                kilde = this.kilde.tilPersonData(),
-                grad = this.grad.prosentDesimal,
-                other = null,
-                melding = null,
-                dato = dato,
-                fom = null,
-                tom = null,
-            )
     }
 
 private fun HendelseskildeDto.tilPersonData() =
@@ -453,33 +441,6 @@ private fun BehandlingendringUtDto.tilPersonData() =
         beregningId = beregningId,
         graderteAndreYtelserId = graderteAndreYtelserId,
         grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
-        vurderingerAvLøpendeVilkår = vurderingerAvLøpendeVilkår.tilPersonData(),
-    )
-
-private fun VurderingerAvLøpendeVilkårDto.tilPersonData() =
-    VurderingerAvLøpendeVilkårData(
-        perioder =
-            perioder.map { periode ->
-                VurderingerAvLøpendeVilkårData.VurdertPeriodeData(
-                    fom = periode.periode.fom,
-                    tom = periode.periode.tom,
-                    vurderinger =
-                        periode.vurderinger.map {
-                            VurderingerAvLøpendeVilkårData.VurderingData(
-                                vilkår =
-                                    when (it.vilkår) {
-                                        LøpendeVilkårDto.Oppholdskrav -> VurderingerAvLøpendeVilkårData.LøpendeVilkårData.Oppholdskrav
-                                    },
-                                vurderingId = it.vurderingId,
-                                utfall =
-                                    when (it.utfall) {
-                                        UtfallAvLøpendeVilkårDto.Oppfylt -> VurderingerAvLøpendeVilkårData.UtfallData.Oppfylt
-                                        UtfallAvLøpendeVilkårDto.IkkeOppfylt -> VurderingerAvLøpendeVilkårData.UtfallData.IkkeOppfylt
-                                    },
-                            )
-                        },
-                )
-            },
     )
 
 private fun AvslagstidslinjeDto.tilPersonData() =

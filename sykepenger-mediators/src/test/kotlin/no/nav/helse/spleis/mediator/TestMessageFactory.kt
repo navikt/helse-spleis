@@ -1116,7 +1116,6 @@ internal class TestMessageFactory(
                                 Behov.Behovstype.Avslagsdager.utgåendeNavn to
                                     mapOf(
                                         "grunnlagForLøpendeVilkårId" to it,
-                                        "vurderteDager" to emptyList<Any>(),
                                         "avslagsdager" to emptyList<Any>(),
                                         "varsler" to emptyList<Any>(),
                                     )

@@ -32,8 +32,6 @@ internal fun SykdomstidslinjeDagDto.avslagsdagerdagtype(): Avslagsdagerdagtype =
     when (this) {
         is SykdomstidslinjeDagDto.SykedagDto,
         is SykdomstidslinjeDagDto.SykHelgedagDto,
-        // sp-avslagsdager finner utenlandsoppholdet i søknaden, så dagen er en sykedag i behovet
-        is SykdomstidslinjeDagDto.SykUtenforEøsDto,
         -> Avslagsdagerdagtype.SYKEDAG
         is SykdomstidslinjeDagDto.ForeldetSykedagDto -> Avslagsdagerdagtype.FORELDET_SYKEDAG
         is SykdomstidslinjeDagDto.ArbeidsgiverdagDto,

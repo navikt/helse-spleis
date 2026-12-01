@@ -15,7 +15,6 @@ import no.nav.helse.spleis.rest.dto.ApiInntektFraAOrdningen
 import no.nav.helse.spleis.rest.dto.ApiInntekterFraAOrdningen
 import no.nav.helse.spleis.rest.dto.ApiInntektskilde
 import no.nav.helse.spleis.rest.dto.ApiInntektsmelding
-import no.nav.helse.spleis.rest.dto.ApiLøpendeVilkår
 import no.nav.helse.spleis.rest.dto.ApiOmregnetArsinntekt
 import no.nav.helse.spleis.rest.dto.ApiOppdrag
 import no.nav.helse.spleis.rest.dto.ApiPensjonsgivendeInntekt
@@ -39,9 +38,7 @@ import no.nav.helse.spleis.rest.dto.ApiSykepengegrunnlagsgrense
 import no.nav.helse.spleis.rest.dto.ApiSykmelding
 import no.nav.helse.spleis.rest.dto.ApiUtbetalingsdagType
 import no.nav.helse.spleis.rest.dto.ApiUtbetalingsinfo
-import no.nav.helse.spleis.rest.dto.ApiUtfallAvLøpendeVilkår
 import no.nav.helse.spleis.rest.dto.ApiVurdering
-import no.nav.helse.spleis.rest.dto.ApiVurderingAvLøpendeVilkår
 import no.nav.helse.spleis.speil.builders.SykepengegrunnlagsgrenseDTO
 import no.nav.helse.spleis.speil.dto.AnnullertPeriode
 import no.nav.helse.spleis.speil.dto.BegrunnelseDTO
@@ -49,7 +46,6 @@ import no.nav.helse.spleis.speil.dto.BeregnetPeriode
 import no.nav.helse.spleis.speil.dto.InfotrygdVilkårsgrunnlag
 import no.nav.helse.spleis.speil.dto.Inntekt
 import no.nav.helse.spleis.speil.dto.Inntektkilde
-import no.nav.helse.spleis.speil.dto.LøpendeVilkårDTO
 import no.nav.helse.spleis.speil.dto.Periodetilstand
 import no.nav.helse.spleis.speil.dto.SammenslåttDag
 import no.nav.helse.spleis.speil.dto.SpeilOppdrag
@@ -63,7 +59,6 @@ import no.nav.helse.spleis.speil.dto.Utbetaling
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus
 import no.nav.helse.spleis.speil.dto.UtbetalingstidslinjedagType
 import no.nav.helse.spleis.speil.dto.Utbetalingtype
-import no.nav.helse.spleis.speil.dto.UtfallAvLøpendeVilkårDTO
 import no.nav.helse.spleis.speil.dto.Vilkårsgrunnlag
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -96,7 +91,6 @@ private fun mapDag(dag: SammenslåttDag) =
                 SykdomstidslinjedagType.SYKEDAG -> ApiSykdomsdagtype.Sykedag
                 SykdomstidslinjedagType.SYKEDAG_NAV -> ApiSykdomsdagtype.SykedagNav
                 SykdomstidslinjedagType.SYK_HELGEDAG -> ApiSykdomsdagtype.SykHelgedag
-                SykdomstidslinjedagType.SYK_UTENFOR_EØS -> ApiSykdomsdagtype.SykUtenforEøs
                 SykdomstidslinjedagType.ANDRE_YTELSER_FORELDREPENGER -> ApiSykdomsdagtype.AndreYtelserForeldrepenger
                 SykdomstidslinjedagType.ANDRE_YTELSER_AAP -> ApiSykdomsdagtype.AndreYtelserAap
                 SykdomstidslinjedagType.ANDRE_YTELSER_OMSORGSPENGER -> ApiSykdomsdagtype.AndreYtelserOmsorgspenger
@@ -168,21 +162,6 @@ private fun mapDag(dag: SammenslåttDag) =
                     BegrunnelseDTO.ManglerOpptjening -> ApiBegrunnelse.ManglerOpptjening
                     BegrunnelseDTO.Over70 -> ApiBegrunnelse.Over70
                 }
-            },
-        vurderingerAvLøpendeVilkår =
-            dag.vurderingerAvLøpendeVilkår.map {
-                ApiVurderingAvLøpendeVilkår(
-                    vilkår =
-                        when (it.vilkår) {
-                            LøpendeVilkårDTO.Oppholdskrav -> ApiLøpendeVilkår.Oppholdskrav
-                        },
-                    vurderingId = it.vurderingId,
-                    utfall =
-                        when (it.utfall) {
-                            UtfallAvLøpendeVilkårDTO.Oppfylt -> ApiUtfallAvLøpendeVilkår.Oppfylt
-                            UtfallAvLøpendeVilkårDTO.IkkeOppfylt -> ApiUtfallAvLøpendeVilkår.IkkeOppfylt
-                        },
-                )
             },
     )
 

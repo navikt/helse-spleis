@@ -118,7 +118,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
         a1 {
-            // Alle utenlandsdagene er ferie hos a1, så søknaden gir ikke RV_SØ_8, og løsningen har ikke varsel for a1
+            // Alle utlandsdagene er ferie hos a1, så søknaden gir ikke RV_SØ_8, og løsningen har ikke varsel for a1
             assertVarsler(emptyList(), 1.vedtaksperiode.filter())
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
@@ -242,7 +242,6 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
         grunnlagForLøpendeVilkårId: UUID,
         varsler: List<Behandlingsporing.Yrkesaktivitet> = emptyList(),
     ) = Avslagsdager(
-        vurderteDager = emptyList(),
         avslagsdager = emptyList(),
         grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId),
         varsler = varsler.map { Avslagsdager.Varsel(it, RV_SØ_8) },

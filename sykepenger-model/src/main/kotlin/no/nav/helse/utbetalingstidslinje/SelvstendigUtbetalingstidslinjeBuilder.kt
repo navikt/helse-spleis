@@ -111,20 +111,6 @@ internal class SelvstendigUtbetalingstidslinjeBuilderVedtaksperiode(
                         graderteAndreYtelserTidslinje,
                         erVentetid || erFørVentetid,
                     )
-                is Dag.SykUtenforEØS ->
-                    when (dag.erHelg()) {
-                        true -> sykHelgedag(builder, dag.dato, dag.grad, inntekt, inntektjusteringer, erVentetid || erFørVentetid)
-                        false ->
-                            sykedag(
-                                builder,
-                                dag.dato,
-                                dag.grad,
-                                inntekt,
-                                inntektjusteringer,
-                                graderteAndreYtelserTidslinje,
-                                erVentetid || erFørVentetid,
-                            )
-                    }
                 is Dag.MeldingTilNavDag ->
                     when (erVentetid) {
                         true ->

@@ -1,0 +1,296 @@
+{
+  "arbeidsgivere": [
+    {
+      "sykdomshistorikk": [
+        {
+          "hendelseSykdomstidslinje": {
+            "dager": [
+              {
+                "type": "SYKEDAG",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 100.0,
+                "other": null,
+                "melding": null,
+                "fom": "2018-01-01",
+                "tom": "2018-01-21",
+                "dato": null
+              },
+              {
+                "type": "SYK_UTENFOR_EØS",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 80.0,
+                "other": null,
+                "melding": null,
+                "fom": "2018-01-22",
+                "tom": "2018-01-28",
+                "dato": null
+              },
+              {
+                "type": "SYK_UTENFOR_EØS",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 100.0,
+                "other": null,
+                "melding": null,
+                "fom": null,
+                "tom": null,
+                "dato": "2018-01-29"
+              },
+              {
+                "type": "FERIEDAG",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 0.0,
+                "other": null,
+                "melding": null,
+                "fom": null,
+                "tom": null,
+                "dato": "2018-01-30"
+              }
+            ],
+            "periode": {
+              "fom": "2018-01-01",
+              "tom": "2018-01-30"
+            },
+            "låstePerioder": []
+          },
+          "beregnetSykdomstidslinje": {
+            "dager": [
+              {
+                "type": "SYKEDAG",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 100.0,
+                "other": null,
+                "melding": null,
+                "fom": "2018-01-01",
+                "tom": "2018-01-21",
+                "dato": null
+              },
+              {
+                "type": "SYK_UTENFOR_EØS",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 80.0,
+                "other": null,
+                "melding": null,
+                "fom": "2018-01-22",
+                "tom": "2018-01-28",
+                "dato": null
+              },
+              {
+                "type": "SYK_UTENFOR_EØS",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 100.0,
+                "other": null,
+                "melding": null,
+                "fom": null,
+                "tom": null,
+                "dato": "2018-01-29"
+              },
+              {
+                "type": "FERIEDAG",
+                "kilde": {
+                  "type": "Søknad",
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "tidsstempel": "2018-02-01T00:00:00"
+                },
+                "grad": 0.0,
+                "other": null,
+                "melding": null,
+                "fom": null,
+                "tom": null,
+                "dato": "2018-01-30"
+              }
+            ],
+            "periode": {
+              "fom": "2018-01-01",
+              "tom": "2018-01-30"
+            },
+            "låstePerioder": []
+          }
+        }
+      ],
+      "vedtaksperioder": [
+        {
+          "behandlinger": [
+            {
+              "endringer": [
+                {
+                  "sykdomstidslinje": {
+                    "dager": [
+                      {
+                        "type": "SYKEDAG",
+                        "kilde": {
+                          "type": "Søknad",
+                          "id": "00000000-0000-0000-0000-000000000001",
+                          "tidsstempel": "2018-02-01T00:00:00"
+                        },
+                        "grad": 100.0,
+                        "other": null,
+                        "melding": null,
+                        "fom": "2018-01-01",
+                        "tom": "2018-01-21",
+                        "dato": null
+                      },
+                      {
+                        "type": "SYK_UTENFOR_EØS",
+                        "kilde": {
+                          "type": "Søknad",
+                          "id": "00000000-0000-0000-0000-000000000001",
+                          "tidsstempel": "2018-02-01T00:00:00"
+                        },
+                        "grad": 80.0,
+                        "other": null,
+                        "melding": null,
+                        "fom": "2018-01-22",
+                        "tom": "2018-01-28",
+                        "dato": null
+                      },
+                      {
+                        "type": "SYK_UTENFOR_EØS",
+                        "kilde": {
+                          "type": "Søknad",
+                          "id": "00000000-0000-0000-0000-000000000001",
+                          "tidsstempel": "2018-02-01T00:00:00"
+                        },
+                        "grad": 100.0,
+                        "other": null,
+                        "melding": null,
+                        "fom": null,
+                        "tom": null,
+                        "dato": "2018-01-29"
+                      },
+                      {
+                        "type": "FERIEDAG",
+                        "kilde": {
+                          "type": "Søknad",
+                          "id": "00000000-0000-0000-0000-000000000001",
+                          "tidsstempel": "2018-02-01T00:00:00"
+                        },
+                        "grad": 0.0,
+                        "other": null,
+                        "melding": null,
+                        "fom": null,
+                        "tom": null,
+                        "dato": "2018-01-30"
+                      }
+                    ],
+                    "periode": {
+                      "fom": "2018-01-01",
+                      "tom": "2018-01-30"
+                    },
+                    "låstePerioder": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "forkastede": [
+        {
+          "vedtaksperiode": {
+            "behandlinger": [
+              {
+                "endringer": [
+                  {
+                    "sykdomstidslinje": {
+                      "dager": [
+                        {
+                          "type": "SYKEDAG",
+                          "kilde": {
+                            "type": "Søknad",
+                            "id": "00000000-0000-0000-0000-000000000001",
+                            "tidsstempel": "2018-02-01T00:00:00"
+                          },
+                          "grad": 100.0,
+                          "other": null,
+                          "melding": null,
+                          "fom": "2018-01-01",
+                          "tom": "2018-01-21",
+                          "dato": null
+                        },
+                        {
+                          "type": "SYK_UTENFOR_EØS",
+                          "kilde": {
+                            "type": "Søknad",
+                            "id": "00000000-0000-0000-0000-000000000001",
+                            "tidsstempel": "2018-02-01T00:00:00"
+                          },
+                          "grad": 80.0,
+                          "other": null,
+                          "melding": null,
+                          "fom": "2018-01-22",
+                          "tom": "2018-01-28",
+                          "dato": null
+                        },
+                        {
+                          "type": "SYK_UTENFOR_EØS",
+                          "kilde": {
+                            "type": "Søknad",
+                            "id": "00000000-0000-0000-0000-000000000001",
+                            "tidsstempel": "2018-02-01T00:00:00"
+                          },
+                          "grad": 100.0,
+                          "other": null,
+                          "melding": null,
+                          "fom": null,
+                          "tom": null,
+                          "dato": "2018-01-29"
+                        },
+                        {
+                          "type": "FERIEDAG",
+                          "kilde": {
+                            "type": "Søknad",
+                            "id": "00000000-0000-0000-0000-000000000001",
+                            "tidsstempel": "2018-02-01T00:00:00"
+                          },
+                          "grad": 0.0,
+                          "other": null,
+                          "melding": null,
+                          "fom": null,
+                          "tom": null,
+                          "dato": "2018-01-30"
+                        }
+                      ],
+                      "periode": {
+                        "fom": "2018-01-01",
+                        "tom": "2018-01-30"
+                      },
+                      "låstePerioder": []
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

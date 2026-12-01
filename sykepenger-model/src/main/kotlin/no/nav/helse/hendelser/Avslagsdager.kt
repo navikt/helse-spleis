@@ -4,22 +4,16 @@ import no.nav.helse.person.AvslagsdagerFraLøsning
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.Avslagstidslinje
 import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.UtfallAvLøpendeVilkår
-import no.nav.helse.person.VurderingAvLøpendeVilkår
-import no.nav.helse.person.VurderingerAvLøpendeVilkår
 import no.nav.helse.person.aktivitetslogg.Varselkode
 import java.time.LocalDate
-import java.util.UUID
 
 /**
  * Løsningen på behovet `Avslagsdager` fra sp-avslagsdager for beregningsperioden: [avslagsdager] er dagene som er
- * avslått etter et løpende vilkår, og [vurderteDager] er utfallet av den gjeldende vurderingen for hver dag og hvert
- * løpende vilkår (ADR 0016). [grunnlagForLøpendeVilkårId] peker på grunnlaget
+ * avslått etter et løpende vilkår. [grunnlagForLøpendeVilkårId] peker på grunnlaget
  * sp-avslagsdager har lagret for beregningen (ADR 0023), og [varsler] er varslene sp-avslagsdager vil ha på
  * vedtaksperiodene til hver yrkesaktivitet.
  */
 data class Avslagsdager(
-    val vurderteDager: List<VurdertDag>,
     val avslagsdager: List<Avslagsdag>,
     val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId,
     val varsler: List<Varsel>,
@@ -34,15 +28,10 @@ data class Avslagsdager(
         val vilkår: LøpendeVilkår,
     )
 
-    data class VurdertDag(
-        val dato: LocalDate,
-        val vurdering: VurderingAvLøpendeVilkår,
-    )
-
     /**
-     * Lager avslagstidslinjen og vurderingene per dag for [periode] fra løsningen. Løsningen svarer for hele
-     * [beregningsperioden], så avslag og vurderinger fra sp-avslagsdager i beregningsperioden erstattes av dagene i
-     * løsningen. Avslag og vurderinger utenfor beregningsperioden, og avslag med andre kilder, står urørt.
+     * Lager avslagstidslinjen for [periode] fra løsningen. Løsningen svarer for hele
+     * [beregningsperioden], så avslag fra sp-avslagsdager i beregningsperioden erstattes av dagene i
+     * løsningen. Avslag utenfor beregningsperioden, og avslag med andre kilder, står urørt.
      * Avslagsdagene i løsningen blir avslag med begrunnelsen for vilkåret. Kaster hvis en slik dag allerede er avslått med en annen kilde, siden en
      * dag bare kan ha én avslagsårsak.
      */
@@ -50,13 +39,8 @@ data class Avslagsdager(
         beregningsperiode: Periode,
         periode: Periode,
         eksisterende: Avslagstidslinje,
-        eksisterendeVurderinger: VurderingerAvLøpendeVilkår,
     ): AvslagsdagerFraLøsning {
         val besvart = periode.overlappendePeriode(beregningsperiode)
-        val vurderingerIPerioden =
-            vurderteDager
-                .filter { besvart != null && it.dato in besvart }
-                .groupBy({ it.dato }, { it.vurdering })
         val nyeAvslag =
             avslagsdager
                 .filter { besvart != null && it.dato in besvart }
@@ -74,13 +58,9 @@ data class Avslagsdager(
                 .mapNotNull { dag -> dag.verdi?.let { dag.dato.somPeriode() to it } }
         val avslagFraLøsningen =
             nyeAvslag.map { (dato, begrunnelser) -> dato.somPeriode() to Avslagstidslinje.Avslagsdag(begrunnelser, KILDE) }
-        val vurderingerFraLøsningen =
-            vurderingerIPerioden.map { (dato, vurderinger) -> dato.somPeriode() to vurderinger.sortedBy { it.vilkår } }
 
         return AvslagsdagerFraLøsning(
             avslagstidslinje = Avslagstidslinje(*(utenTidligereAvslagFraSpAvslagsdager + avslagFraLøsningen).toTypedArray()),
-            vurderinger =
-                (eksisterendeVurderinger - beregningsperiode) + VurderingerAvLøpendeVilkår(*vurderingerFraLøsningen.toTypedArray()),
             grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
         )
     }
@@ -126,18 +106,11 @@ data class Avslagsdager(
                 else -> throw IllegalArgumentException("Ukjent løpende vilkår: $vilkår")
             }
 
-        fun utfall(utfall: String): UtfallAvLøpendeVilkår =
-            when (utfall) {
-                "Oppfylt" -> UtfallAvLøpendeVilkår.Oppfylt
-                "IkkeOppfylt" -> UtfallAvLøpendeVilkår.IkkeOppfylt
-                else -> throw IllegalArgumentException("Ukjent utfall for løpende vilkår: $utfall")
-            }
-
         fun validerVilkårskoder(
             vilkår: LøpendeVilkår,
             vilkårskoder: List<String>,
         ) {
-            require(vilkårskoder.isNotEmpty()) { "Forventer minst én vilkårskode for en vurdert dag" }
+            require(vilkårskoder.isNotEmpty()) { "Forventer minst én vilkårskode for en avslagsdag" }
             val kjente =
                 when (vilkår) {
                     LøpendeVilkår.Oppholdskrav -> vilkårskoderForOppholdskrav

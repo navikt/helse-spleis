@@ -39,8 +39,6 @@ spec:
       value: "true"
     - name: AVSLAGSDAGERBEHOV
       value: "true"
-    - name: SYK_UTENFOR_EOS
-      value: "true"
     - name: AVVENTER_SYKEPENGEGRUNNLAG
       value: "true"
     - name: JAVA_TOOL_OPTIONS

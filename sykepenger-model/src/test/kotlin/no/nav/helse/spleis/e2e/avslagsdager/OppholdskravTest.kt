@@ -5,11 +5,6 @@ import no.nav.helse.dsl.a1
 import no.nav.helse.dsl.a2
 import no.nav.helse.dsl.nyttVedtak
 import no.nav.helse.dsl.selvstendig
-import no.nav.helse.dto.LøpendeVilkårDto
-import no.nav.helse.dto.PeriodeDto
-import no.nav.helse.dto.UtfallAvLøpendeVilkårDto
-import no.nav.helse.dto.VurderingerAvLøpendeVilkårDto
-import no.nav.helse.dto.deserialisering.PersonInnDto
 import no.nav.helse.februar
 import no.nav.helse.hendelser.Avslagsdager
 import no.nav.helse.hendelser.Dagtype
@@ -24,24 +19,14 @@ import no.nav.helse.januar
 import no.nav.helse.person.Avslagstidslinje
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.UtfallAvLøpendeVilkår
-import no.nav.helse.person.VurderingAvLøpendeVilkår
-import no.nav.helse.person.VurderingerAvLøpendeVilkår
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK
-import no.nav.helse.serde.SerialisertPerson
-import no.nav.helse.serde.spleisJsonMapperBuilder
-import no.nav.helse.serde.tilPersonData
-import no.nav.helse.serde.tilSerialisertPerson
 import no.nav.helse.utbetalingstidslinje.Begrunnelse
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
-import tools.jackson.databind.JsonNode
-import tools.jackson.databind.node.ArrayNode
-import tools.jackson.databind.node.ObjectNode
 import java.time.LocalDate
 import java.util.UUID
 
@@ -50,55 +35,41 @@ internal class OppholdskravTest : AbstractDslTest() {
 
     @Test
     fun `avslag for oppholdskrav før første beregning`() {
-        val vurdering = UUID.randomUUID()
         a1 {
             tilYtelser(januar)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden))
             håndterSimulering(1.vedtaksperiode)
 
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING)
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslåttePerioden)
-            assertEquals(setOf(vurdering), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
-            assertEquals(
-                vurderinger(vurdering, avslåttePerioden, UtfallAvLøpendeVilkår.IkkeOppfylt),
-                inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingerAvLøpendeVilkår,
-            )
             assertGjenoppbygget(dto())
         }
     }
 
     @Test
-    fun `omgjøring til oppfylt fjerner avslaget og gir oppfylte dager`() {
-        val vurdering1 = UUID.randomUUID()
-        val vurdering2 = UUID.randomUUID()
+    fun `omgjøring fjerner avslaget`() {
         a1 {
             tilYtelser(januar)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering1, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden))
             håndterSimulering(1.vedtaksperiode)
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslåttePerioden)
 
             håndterPåminnelse(1.vedtaksperiode, AVVENTER_GODKJENNING, flagg = setOf("ønskerReberegning"))
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravOppfylt(vurdering2, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = utenAvslag())
             håndterSimulering(1.vedtaksperiode)
 
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING)
             assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
             assertEquals(emptyList<LocalDate>(), inspektør.utbetalingstidslinjer(1.vedtaksperiode).inspektør.avvistedatoer)
-            assertEquals(setOf(vurdering2), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
-            assertEquals(
-                vurderinger(vurdering2, avslåttePerioden, UtfallAvLøpendeVilkår.Oppfylt),
-                inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingerAvLøpendeVilkår,
-            )
         }
     }
 
     @Test
     fun `uten løsning på avslagsdager blir avslaget fra forrige beregning stående`() {
-        val vurdering = UUID.randomUUID()
         a1 {
             tilYtelser(januar)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden))
             håndterSimulering(1.vedtaksperiode)
 
             håndterPåminnelse(1.vedtaksperiode, AVVENTER_GODKJENNING, flagg = setOf("ønskerReberegning"))
@@ -107,37 +78,33 @@ internal class OppholdskravTest : AbstractDslTest() {
 
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING)
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslåttePerioden)
-            assertEquals(setOf(vurdering), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
         }
     }
 
     @Test
     fun `to arbeidsgivere får begge dagene avslått`() {
-        val vurdering = UUID.randomUUID()
         a1 { håndterSøknad(januar) }
         a2 { håndterSøknad(januar) }
         a1 { håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar)) }
         a2 { håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar)) }
         a1 {
             håndterVilkårsgrunnlagFlereArbeidsgivere(1.vedtaksperiode, a1, a2)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden))
             håndterSimulering(1.vedtaksperiode)
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslåttePerioden)
         }
         a2 {
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslåttePerioden)
-            assertEquals(setOf(vurdering), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
         }
     }
 
     @Test
     fun `ny periode får avslaget gjennom behovet`() {
-        val vurdering = UUID.randomUUID()
         val avslåttIFebruar = 5.februar til 9.februar
         a1 {
             nyttVedtak(januar)
             håndterSøknad(februar)
-            håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, avslåttIFebruar))
+            håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttIFebruar))
             håndterSimulering(2.vedtaksperiode)
             assertAvslåttForOppholdskrav(2.vedtaksperiode, avslåttIFebruar)
             assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
@@ -146,10 +113,9 @@ internal class OppholdskravTest : AbstractDslTest() {
 
     @Test
     fun `overstyring av en dag som er avslått for oppholdskrav feiler`() {
-        val vurdering = UUID.randomUUID()
         a1 {
             tilYtelser(januar)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, avslåttePerioden))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden))
             håndterSimulering(1.vedtaksperiode)
 
             assertThrows<IllegalStateException> {
@@ -167,27 +133,24 @@ internal class OppholdskravTest : AbstractDslTest() {
 
     @Test
     fun `avslag for oppholdskrav på en dag saksbehandler har avslått feiler`() {
-        val vurdering = UUID.randomUUID()
         selvstendig {
             saksbehandlerAvslårMeldingTilNav()
             håndterVilkårsgrunnlagSelvstendig(1.vedtaksperiode)
 
             assertThrows<IllegalStateException> {
-                håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(vurdering, 1.januar.somPeriode()))
+                håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(1.januar.somPeriode()))
             }
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
             assertEquals(avslåttAvSaksbehandler, inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
-            assertEquals(emptySet<UUID>(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
         }
     }
 
     @Test
-    fun `oppfylt vurdering lar saksbehandlers avslag stå`() {
-        val vurdering = UUID.randomUUID()
+    fun `løsning uten avslag lar saksbehandlers avslag stå`() {
         selvstendig {
             saksbehandlerAvslårMeldingTilNav()
             håndterVilkårsgrunnlagSelvstendig(1.vedtaksperiode)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravOppfylt(vurdering, 1.januar.somPeriode()))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = utenAvslag())
             håndterSimulering(1.vedtaksperiode)
 
             assertEquals(avslåttAvSaksbehandler, inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
@@ -195,11 +158,6 @@ internal class OppholdskravTest : AbstractDslTest() {
                 listOf(Begrunnelse.AvslåttMeldingTilNavDag),
                 inspektør.utbetalingstidslinjer(1.vedtaksperiode).inspektør.begrunnelse(1.januar),
             )
-            assertEquals(
-                vurderinger(vurdering, 1.januar.somPeriode(), UtfallAvLøpendeVilkår.Oppfylt),
-                inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingerAvLøpendeVilkår,
-            )
-            assertEquals(setOf(vurdering), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
         }
     }
 
@@ -211,39 +169,7 @@ internal class OppholdskravTest : AbstractDslTest() {
             håndterSimulering(1.vedtaksperiode)
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING)
             assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
-            assertEquals(emptySet<UUID>(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.vurderingIderAvLøpendeVilkår)
         }
-    }
-
-    @Test
-    fun `vurderingene på endringen lagres, og endringer uten vurderinger leses som tomme`() {
-        val vurdering = UUID.randomUUID()
-        a1 {
-            tilYtelser(januar)
-            håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravOppfylt(vurdering, avslåttePerioden))
-        }
-        val serialisertPerson = dto().tilPersonData().tilSerialisertPerson()
-        val forventet =
-            VurderingerAvLøpendeVilkårDto(
-                listOf(
-                    VurderingerAvLøpendeVilkårDto.VurdertPeriodeDto(
-                        PeriodeDto(avslåttePerioden.start, avslåttePerioden.endInclusive),
-                        listOf(
-                            VurderingerAvLøpendeVilkårDto.VurderingDto(
-                                LøpendeVilkårDto.Oppholdskrav,
-                                vurdering,
-                                UtfallAvLøpendeVilkårDto.Oppfylt,
-                            ),
-                        ),
-                    ),
-                ),
-            )
-        assertEquals(forventet, serialisertPerson.tilPersonDto().sisteVurderingerAvLøpendeVilkår())
-
-        val jsonMapper = spleisJsonMapperBuilder().build()
-        val utenFeltet = jsonMapper.readTree(serialisertPerson.json).fjernFelt("vurderingerAvLøpendeVilkår")
-        val gamleData = SerialisertPerson(jsonMapper.writeValueAsString(utenFeltet), serialisertPerson.skjemaVersjon)
-        assertEquals(VurderingerAvLøpendeVilkårDto(emptyList()), gamleData.tilPersonDto().sisteVurderingerAvLøpendeVilkår())
     }
 
     private val avslåttAvSaksbehandler =
@@ -279,65 +205,17 @@ internal class OppholdskravTest : AbstractDslTest() {
         }
     }
 
-    private fun oppholdskravIkkeOppfylt(
-        vurderingId: UUID,
-        periode: Periode,
-    ) = oppholdskrav(vurderingId, periode, UtfallAvLøpendeVilkår.IkkeOppfylt)
+    private fun oppholdskravIkkeOppfylt(periode: Periode) =
+        Avslagsdager(
+            avslagsdager = periode.map { Avslagsdager.Avslagsdag(it, LøpendeVilkår.Oppholdskrav) },
+            grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
+            varsler = emptyList(),
+        )
 
-    private fun oppholdskravOppfylt(
-        vurderingId: UUID,
-        periode: Periode,
-    ) = oppholdskrav(vurderingId, periode, UtfallAvLøpendeVilkår.Oppfylt)
-
-    private fun oppholdskrav(
-        vurderingId: UUID,
-        periode: Periode,
-        utfall: UtfallAvLøpendeVilkår,
-    ) = Avslagsdager(
-        periode.map {
-            Avslagsdager.VurdertDag(it, VurderingAvLøpendeVilkår(LøpendeVilkår.Oppholdskrav, vurderingId, utfall))
-        },
-        avslagsdager =
-            if (utfall ==
-                UtfallAvLøpendeVilkår.IkkeOppfylt
-            ) {
-                periode.map { Avslagsdager.Avslagsdag(it, LøpendeVilkår.Oppholdskrav) }
-            } else {
-                emptyList()
-            },
-        grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-        varsler = emptyList(),
-    )
-
-    private fun vurderinger(
-        vurderingId: UUID,
-        periode: Periode,
-        utfall: UtfallAvLøpendeVilkår,
-    ) = VurderingerAvLøpendeVilkår(periode to listOf(VurderingAvLøpendeVilkår(LøpendeVilkår.Oppholdskrav, vurderingId, utfall)))
-
-    private fun PersonInnDto.sisteVurderingerAvLøpendeVilkår() =
-        arbeidsgivere
-            .single()
-            .vedtaksperioder
-            .single()
-            .behandlinger
-            .behandlinger
-            .last()
-            .endringer
-            .last()
-            .vurderingerAvLøpendeVilkår
-
-    private fun JsonNode.fjernFelt(navn: String): JsonNode {
-        when (this) {
-            is ObjectNode -> {
-                remove(navn)
-                values().forEach { it.fjernFelt(navn) }
-            }
-
-            is ArrayNode -> values().forEach { it.fjernFelt(navn) }
-
-            else -> Unit
-        }
-        return this
-    }
+    private fun utenAvslag() =
+        Avslagsdager(
+            avslagsdager = emptyList(),
+            grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
+            varsler = emptyList(),
+        )
 }
