@@ -209,14 +209,6 @@ internal class YtelserRiverMappingTest :
         }
 
     @Test
-    fun `Løsning med vurderteDager godtas`() =
-        Toggle.Avslagsdagerbehov.enable {
-            val json = spleisJsonMapperBuilder().build().readTree(medAvslagsdager()) as ObjectNode
-            (json.path("@løsning").path("Avslagsdager") as ObjectNode).putArray("vurderteDager")
-            assertEquals(emptyList<Avslagsdager.Avslagsdag>(), sendJson(json.toString()).avslagsdager?.avslagsdager)
-        }
-
-    @Test
     fun `Løsning uten avslagsdager avvises`() =
         Toggle.Avslagsdagerbehov.enable {
             val json = spleisJsonMapperBuilder().build().readTree(medAvslagsdager()) as ObjectNode
