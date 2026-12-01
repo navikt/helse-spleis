@@ -68,14 +68,16 @@ Finn nyeste versjon av gradle her: https://gradle.org/releases/
 
 ```./gradlew wrapper --gradle-version $gradleVersjon```
 
-## Protip for å kjøre tester raskere
-Finn filen .testcontainers.properties, ligger ofte på hjemmeområdet ditt eks:
+## Testdatabase
 
-```~/.testcontainers.properties```
+Testene bruker `TestDatabase` fra [sykepenger-libs](https://github.com/navikt/sykepenger-libs/tree/main/postgres).
+Den starter en Postgres-testcontainer, med mindre `TEST_POSTGRES_JDBC_URL` er satt. Da oppretter den en egen database
+på den serveren i stedet, og testene trenger ikke Docker. Det er nyttig i sandkassen til en kodeagent, som `cplt`.
 
-legg til denne verdien
-
-```testcontainers.reuse.enable=true```
+```sh
+docker run -d --rm --name test-postgres -e POSTGRES_PASSWORD=test -p 5432:5432 postgres:17-alpine
+TEST_POSTGRES_JDBC_URL='jdbc:postgresql://localhost:5432/postgres?user=postgres&password=test' ./gradlew test
+```
 
 ## Hvorfor Spleis?
 
