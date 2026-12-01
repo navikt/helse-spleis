@@ -54,8 +54,6 @@ spec:
       value: tbd.teknisk.v1
     - name: KAFKA_RESET_POLICY
       value: NONE
-    - name: MEDLEMSKAPSVURDERINGRESULTATBEHOV
-      value: "true"
     - name: GRADERTE_ANDRE_YTELSER
       value: "true"
     - name: JAVA_TOOL_OPTIONS
