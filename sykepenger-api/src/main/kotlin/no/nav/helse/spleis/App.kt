@@ -19,6 +19,7 @@ import no.nav.helse.spleis.medlemskap.medlemskapApi
 import no.nav.helse.spleis.opptjening.opptjeningApi
 import no.nav.helse.spleis.rest.personApi
 import no.nav.helse.spleis.rettighetskategori.rettighetskategoriApi
+import no.nav.helse.spleis.sykepengegrunnlag.sykepengegrunnlagApi
 import no.nav.helse.spleis.tilgang.Personoppslag
 import no.nav.helse.spleis.tilgang.personressurser
 import no.nav.helse.spleis.refusjon.refusjonApi
@@ -130,6 +131,7 @@ internal fun Application.lagApplikasjonsmodul(
     opptjeningApi(personDao)
     medlemskapApi(personDao)
     rettighetskategoriApi(personDao)
+    sykepengegrunnlagApi(personDao)
     behandlingApi(personDao)
     maksdatoApi(personDao)
 }

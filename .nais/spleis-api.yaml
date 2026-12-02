@@ -46,6 +46,7 @@ spec:
         - application: sp-vilkarsproving
         - application: sp-medlemskap
         - application: sp-rettighetskategori
+        - application: sp-sykepengegrunnlag
         - application: sp-avslagsdager
         - application: speil
         - application: sporbar
