@@ -30,4 +30,7 @@ internal data object AvventerSykepengegrunnlag : Vedtaksperiodetilstand {
 
     internal val etterVilkårsprøving: Vedtaksperiodetilstand
         get() = if (Toggle.AvventerSykepengegrunnlag.enabled) AvventerSykepengegrunnlag else AvventerHistorikk
+
+    internal val etterVilkårsprøvingRevurdering: Vedtaksperiodetilstand
+        get() = if (Toggle.AvventerSykepengegrunnlag.enabled) AvventerSykepengegrunnlagRevurdering else AvventerHistorikkRevurdering
 }

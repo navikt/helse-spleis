@@ -731,6 +731,7 @@ data class PersonData(
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
                 AVVENTER_SYKEPENGEGRUNNLAG,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_REVURDERING,
                 AVVENTER_REVURDERING_TIL_UTBETALING,
                 AVVENTER_HISTORIKK_REVURDERING,
@@ -765,6 +766,7 @@ data class PersonData(
                             TilstandTypeData.AVVENTER_REFUSJONSOPPLYSNINGER_ANNEN_PERIODE -> VedtaksperiodetilstandDto.AVVENTER_REFUSJONSOPPLYSNINGER_ANNEN_PERIODE
                             TilstandTypeData.AVVENTER_VILKÅRSPRØVING -> VedtaksperiodetilstandDto.AVVENTER_VILKÅRSPRØVING
                             TilstandTypeData.AVVENTER_SYKEPENGEGRUNNLAG -> VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG
+                            TilstandTypeData.AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING -> VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING
                             TilstandTypeData.AVVENTER_RETTIGHETSKATEGORI -> VedtaksperiodetilstandDto.AVVENTER_RETTIGHETSKATEGORI
                             TilstandTypeData.AVVENTER_REVURDERING -> VedtaksperiodetilstandDto.AVVENTER_REVURDERING
                             TilstandTypeData.AVVENTER_REVURDERING_TIL_UTBETALING -> VedtaksperiodetilstandDto.AVVENTER_REVURDERING_TIL_UTBETALING

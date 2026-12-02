@@ -276,6 +276,7 @@ internal class Vedtaksperiode private constructor(
             AvventerRevurderingTilUtbetaling,
             AvventerSimuleringRevurdering,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> {
                 håndterOverlappendeSøknadRevurdering(eventBus, søknad, aktivitetsloggMedVedtaksperiodekontekst)
             }
@@ -338,6 +339,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             Start,
             TilInfotrygd,
             TilUtbetaling,
@@ -389,6 +391,7 @@ internal class Vedtaksperiode private constructor(
                 AvventerVilkårsprøving,
                 AvventerSykepengegrunnlag,
                 AvventerVilkårsprøvingRevurdering,
+                AvventerSykepengegrunnlagRevurdering,
 
                 -> håndterHistorikkÅpenBehandling(eventBus, hendelse, aktivitetsloggMedVedtaksperiodekontekst)
 
@@ -470,6 +473,7 @@ internal class Vedtaksperiode private constructor(
                 AvventerVilkårsprøving,
                 AvventerSykepengegrunnlag,
                 AvventerVilkårsprøvingRevurdering,
+                AvventerSykepengegrunnlagRevurdering,
                 Start,
                 TilInfotrygd,
                 AvventerAnnullering,
@@ -585,6 +589,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> {
             }
 
@@ -726,6 +731,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             AvventerAnnullering,
             AvventerAnnulleringTilUtbetaling,
             TilAnnullering,
@@ -1022,6 +1028,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> {
                 // det er oppgitt arbeidsgiverperiode på uventede perioder; mest sannsynlig
                 // har da ikke vedtaksperioden bedt om Arbeidsgiverperiode som opplysning, men vi har fått det likevel
@@ -1195,6 +1202,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> {
             }
 
@@ -1432,6 +1440,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> håndterKorrigerendeInntektsmelding(eventBus, dager, aktivitetsloggMedVedtaksperiodekontekst)
 
             TilUtbetaling,
@@ -1470,6 +1479,7 @@ internal class Vedtaksperiode private constructor(
             AvventerRevurderingTilUtbetaling,
             AvventerSimuleringRevurdering,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> dager.skalHåndteresAvRevurdering(periode, sammenhengende, behandlinger.ventedager().dagerUtenNavAnsvar.dager)
 
             AvventerInntektsmelding -> dager.skalHåndteresAv(sammenhengende)
@@ -1598,6 +1608,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             Start,
             TilUtbetaling,
             AvventerAnnullering,
@@ -1642,6 +1653,7 @@ internal class Vedtaksperiode private constructor(
                 AvventerVilkårsprøving,
                 AvventerSykepengegrunnlag,
                 AvventerVilkårsprøvingRevurdering,
+                AvventerSykepengegrunnlagRevurdering,
                 Start,
                 TilAnnullering,
                 TilInfotrygd,
@@ -2093,6 +2105,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             Start,
             TilAnnullering,
             TilInfotrygd,
@@ -2201,7 +2214,7 @@ internal class Vedtaksperiode private constructor(
         val nesteTilstand =
             when (tilstand) {
                 AvventerVilkårsprøving -> AvventerSykepengegrunnlag.etterVilkårsprøving
-                AvventerVilkårsprøvingRevurdering -> AvventerHistorikkRevurdering
+                AvventerVilkårsprøvingRevurdering -> AvventerSykepengegrunnlag.etterVilkårsprøvingRevurdering
 
                 Start,
                 Avsluttet,
@@ -2225,6 +2238,7 @@ internal class Vedtaksperiode private constructor(
                 AvventerSimuleringRevurdering,
                 AvventerSøknadForOverlappendePeriode,
                 AvventerSykepengegrunnlag,
+                AvventerSykepengegrunnlagRevurdering,
                 TilAnnullering,
                 TilInfotrygd,
                 TilUtbetaling,
@@ -2270,10 +2284,11 @@ internal class Vedtaksperiode private constructor(
     ) {
         if (!sykepengegrunnlag.erRelevant(aktivitetslogg, id, skjæringstidspunkt)) return
         val aktivitetsloggMedVedtaksperiodekontekst = registrerKontekst(aktivitetslogg)
-        if (tilstand != AvventerSykepengegrunnlag) {
+        if (tilstand !in setOf(AvventerSykepengegrunnlag, AvventerSykepengegrunnlagRevurdering)) {
             return aktivitetsloggMedVedtaksperiodekontekst.info("Forventet ikke sykepengegrunnlag i %s".format(tilstand.type))
         }
-        tilstand(eventBus, aktivitetsloggMedVedtaksperiodekontekst, AvventerHistorikk)
+        val nesteTilstand = if (tilstand == AvventerSykepengegrunnlagRevurdering) AvventerHistorikkRevurdering else AvventerHistorikk
+        tilstand(eventBus, aktivitetsloggMedVedtaksperiodekontekst, nesteTilstand)
     }
 
     internal fun håndterRettighetskategoriEndret(
@@ -2322,6 +2337,7 @@ internal class Vedtaksperiode private constructor(
                 AvventerVilkårsprøving,
                 AvventerSykepengegrunnlag,
                 AvventerVilkårsprøvingRevurdering,
+                AvventerSykepengegrunnlagRevurdering,
                 TilAnnullering,
                 TilInfotrygd,
                 TilUtbetaling,
@@ -2379,6 +2395,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             AvventerRevurdering,
             Start,
             TilInfotrygd,
@@ -2514,6 +2531,7 @@ internal class Vedtaksperiode private constructor(
 
             AvventerSimuleringRevurdering,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             AvventerHistorikkRevurdering,
             AvventerRevurdering,
             ->
@@ -2740,6 +2758,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             -> {
             }
 
@@ -2842,6 +2861,7 @@ internal class Vedtaksperiode private constructor(
             AvventerRevurderingTilUtbetaling,
             AvventerSimuleringRevurdering,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             TilUtbetaling,
             TilInfotrygd,
             -> {
@@ -3017,6 +3037,7 @@ internal class Vedtaksperiode private constructor(
             AvventerVilkårsprøving,
             AvventerSykepengegrunnlag,
             AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
             Start,
             TilAnnullering,
             TilInfotrygd,
@@ -3852,6 +3873,9 @@ internal class Vedtaksperiode private constructor(
                 AvventerVilkårsprøvingRevurdering,
                 -> VenterPå.SegSelv(Venteårsak.VILKÅRSPRØVING fordi Venteårsak.Hvorfor.OVERSTYRING_IGANGSATT)
 
+                AvventerSykepengegrunnlagRevurdering,
+                -> VenterPå.SegSelv(Venteårsak.SYKEPENGEGRUNNLAG fordi Venteårsak.Hvorfor.OVERSTYRING_IGANGSATT)
+
                 // Blir man stående her er behovet om sykepengegrunnlag ikke besvart
                 AvventerSykepengegrunnlag,
                 -> VenterPå.SegSelv(Venteårsak.SYKEPENGEGRUNNLAG)
@@ -4271,6 +4295,7 @@ internal class Vedtaksperiode private constructor(
                         VedtaksperiodetilstandDto.AVVENTER_SIMULERING_REVURDERING -> AvventerSimuleringRevurdering
                         VedtaksperiodetilstandDto.AVVENTER_VILKÅRSPRØVING -> AvventerVilkårsprøving
                         VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG -> AvventerSykepengegrunnlag
+                        VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING -> AvventerSykepengegrunnlagRevurdering
                         VedtaksperiodetilstandDto.AVVENTER_RETTIGHETSKATEGORI -> AvventerRettighetskategori
                         VedtaksperiodetilstandDto.AVVENTER_VILKÅRSPRØVING_REVURDERING -> AvventerVilkårsprøvingRevurdering
                         VedtaksperiodetilstandDto.TIL_INFOTRYGD -> TilInfotrygd
@@ -4359,6 +4384,7 @@ internal class Vedtaksperiode private constructor(
                     AvventerSimuleringRevurdering -> VedtaksperiodetilstandDto.AVVENTER_SIMULERING_REVURDERING
                     AvventerVilkårsprøving -> VedtaksperiodetilstandDto.AVVENTER_VILKÅRSPRØVING
                     AvventerSykepengegrunnlag -> VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG
+                    AvventerSykepengegrunnlagRevurdering -> VedtaksperiodetilstandDto.AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING
                     AvventerRettighetskategori -> VedtaksperiodetilstandDto.AVVENTER_RETTIGHETSKATEGORI
                     AvventerVilkårsprøvingRevurdering -> VedtaksperiodetilstandDto.AVVENTER_VILKÅRSPRØVING_REVURDERING
                     Start -> VedtaksperiodetilstandDto.ARBEIDSTAKER_START
@@ -4601,6 +4627,7 @@ private fun nesteTilstandEtterIgangsattOverstyring(
     AvventerHistorikkRevurdering,
     AvventerSimuleringRevurdering,
     AvventerVilkårsprøvingRevurdering,
+    AvventerSykepengegrunnlagRevurdering,
     AvventerRevurdering,
     -> {
         AvventerRevurdering

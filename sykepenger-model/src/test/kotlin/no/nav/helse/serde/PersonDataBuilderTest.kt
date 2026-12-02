@@ -395,6 +395,26 @@ internal class PersonDataBuilderTest : AbstractDslTest() {
         }
 
     @Test
+    fun `AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING overlever serialisering`() =
+        Toggle.AvventerSykepengegrunnlag.enable {
+            a1 {
+                håndterSøknad(Sykdom(1.januar, 31.januar, 100.prosent))
+                håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
+                håndterVilkårsgrunnlag(1.vedtaksperiode)
+                håndterSykepengegrunnlag(1.vedtaksperiode)
+                håndterYtelser(1.vedtaksperiode)
+                håndterSimulering(1.vedtaksperiode)
+                håndterUtbetalingsgodkjenning(1.vedtaksperiode)
+                håndterUtbetalt()
+                håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
+                håndterVilkårsgrunnlag(1.vedtaksperiode)
+            }
+            val json = dto().tilPersonData().tilSerialisertPerson().json
+            assert("\"AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING\"" in json)
+            assertGjenoppbygget(dto())
+        }
+
+    @Test
     fun `forsikringsvurderingId lagres på vilkårsgrunnlag og overlever serialisering`() {
         val forsikringsvurderingId = UUID.randomUUID()
         a1 {

@@ -190,6 +190,94 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
     }
 
     @Test
+    fun `revurdering med nytt vilkårsgrunnlag går gjennom AvventerSykepengegrunnlagRevurdering`() {
+        a1 {
+            vedtakMedSykepengegrunnlag()
+            håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING_REVURDERING)
+
+            håndterVilkårsgrunnlag(1.vedtaksperiode)
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING)
+            val venterPå = observatør.vedtaksperiodeVenter.last().venterPå
+            assertEquals("SYKEPENGEGRUNNLAG", venterPå.venteårsak.hva)
+            assertEquals("OVERSTYRING_IGANGSATT", venterPå.venteårsak.hvorfor)
+
+            val behov = sykepengegrunnlagbehov(1.vedtaksperiode).single()
+            assertEquals(inspektør.vilkårsgrunnlag(1.vedtaksperiode)?.rettighetskategoriId, behov.rettighetskategoriId)
+
+            håndterSykepengegrunnlag(1.vedtaksperiode)
+
+            assertTilstander(
+                1.vedtaksperiode,
+                START,
+                AVVENTER_INFOTRYGDHISTORIKK,
+                AVVENTER_INNTEKTSMELDING,
+                AVVENTER_BLOKKERENDE_PERIODE,
+                AVVENTER_RETTIGHETSKATEGORI,
+                AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
+                AVVENTER_HISTORIKK,
+                AVVENTER_SIMULERING,
+                AVVENTER_GODKJENNING,
+                TIL_UTBETALING,
+                AVSLUTTET,
+                AVVENTER_REVURDERING,
+                AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
+                AVVENTER_HISTORIKK_REVURDERING,
+            )
+        }
+    }
+
+    @Test
+    fun `behovet sendes på nytt ved påminnelse i AvventerSykepengegrunnlagRevurdering`() {
+        a1 {
+            vedtakMedSykepengegrunnlag()
+            håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
+            håndterVilkårsgrunnlag(1.vedtaksperiode)
+            assertEquals(1, sykepengegrunnlagbehov(1.vedtaksperiode).size)
+
+            håndterPåminnelse(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING)
+            assertEquals(2, sykepengegrunnlagbehov(1.vedtaksperiode).size)
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING)
+        }
+    }
+
+    @Test
+    fun `revurdering uten nytt vilkårsgrunnlag går ikke gjennom AvventerSykepengegrunnlagRevurdering`() {
+        a1 {
+            vedtakMedSykepengegrunnlag()
+            håndterOverstyrTidslinje(listOf(ManuellOverskrivingDag(31.januar, Dagtype.Feriedag)))
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK_REVURDERING)
+            assertTrue(sykepengegrunnlagbehov(1.vedtaksperiode).isEmpty())
+        }
+    }
+
+    @Test
+    fun `uten togglen går revurderingen rett til AvventerHistorikkRevurdering`() {
+        a1 {
+            vedtakMedSykepengegrunnlag()
+            Toggle.AvventerSykepengegrunnlag.disable {
+                håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
+                håndterVilkårsgrunnlag(1.vedtaksperiode)
+            }
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK_REVURDERING)
+            assertTrue(sykepengegrunnlagbehov(1.vedtaksperiode).isEmpty())
+        }
+    }
+
+    private fun TestPerson.TestArbeidsgiver.vedtakMedSykepengegrunnlag() {
+        håndterSøknad(januar)
+        håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
+        håndterVilkårsgrunnlag(1.vedtaksperiode)
+        håndterSykepengegrunnlag(1.vedtaksperiode)
+        håndterYtelser(1.vedtaksperiode)
+        håndterSimulering(1.vedtaksperiode)
+        håndterUtbetalingsgodkjenning(1.vedtaksperiode)
+        håndterUtbetalt()
+    }
+
+    @Test
     fun `uten togglen går perioden rett til AvventerHistorikk`() =
         Toggle.AvventerSykepengegrunnlag.disable {
             a1 {

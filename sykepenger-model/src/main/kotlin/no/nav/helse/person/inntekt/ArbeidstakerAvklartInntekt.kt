@@ -56,6 +56,7 @@ private fun Vedtaksperiodetilstand.harAvklartArbeidstakerinntekt(): Boolean =
         AvventerVilkårsprøving,
         AvventerSykepengegrunnlag,
         AvventerVilkårsprøvingRevurdering,
+        AvventerSykepengegrunnlagRevurdering,
         TilAnnullering,
         TilUtbetaling,
         -> true
