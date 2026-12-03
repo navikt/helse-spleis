@@ -9,6 +9,8 @@ import no.nav.helse.hendelser.ManuellOverskrivingDag
 import no.nav.helse.hendelser.til
 import no.nav.helse.januar
 import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Arbeidsgiver
+import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Årsak.GHOST
+import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Årsak.SØKNAD
 import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Inntektskilde.A_ORDNINGEN
 import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Inntektskilde.INNTEKTSMELDING
 import no.nav.helse.person.EventSubscription.TrengerSykepengegrunnlagEvent.Selvstendig
@@ -40,7 +42,7 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
             val behov = sykepengegrunnlagbehov(1.vedtaksperiode).single()
             assertEquals(1.januar, behov.skjæringstidspunkt)
             assertEquals(inspektør.vilkårsgrunnlag(1.vedtaksperiode)?.rettighetskategoriId, behov.rettighetskategoriId)
-            assertEquals(listOf(Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId)), behov.arbeidsgivere)
+            assertEquals(listOf(Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId, SØKNAD)), behov.arbeidsgivere)
             assertNull(behov.selvstendig)
 
             håndterSykepengegrunnlag(1.vedtaksperiode)
@@ -91,7 +93,7 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG)
 
             val behov = sykepengegrunnlagbehov(1.vedtaksperiode).single()
-            assertEquals(listOf(Arbeidsgiver(a1, A_ORDNINGEN, null)), behov.arbeidsgivere)
+            assertEquals(listOf(Arbeidsgiver(a1, A_ORDNINGEN, null, SØKNAD)), behov.arbeidsgivere)
 
             håndterSykepengegrunnlag(1.vedtaksperiode)
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
@@ -99,7 +101,7 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
     }
 
     @Test
-    fun `ghost-arbeidsforhold får inntektskilden a-ordningen`() {
+    fun `ghost-arbeidsforhold får inntektskilden a-ordningen og årsaken GHOST`() {
         a1 {
             håndterSøknad(januar)
             val inntektsmeldingId = håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
@@ -110,8 +112,8 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
             val behov = sykepengegrunnlagbehov(1.vedtaksperiode).single()
             assertEquals(
                 setOf(
-                    Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId),
-                    Arbeidsgiver(a2, A_ORDNINGEN, null),
+                    Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId, SØKNAD),
+                    Arbeidsgiver(a2, A_ORDNINGEN, null, GHOST),
                 ),
                 behov.arbeidsgivere.toSet(),
             )
@@ -143,7 +145,7 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
 
             val behov = sykepengegrunnlagbehov(1.vedtaksperiode).single()
             assertEquals(3.januar, behov.skjæringstidspunkt)
-            assertEquals(listOf(Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId)), behov.arbeidsgivere)
+            assertEquals(listOf(Arbeidsgiver(a1, INNTEKTSMELDING, inntektsmeldingId, SØKNAD)), behov.arbeidsgivere)
         }
     }
 

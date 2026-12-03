@@ -751,11 +751,17 @@ interface EventSubscription {
             val orgnummer: String,
             val inntektskilde: Inntektskilde,
             val inntektsmeldingMeldingsreferanseId: UUID?,
+            val årsak: Årsak,
         )
 
         enum class Inntektskilde {
             INNTEKTSMELDING,
             A_ORDNINGEN,
+        }
+
+        enum class Årsak {
+            SØKNAD,
+            GHOST,
         }
 
         data class Selvstendig(

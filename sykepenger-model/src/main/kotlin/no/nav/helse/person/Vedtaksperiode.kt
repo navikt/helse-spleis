@@ -3385,10 +3385,7 @@ internal class Vedtaksperiode private constructor(
     ): List<ArbeidsgiverInntektsopplysning> {
         // hvilke arbeidsgivere skal inngå i sykepengegrunnlaget?
         // de vi har søknad for på skjæringstidspunktet er jo et godt utgangspunkt 👍
-        val perioderMedSammeSkjæringstidspunkt =
-            person
-                .vedtaksperioder(MED_SKJÆRINGSTIDSPUNKT(skjæringstidspunkt))
-                .filter { it.yrkesaktivitet.yrkesaktivitetstype is Arbeidstaker }
+        val perioderMedSammeSkjæringstidspunkt = arbeidstakerperioderMedSammeSkjæringstidspunkt()
 
         // en inntekt per arbeidsgiver med søknad
         val førsteVedtaksperiodePerArbeidsgiver =
@@ -3412,6 +3409,11 @@ internal class Vedtaksperiode private constructor(
                 )
             }
     }
+
+    private fun arbeidstakerperioderMedSammeSkjæringstidspunkt() =
+        person
+            .vedtaksperioder(MED_SKJÆRINGSTIDSPUNKT(skjæringstidspunkt))
+            .filter { it.yrkesaktivitet.yrkesaktivitetstype is Arbeidstaker }
 
     private fun ghostArbeidsgivere(
         arbeidsgivere: List<ArbeidsgiverInntektsopplysning>,
@@ -3619,6 +3621,7 @@ internal class Vedtaksperiode private constructor(
     ) {
         val grunnlag = checkNotNull(vilkårsgrunnlag) { "Forventer vilkårsgrunnlag når vi trenger sykepengegrunnlag" }
         val inntektsgrunnlag = grunnlag.inntektsgrunnlag
+        val arbeidsgivereMedSøknad = arbeidstakerperioderMedSammeSkjæringstidspunkt().map { it.yrkesaktivitet.organisasjonsnummer }.toSet()
 
         val event =
             EventSubscription.TrengerSykepengegrunnlagEvent(
@@ -3627,7 +3630,7 @@ internal class Vedtaksperiode private constructor(
                 yrkesaktivitetssporing = yrkesaktivitet.yrkesaktivitetstype,
                 skjæringstidspunkt = skjæringstidspunkt,
                 rettighetskategoriId = grunnlag.rettighetskategoriId,
-                arbeidsgivere = inntektsgrunnlag.arbeidsgiverInntektsopplysninger.map { it.tilSykepengegrunnlagbehov() },
+                arbeidsgivere = inntektsgrunnlag.arbeidsgiverInntektsopplysninger.map { it.tilSykepengegrunnlagbehov(arbeidsgivereMedSøknad) },
                 selvstendig =
                     inntektsgrunnlag.selvstendigInntektsopplysning?.let {
                         EventSubscription.TrengerSykepengegrunnlagEvent.Selvstendig(
@@ -3640,7 +3643,7 @@ internal class Vedtaksperiode private constructor(
         eventBus.trengerSykepengegrunnlag(event)
     }
 
-    private fun ArbeidsgiverInntektsopplysning.tilSykepengegrunnlagbehov(): EventSubscription.TrengerSykepengegrunnlagEvent.Arbeidsgiver {
+    private fun ArbeidsgiverInntektsopplysning.tilSykepengegrunnlagbehov(arbeidsgivereMedSøknad: Set<String>): EventSubscription.TrengerSykepengegrunnlagEvent.Arbeidsgiver {
         val (inntektskilde, inntektsmeldingMeldingsreferanseId) =
             when (faktaavklartInntekt.inntektsopplysningskilde) {
                 Arbeidstakerinntektskilde.Arbeidsgiver ->
@@ -3653,6 +3656,12 @@ internal class Vedtaksperiode private constructor(
             orgnummer = orgnummer,
             inntektskilde = inntektskilde,
             inntektsmeldingMeldingsreferanseId = inntektsmeldingMeldingsreferanseId,
+            årsak =
+                if (orgnummer in arbeidsgivereMedSøknad) {
+                    EventSubscription.TrengerSykepengegrunnlagEvent.Årsak.SØKNAD
+                } else {
+                    EventSubscription.TrengerSykepengegrunnlagEvent.Årsak.GHOST
+                },
         )
     }
 

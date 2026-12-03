@@ -688,6 +688,7 @@ internal class EventBusOversetter(
                                 put("orgnummer", arbeidsgiver.orgnummer)
                                 put("inntektskilde", arbeidsgiver.inntektskilde.name)
                                 arbeidsgiver.inntektsmeldingMeldingsreferanseId?.let { put("inntektsmeldingMeldingsreferanseId", it) }
+                                put("årsak", arbeidsgiver.årsak.name)
                             }
                         },
                     )

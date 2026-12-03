@@ -163,6 +163,7 @@ internal class BehovkontraktTest : AbstractEndToEndMediatorTest() {
             assertEquals(ORGNUMMER, arbeidsgivere.single().path("orgnummer").asString())
             assertEquals("INNTEKTSMELDING", arbeidsgivere.single().path("inntektskilde").asString())
             assertEquals(inntektsmeldingId.toString(), arbeidsgivere.single().path("inntektsmeldingMeldingsreferanseId").asString())
+            assertEquals("SØKNAD", arbeidsgivere.single().path("årsak").asString())
             assertTrue(detaljer.path("selvstendig").isMissingNode)
 
             val sykepengegrunnlagId = UUID.randomUUID()
