@@ -50,7 +50,7 @@ private data class SykepengegrunnlagDto(
     val sykepengegrunnlag: BigDecimal,
     val seksG: BigDecimal,
     val er6GBegrenset: Boolean,
-    val grunnbeløp: BigDecimal?,
+    val grunnbeløp: BigDecimal,
     val arbeidsgivere: List<ArbeidsgiverDto>,
     val selvstendig: SelvstendigDto?,
 ) {
@@ -156,7 +156,7 @@ private fun VilkårsgrunnlagUtDto.Komplett.tilDto(
         sykepengegrunnlag = inntektsgrunnlag.sykepengegrunnlag.årlig(),
         seksG = inntektsgrunnlag.`6G`.årlig(),
         er6GBegrenset = inntektsgrunnlag.er6GBegrenset,
-        grunnbeløp = if (fraInfotrygd) null else inntektsgrunnlag.`6G`.årlig().divide(ANTALL_G_I_6G, 2, RoundingMode.HALF_UP),
+        grunnbeløp = inntektsgrunnlag.`6G`.årlig().divide(ANTALL_G_I_6G, 2, RoundingMode.HALF_UP),
         arbeidsgivere =
             inntektsgrunnlag.arbeidsgiverInntektsopplysninger.map { it.tilDto(deaktivert = false, årsak = årsak(it.orgnummer)) } +
                 inntektsgrunnlag.deaktiverteArbeidsforhold.map { it.tilDto(deaktivert = true, årsak = årsak(it.orgnummer)) },

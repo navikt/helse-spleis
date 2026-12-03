@@ -297,7 +297,7 @@ internal class SykepengegrunnlagApiTest : AbstractSpeilBuilderTest() {
     }
 
     @Test
-    fun `vilkårsgrunnlag fra Infotrygd har bare beløpene`() {
+    fun `vilkårsgrunnlag fra Infotrygd får grunnbeløpet fra lagret 6G`() {
         createOvergangFraInfotrygdPerson()
         forlengVedtak(1.mars, 31.mars)
         val vilkårsgrunnlag = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Infotrygd>().single()
@@ -319,7 +319,7 @@ internal class SykepengegrunnlagApiTest : AbstractSpeilBuilderTest() {
               "sykepengegrunnlag": 372000.0,
               "seksG": 561804.0,
               "er6GBegrenset": false,
-              "grunnbeløp": null,
+              "grunnbeløp": 93634.00,
               "arbeidsgivere": [
                 {
                   "orgnummer": "a1",
