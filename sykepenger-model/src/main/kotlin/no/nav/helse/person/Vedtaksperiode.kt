@@ -2472,6 +2472,47 @@ internal class Vedtaksperiode private constructor(
         selvstendigUtgåendeEventer(eventBus)
     }
 
+    internal fun kanAnnulleres() = kanAnnulleres(yrkesaktivitet.finnAnnulleringskandidater(id))
+
+    private fun kanAnnulleres(annulleringskandidater: Set<Vedtaksperiode>) =
+        this in annulleringskandidater && annulleringskandidater.all { it.tålerAnnullering() }
+
+    private fun tålerAnnullering() =
+        when (tilstand) {
+            Avsluttet,
+            TilUtbetaling,
+            AvventerGodkjenningRevurdering,
+            AvventerSimuleringRevurdering,
+            AvventerVilkårsprøvingRevurdering,
+            AvventerSykepengegrunnlagRevurdering,
+            AvventerHistorikkRevurdering,
+            AvventerRevurdering,
+            AvventerRevurderingTilUtbetaling,
+            -> true
+
+            AvventerRettighetskategori -> erRevurdering()
+
+            Start,
+            AvsluttetUtenUtbetaling,
+            AvventerAvsluttetUtenUtbetaling,
+            AvventerAnnullering,
+            AvventerAnnulleringTilUtbetaling,
+            TilAnnullering,
+            AvventerSøknadForOverlappendePeriode,
+            AvventerInntektsopplysningerForAnnenArbeidsgiver,
+            AvventerRefusjonsopplysningerAnnenPeriode,
+            AvventerInntektsmelding,
+            AvventerBlokkerendePeriode,
+            AvventerGodkjenning,
+            AvventerHistorikk,
+            AvventerInfotrygdHistorikk,
+            AvventerSimulering,
+            AvventerVilkårsprøving,
+            AvventerSykepengegrunnlag,
+            TilInfotrygd,
+            -> false
+        }
+
     internal fun håndterAnnullerUtbetaling(
         eventBus: EventBus,
         hendelse: AnnullerUtbetaling,
@@ -4360,8 +4401,9 @@ internal class Vedtaksperiode private constructor(
         )
     }
 
-    internal fun dto(nestemann: Vedtaksperiode?) =
-        VedtaksperiodeUtDto(
+    internal fun dto(nestemann: Vedtaksperiode?): VedtaksperiodeUtDto {
+        val annulleringskandidater = yrkesaktivitet.finnAnnulleringskandidater(this.id)
+        return VedtaksperiodeUtDto(
             id = id,
             tilstand =
                 when (tilstand) {
@@ -4404,10 +4446,12 @@ internal class Vedtaksperiode private constructor(
             opprettet = opprettet,
             oppdatert = oppdatert,
             annulleringskandidater =
-                yrkesaktivitet.finnAnnulleringskandidater(this.id).map {
+                annulleringskandidater.map {
                     AnnulleringskandidatDto(it.id, it.yrkesaktivitet.organisasjonsnummer, it.periode.start, it.periode.endInclusive)
                 },
+            kanAnnulleres = kanAnnulleres(annulleringskandidater),
         )
+    }
 
     private fun IAktivitetslogg.medFeilSomVarslerHvisNødvendig() =
         when (!kanForkastes()) {

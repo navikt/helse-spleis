@@ -247,6 +247,7 @@ data class ApiBeregnetPeriode(
     val periodevilkar: ApiPeriodevilkar,
     val vilkarsgrunnlagId: UUID?,
     val annulleringskandidater: List<ApiAnnulleringskandidat>,
+    val kanAnnulleres: Boolean,
     override val grunnbeløpsjustertGjennomsnitt: BigDecimal? = null,
     val graderteAndreYtelserVersjon: UUID? = null,
     val grunnlagForLøpendeVilkårId: UUID? = null,

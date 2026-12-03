@@ -414,6 +414,7 @@ private fun mapBeregnetPeriode(
     vilkarsgrunnlagId = periode.vilkårsgrunnlagId,
     pensjonsgivendeInntekter = mapPensjonsgivendeInntekter(periode.pensjonsgivendeInntekter),
     annulleringskandidater = mapAnnulleringskandidater(periode.annulleringskandidater),
+    kanAnnulleres = periode.kanAnnulleres,
     grunnbeløpsjustertGjennomsnitt = periode.grunnbeløpsjustertGjennomsnitt?.let(::BigDecimal),
     graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
     grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
@@ -473,6 +474,7 @@ private fun mapAnnullertPeriode(
     vilkarsgrunnlagId = null,
     pensjonsgivendeInntekter = mapPensjonsgivendeInntekter(periode.pensjonsgivendeInntekter),
     annulleringskandidater = emptyList(),
+    kanAnnulleres = false,
     grunnbeløpsjustertGjennomsnitt = periode.grunnbeløpsjustertGjennomsnitt?.let(::BigDecimal),
 )
 

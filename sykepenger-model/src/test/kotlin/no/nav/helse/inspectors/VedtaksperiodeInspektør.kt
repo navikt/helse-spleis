@@ -85,4 +85,6 @@ internal class VedtaksperiodeInspektør(
     internal val hendelseIder get() = hendelser.map { it.id }.toSet()
 
     internal val annulleringskandidater = vedtaksperiode.yrkesaktivitet.finnAnnulleringskandidater(vedtaksperiode.id)
+
+    internal val kanAnnulleres = vedtaksperiode.kanAnnulleres()
 }

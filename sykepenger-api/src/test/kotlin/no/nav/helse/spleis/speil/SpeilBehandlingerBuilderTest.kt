@@ -75,6 +75,7 @@ import no.nav.helse.økonomi.Inntekt.Companion.daglig
 import no.nav.helse.økonomi.Inntekt.Companion.årlig
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -274,6 +275,85 @@ internal class SpeilBehandlingerBuilderTest : AbstractSpeilBuilderTest() {
                 beregnetPeriode(0).also {
                     assertEquals(TilUtbetaling, it.periodetilstand)
                 }
+            }
+        }
+    }
+
+    @Test
+    fun `utbetalt periode kan annulleres`() {
+        nyttVedtak(1.januar, 31.januar)
+        generasjoner {
+            0.generasjon {
+                assertTrue(beregnetPeriode(0).kanAnnulleres)
+            }
+        }
+    }
+
+    @Test
+    fun `utbetalt periode kan ikke annulleres når en senere kandidat avventer annullering til utbetaling`() {
+        nyttVedtak(1.januar, 31.januar)
+        forlengTilGodkjenning(1.februar, 28.februar)
+        håndterUtbetalingsgodkjenning()
+        håndterAnnullerUtbetaling(2)
+        generasjoner {
+            0.generasjon {
+                uberegnetPeriode(0) medTilstand AvventerAnnullering
+                beregnetPeriode(1) fra (1.januar til 31.januar) medTilstand Utbetalt
+                assertFalse(beregnetPeriode(1).kanAnnulleres)
+            }
+        }
+    }
+
+    @Test
+    fun `periode til utbetaling kan annulleres`() {
+        tilGodkjenning(1.januar, 31.januar)
+        håndterUtbetalingsgodkjenning()
+        generasjoner {
+            0.generasjon {
+                beregnetPeriode(0) medTilstand TilUtbetaling
+                assertTrue(beregnetPeriode(0).kanAnnulleres)
+            }
+        }
+    }
+
+    @Test
+    fun `periode til godkjenning for første gang kan ikke annulleres`() {
+        tilGodkjenning(1.januar, 31.januar)
+        generasjoner {
+            0.generasjon {
+                beregnetPeriode(0) medTilstand TilGodkjenning
+                assertFalse(beregnetPeriode(0).kanAnnulleres)
+            }
+        }
+    }
+
+    @Test
+    fun `revurdering til godkjenning og forlengelse som avventer revurdering kan annulleres`() {
+        nyttVedtak(1.januar, 31.januar)
+        forlengVedtak(1.februar, 28.februar)
+        håndterOverstyrTidslinje(listOf(ManuellOverskrivingDag(17.januar, Dagtype.Feriedag)))
+        håndterYtelserTilGodkjenning()
+        generasjoner {
+            0.generasjon {
+                uberegnetPeriode(0) medTilstand UtbetaltVenterPåAnnenPeriode
+                beregnetPeriode(1) medTilstand TilGodkjenning
+                assertTrue(beregnetPeriode(1).kanAnnulleres)
+            }
+            1.generasjon {
+                beregnetPeriode(0) fra (1.februar til 28.februar)
+                assertTrue(beregnetPeriode(0).kanAnnulleres)
+            }
+        }
+    }
+
+    @Test
+    fun `periode som er til annullering kan ikke annulleres igjen`() {
+        nyttVedtak(1.januar, 31.januar)
+        håndterAnnullerUtbetaling()
+        generasjoner {
+            1.generasjon {
+                beregnetPeriode(0) medTilstand Utbetalt
+                assertFalse(beregnetPeriode(0).kanAnnulleres)
             }
         }
     }

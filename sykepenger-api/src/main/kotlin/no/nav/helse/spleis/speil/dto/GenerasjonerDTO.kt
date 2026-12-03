@@ -168,6 +168,7 @@ data class BeregnetPeriode(
     val refusjonstidslinje: BeløpstidslinjeDto, // TODO: Legge til denne i GraphQL
     override val pensjonsgivendeInntekter: List<SelvstendigFaktaavklartInntektUtDto.PensjonsgivendeInntektDto>,
     val annulleringskandidater: List<AnnulleringskandidatDto>,
+    val kanAnnulleres: Boolean,
     override val grunnbeløpsjustertGjennomsnitt: Double? = null,
     val graderteAndreYtelserVersjon: UUID? = null,
     val grunnlagForLøpendeVilkårId: UUID? = null,

@@ -216,6 +216,7 @@ internal class SpeilGenerasjonerBuilder(
                 ),
             pensjonsgivendeInntekter = pensjonsgivendeInntekter,
             annulleringskandidater = vedtaksperiode.annulleringskandidater,
+            kanAnnulleres = vedtaksperiode.kanAnnulleres,
             grunnbeløpsjustertGjennomsnitt =
                 selvstendigFaktaavklartInntekt
                     ?.inntektsdata

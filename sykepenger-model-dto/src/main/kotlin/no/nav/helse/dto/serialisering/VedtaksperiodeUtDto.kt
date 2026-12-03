@@ -20,4 +20,5 @@ data class VedtaksperiodeUtDto(
     val opprettet: LocalDateTime,
     val oppdatert: LocalDateTime,
     val annulleringskandidater: List<AnnulleringskandidatDto>,
+    val kanAnnulleres: Boolean,
 )

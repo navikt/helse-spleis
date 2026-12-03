@@ -557,6 +557,7 @@
                                     "tom": "2018-01-30"
                                 }
                             ],
+                            "kanAnnulleres": true,
                             "graderteAndreYtelserVersjon": null,
                             "grunnlagForLøpendeVilkårId": null,
                             "arbeidsgiverperiode": [
