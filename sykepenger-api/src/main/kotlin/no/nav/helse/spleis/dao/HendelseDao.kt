@@ -5,10 +5,14 @@ import io.micrometer.core.instrument.MeterRegistry
 import no.nav.helse.spleis.dto.HendelseDTO
 import no.nav.helse.spleis.objectMapper
 import org.intellij.lang.annotations.Language
+import org.slf4j.LoggerFactory
+import tools.jackson.databind.JsonNode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 import javax.sql.DataSource
+
+private val logger = LoggerFactory.getLogger(HendelseDao::class.java)
 
 internal class HendelseDao(
     private val dataSource: () -> DataSource,
@@ -160,6 +164,73 @@ internal class HendelseDao(
             }.onEach {
                 PostgresProbe.hendelseLestFraDb(meterRegistry)
             }
+    }
+
+    /**
+     * Inntektsmeldingene Spleis kan hente frem igjen med `hentInntektsmelding`, altså de samme meldingstypene.
+     * En melding som ikke kan leses, hoppes over.
+     */
+    fun hentInntektsmeldinger(fødselsnummer: Long): List<LagretInntektsmelding> {
+        @Language("PostgreSQL")
+        val statement = """
+            SELECT melding_id, data FROM melding
+            WHERE fnr = :fnr AND melding_type IN ('INNTEKTSMELDING', 'NAV_NO_SELVBESTEMT_INNTEKTSMELDING', 'NAV_NO_KORRIGERT_INNTEKTSMELDING', 'NAV_NO_INNTEKTSMELDING')
+        """
+        return dataSource()
+            .connection {
+                prepareStatementWithNamedParameters(statement) {
+                    withParameter("fnr", fødselsnummer)
+                }.use {
+                    it.executeQuery().use { rs ->
+                        rs.mapNotNull { row -> row.string("melding_id") to row.string("data") }
+                    }
+                }
+            }.mapNotNull { (meldingId, data) -> lesInntektsmelding(meldingId, data) }
+            .onEach { PostgresProbe.hendelseLestFraDb(meterRegistry) }
+    }
+
+    private fun lesInntektsmelding(
+        meldingId: String,
+        data: String,
+    ): LagretInntektsmelding? =
+        try {
+            val node = objectMapper.readTree(data)
+            LagretInntektsmelding(
+                meldingsreferanseId = UUID.fromString(meldingId),
+                virksomhetsnummer = node.path("virksomhetsnummer").asString(),
+                mottattDato = LocalDateTime.parse(node.path("mottattDato").asString()),
+                førsteFraværsdag = node.valgfri("foersteFravaersdag")?.let { LocalDate.parse(it.asString()) },
+                arbeidsgiverperioder =
+                    node.path("arbeidsgiverperioder").values().map {
+                        LagretInntektsmelding.Periode(
+                            LocalDate.parse(it.path("fom").asString()),
+                            LocalDate.parse(it.path("tom").asString()),
+                        )
+                    },
+                inntektsdato = node.valgfri("inntektsdato")?.let { LocalDate.parse(it.asString()) },
+                beregnetInntekt = node.valgfri("beregnetInntekt")?.asDouble(),
+            )
+        } catch (ex: Exception) {
+            // Exception-meldingen kan inneholde persondata fra meldingen, så vi logger bare typen
+            logger.warn("Hopper over inntektsmelding {} som ikke kunne leses: {}", meldingId, ex.javaClass.simpleName)
+            null
+        }
+
+    private fun JsonNode.valgfri(felt: String) = path(felt).takeUnless { it.isMissingNode || it.isNull }
+
+    internal data class LagretInntektsmelding(
+        val meldingsreferanseId: UUID,
+        val virksomhetsnummer: String,
+        val mottattDato: LocalDateTime,
+        val førsteFraværsdag: LocalDate?,
+        val arbeidsgiverperioder: List<Periode>,
+        val inntektsdato: LocalDate?,
+        val beregnetInntekt: Double?,
+    ) {
+        data class Periode(
+            val fom: LocalDate,
+            val tom: LocalDate,
+        )
     }
 
     internal enum class Meldingstype {

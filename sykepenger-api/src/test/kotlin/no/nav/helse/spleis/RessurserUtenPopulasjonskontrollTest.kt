@@ -34,6 +34,15 @@ internal class RessurserUtenPopulasjonskontrollTest : AbstractApiTest() {
             post("/api/opptjeningsvurderinger", body, HttpStatusCode.Unauthorized, accessToken = saksbehandlertoken())
         }
 
+    @Test
+    fun `personressursene avviser maskintoken`() =
+        blackboxTestApplication({}) {
+            "/api/personer/${UUID.randomUUID()}/inntektsmeldinger?fom=2018-01-01&tom=2018-01-31&organisasjonsnummer=987123456".httpGet(HttpStatusCode.Unauthorized)
+
+            assertEquals(0, tilgangskontroll.antallKall)
+            assertEquals(emptyList(), auditlogger.innslag)
+        }
+
     private fun Applikasjonsservere.BlackboxTestContext.saksbehandlertoken(vararg grupper: String) =
         issuer.accessToken {
             withClaim("NAVident", "Z999999")

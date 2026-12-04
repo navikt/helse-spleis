@@ -14,6 +14,7 @@ import no.nav.helse.spleis.config.AzureAdAppConfig
 import no.nav.helse.spleis.dao.HendelseDao
 import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.dao.SendtDao
+import no.nav.helse.spleis.inntektsmeldinger.inntektsmeldingerApi
 import no.nav.helse.spleis.maksdato.maksdatoApi
 import no.nav.helse.spleis.medlemskap.medlemskapApi
 import no.nav.helse.spleis.opptjening.opptjeningApi
@@ -101,8 +102,10 @@ internal fun createApp(
         )
         configureOpenApi(tittel = "spleis-api", versjon = "1")
         routing {
+            val hendelseDao = HendelseDao(dataSourceProvider, meterRegistry)
             val personDao = PersonDao(dataSourceProvider, meterRegistry)
             personressurser(personoppslag) {
+                inntektsmeldingerApi(hendelseDao)
                 vilkarsgrunnlagApi(spekematClient, personDao, meterRegistry)
                 refusjonApi(personDao, meterRegistry)
             }
