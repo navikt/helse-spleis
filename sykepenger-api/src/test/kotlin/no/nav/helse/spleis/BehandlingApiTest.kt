@@ -245,6 +245,7 @@ internal class BehandlingApiTest : AbstractSpleisApiTest() {
             person.håndterYtelser(eventBus, ytelser(), Aktivitetslogg())
             person.håndterRettighetskategori(eventBus, rettighetskategori(), Aktivitetslogg())
             person.håndterVilkårsgrunnlag(eventBus, vilkårsgrunnlag(), Aktivitetslogg())
+            person.håndterSykepengegrunnlag(eventBus, sykepengegrunnlag(), Aktivitetslogg())
             val simuleringsutfisker = Simuleringsutfisker()
             eventBus.register(simuleringsutfisker)
             person.håndterYtelser(

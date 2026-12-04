@@ -56,6 +56,7 @@ internal class MinimumSykdomsgradVurdertTest : AbstractEndToEndMediatorTest() {
             "AVVENTER_BLOKKERENDE_PERIODE",
             "AVVENTER_RETTIGHETSKATEGORI",
             "AVVENTER_VILKÅRSPRØVING",
+            "AVVENTER_SYKEPENGEGRUNNLAG",
             "AVVENTER_HISTORIKK",
             "AVVENTER_GODKJENNING",
         )
@@ -71,6 +72,7 @@ internal class MinimumSykdomsgradVurdertTest : AbstractEndToEndMediatorTest() {
             "AVVENTER_BLOKKERENDE_PERIODE",
             "AVVENTER_RETTIGHETSKATEGORI",
             "AVVENTER_VILKÅRSPRØVING",
+            "AVVENTER_SYKEPENGEGRUNNLAG",
             "AVVENTER_HISTORIKK",
             "AVVENTER_GODKJENNING",
             "AVVENTER_BLOKKERENDE_PERIODE",

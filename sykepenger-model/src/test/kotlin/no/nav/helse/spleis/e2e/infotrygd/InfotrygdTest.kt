@@ -51,6 +51,7 @@ internal class InfotrygdTest : AbstractDslTest() {
             assertTilstander(
                 1.vedtaksperiode,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_GODKJENNING_REVURDERING,
             )

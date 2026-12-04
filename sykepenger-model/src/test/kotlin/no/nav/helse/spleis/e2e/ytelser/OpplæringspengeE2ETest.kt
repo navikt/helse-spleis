@@ -66,6 +66,7 @@ internal class OpplæringspengeE2ETest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
                 AVVENTER_GODKJENNING,
@@ -92,6 +93,7 @@ internal class OpplæringspengeE2ETest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -115,6 +117,7 @@ internal class OpplæringspengeE2ETest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -138,6 +141,7 @@ internal class OpplæringspengeE2ETest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )

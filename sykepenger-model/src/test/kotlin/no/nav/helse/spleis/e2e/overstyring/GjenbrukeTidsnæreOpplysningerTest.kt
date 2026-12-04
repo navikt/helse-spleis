@@ -264,6 +264,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -300,6 +301,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -360,6 +362,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -413,6 +416,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
             )
@@ -465,6 +469,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_SIMULERING_REVURDERING,
             )
@@ -526,6 +531,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_SIMULERING_REVURDERING,
                 AVVENTER_GODKJENNING_REVURDERING,
@@ -592,6 +598,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_SIMULERING_REVURDERING,
             )
@@ -655,6 +662,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_SIMULERING_REVURDERING,
             )
@@ -1068,7 +1076,7 @@ internal class GjenbrukeTidsnæreOpplysningerTest : AbstractDslTest() {
             håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), beregnetInntektIM)
             nullstillTilstandsendringer()
             håndterVilkårsgrunnlag(1.vedtaksperiode)
-            assertTilstander(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_HISTORIKK)
+            assertTilstander(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_SYKEPENGEGRUNNLAG, AVVENTER_HISTORIKK)
             nullstillTilstandsendringer()
             håndterSkjønnsmessigFastsettelse(
                 1.januar,

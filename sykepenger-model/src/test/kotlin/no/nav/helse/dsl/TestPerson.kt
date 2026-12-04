@@ -112,6 +112,7 @@ internal class TestPerson(
                 håndterInntektsmeldingerReplay = { it.håndter(Person::håndterInntektsmeldingerReplay) },
                 håndterInitiellHistorikkFraInfotrygd = { it.håndter(Person::håndterUtbetalingshistorikk) },
                 håndterRettighetskategori = { it.håndter(Person::håndterRettighetskategori) },
+                håndterSykepengegrunnlag = { it.håndter(Person::håndterSykepengegrunnlag) },
             )
         } finally {
             varslersamler.registrerVarsler(forrigeAktivitetslogg.varsel)

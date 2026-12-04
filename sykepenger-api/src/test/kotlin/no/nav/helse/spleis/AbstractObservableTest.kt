@@ -116,6 +116,17 @@ internal abstract class AbstractObservableTest {
             hovedkategori = Rettighetskategori.Hovedkategori.ARBEIDSTAKER,
         )
 
+    protected fun sykepengegrunnlag(
+        vedtaksperiodeIdInnhenter: IdInnhenter = 1.vedtaksperiode,
+        orgnummer: String = ORGNUMMER,
+    ): Sykepengegrunnlag =
+        Sykepengegrunnlag(
+            meldingsreferanseId = MeldingsreferanseId(UUID.randomUUID()),
+            vedtaksperiodeId = vedtaksperiodeIdInnhenter.id(orgnummer),
+            skjæringstidspunkt = FOM,
+            behandlingsporing = Behandlingsporing.Yrkesaktivitet.Arbeidstaker(orgnummer),
+        )
+
     protected fun vilkårsgrunnlag(
         vedtaksperiodeIdInnhenter: IdInnhenter = 1.vedtaksperiode,
         medlemskapstatus: Medlemskapsvurdering.Medlemskapstatus = Medlemskapsvurdering.Medlemskapstatus.Ja,

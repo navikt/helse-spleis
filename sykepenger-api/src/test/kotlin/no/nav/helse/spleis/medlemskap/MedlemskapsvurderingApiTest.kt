@@ -202,6 +202,7 @@ class MedlemskapsvurderingApiTest : AbstractApiTest() {
             )
         person.håndterRettighetskategori(eventBus, fabrikk.lagRettighetskategori(vedtaksperiodeId, 1.april), Aktivitetslogg())
         person.håndterVilkårsgrunnlag(eventBus, vilkårsgrunnlag, Aktivitetslogg())
+        person.håndterSykepengegrunnlag(eventBus, fabrikk.lagSykepengegrunnlag(vedtaksperiodeId, 1.april), Aktivitetslogg())
 
         val overstyrArbeidsforhold =
             PersonHendelsefabrikk().lagOverstyrArbeidsforhold(

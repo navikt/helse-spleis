@@ -20,15 +20,15 @@ internal class VedtaksperiodeVenterTest : AbstractEndToEndMediatorTest() {
         sendNavNoInntektsmelding(listOf(Periode(fom = 3.januar, tom = 18.januar)))
         assertAntallOgSisteÅrsak(5, "VILKÅRSPRØVING")
         sendVilkårsgrunnlag(0)
-        assertAntallOgSisteÅrsak(6, "BEREGNING")
+        assertAntallOgSisteÅrsak(7, "BEREGNING")
         sendYtelser(0)
-        assertAntallOgSisteÅrsak(7, "UTBETALING")
+        assertAntallOgSisteÅrsak(8, "UTBETALING")
         sendSimulering(0, OK)
-        assertAntallOgSisteÅrsak(8, "GODKJENNING")
+        assertAntallOgSisteÅrsak(9, "GODKJENNING")
         sendUtbetalingsgodkjenning(0)
-        assertAntallOgSisteÅrsak(9, "UTBETALING")
+        assertAntallOgSisteÅrsak(10, "UTBETALING")
         sendUtbetaling()
-        assertAntallOgSisteÅrsak(9)
+        assertAntallOgSisteÅrsak(10)
     }
 
     @Test

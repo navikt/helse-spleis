@@ -449,6 +449,7 @@ internal class RevurderingOutOfOrderGapTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
                 AVVENTER_GODKJENNING,
@@ -637,6 +638,7 @@ internal class RevurderingOutOfOrderGapTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
             )
             assertForkastetPeriodeTilstander(2.vedtaksperiode, START, TIL_INFOTRYGD)
@@ -829,6 +831,7 @@ internal class RevurderingOutOfOrderGapTest : AbstractDslTest() {
                 AVVENTER_BLOKKERENDE_PERIODE,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
                 AVVENTER_GODKJENNING,
@@ -879,6 +882,7 @@ internal class RevurderingOutOfOrderGapTest : AbstractDslTest() {
             assertTilstander(
                 2.vedtaksperiode,
                 AVVENTER_VILKÅRSPRØVING,
+                AVVENTER_SYKEPENGEGRUNNLAG,
                 AVVENTER_HISTORIKK,
                 AVVENTER_SIMULERING,
                 AVVENTER_GODKJENNING,
@@ -1282,6 +1286,7 @@ internal class RevurderingOutOfOrderGapTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
             )
         }

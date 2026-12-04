@@ -47,7 +47,6 @@ class Toggle private constructor(
         val Jordbruker = fraEnv("JORDBRUKER", false)
         val GraderteAndreYtelser = fraEnv("GRADERTE_ANDRE_YTELSER", false)
         val Avslagsdagerbehov = fraEnv("AVSLAGSDAGERBEHOV", false)
-        val AvventerSykepengegrunnlag = fraEnv("AVVENTER_SYKEPENGEGRUNNLAG", false)
 
         fun fraEnv(
             navn: String,

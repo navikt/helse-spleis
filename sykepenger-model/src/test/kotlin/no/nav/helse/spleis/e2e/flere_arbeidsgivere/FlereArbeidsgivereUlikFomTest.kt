@@ -100,6 +100,7 @@ internal class FlereArbeidsgivereUlikFomTest : AbstractDslTest() {
                 AVVENTER_REVURDERING,
                 AVVENTER_RETTIGHETSKATEGORI,
                 AVVENTER_VILKÅRSPRØVING_REVURDERING,
+                AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING,
                 AVVENTER_HISTORIKK_REVURDERING,
                 AVVENTER_SIMULERING_REVURDERING,
                 AVVENTER_GODKJENNING_REVURDERING,

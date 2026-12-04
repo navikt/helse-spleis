@@ -38,6 +38,7 @@ import no.nav.helse.hendelser.Rettighetskategori
 import no.nav.helse.hendelser.SelvbestemteArbeidsgiveropplysninger
 import no.nav.helse.hendelser.Simulering
 import no.nav.helse.hendelser.Svangerskapspenger
+import no.nav.helse.hendelser.Sykepengegrunnlag
 import no.nav.helse.hendelser.Sykmelding
 import no.nav.helse.hendelser.Sykmeldingsperiode
 import no.nav.helse.hendelser.Søknad
@@ -273,6 +274,16 @@ internal class YrkesaktivitetHendelsefabrikk(
                 Behandlingsporing.Yrkesaktivitet.Selvstendig -> Rettighetskategori.Hovedkategori.SELVSTENDIG_NÆRINGSDRIVENDE
                 else -> Rettighetskategori.Hovedkategori.ARBEIDSTAKER
             },
+    )
+
+    internal fun lagSykepengegrunnlag(
+        vedtaksperiodeId: UUID,
+        skjæringstidspunkt: LocalDate,
+    ) = Sykepengegrunnlag(
+        meldingsreferanseId = MeldingsreferanseId(UUID.randomUUID()),
+        vedtaksperiodeId = vedtaksperiodeId,
+        skjæringstidspunkt = skjæringstidspunkt,
+        behandlingsporing = behandlingsporing,
     )
 
     internal fun lagVilkårsgrunnlag(

@@ -1,6 +1,5 @@
 package no.nav.helse.person.tilstandsmaskin
 
-import no.nav.helse.Toggle
 import no.nav.helse.hendelser.Påminnelse
 import no.nav.helse.hendelser.Revurderingseventyr
 import no.nav.helse.person.EventBus
@@ -27,10 +26,4 @@ internal data object AvventerSykepengegrunnlag : Vedtaksperiodetilstand {
         vedtaksperiode.trengerSykepengegrunnlag(aktivitetslogg, eventBus)
         return null
     }
-
-    internal val etterVilkårsprøving: Vedtaksperiodetilstand
-        get() = if (Toggle.AvventerSykepengegrunnlag.enabled) AvventerSykepengegrunnlag else AvventerHistorikk
-
-    internal val etterVilkårsprøvingRevurdering: Vedtaksperiodetilstand
-        get() = if (Toggle.AvventerSykepengegrunnlag.enabled) AvventerSykepengegrunnlagRevurdering else AvventerHistorikkRevurdering
 }

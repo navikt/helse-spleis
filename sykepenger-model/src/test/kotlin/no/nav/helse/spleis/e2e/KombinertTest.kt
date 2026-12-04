@@ -87,12 +87,12 @@ internal class KombinertTest : AbstractDslTest() {
             håndterRettighetskategori(1.vedtaksperiode, hovedkategori = ARBEIDSTAKER_OG_SELVSTENDIG_NÆRINGSDRIVENDE)
             assertSisteForkastetTilstand(1.vedtaksperiode, TIL_INFOTRYGD)
             assertFunksjonellFeil(Varselkode.RV_RK_1, 1.vedtaksperiode.filter())
-            assertIngenTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_HISTORIKK)
+            assertIngenTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_SYKEPENGEGRUNNLAG, AVVENTER_HISTORIKK)
         }
         selvstendig {
             assertSisteForkastetTilstand(1.vedtaksperiode, TIL_INFOTRYGD)
             assertIngenFunksjonellFeil(Varselkode.RV_RK_1, 1.vedtaksperiode.filter())
-            assertIngenTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_HISTORIKK)
+            assertIngenTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING, AVVENTER_SYKEPENGEGRUNNLAG, AVVENTER_HISTORIKK)
         }
     }
 

@@ -102,6 +102,7 @@ internal fun arbeidstakerMedInfotrygdforlengelse(): Person {
         )
     person.håndterRettighetskategori(eventBus, fabrikk.lagRettighetskategori(vedtaksperiodeId, 1.april), Aktivitetslogg())
     person.håndterVilkårsgrunnlag(eventBus, vilkårsgrunnlag, Aktivitetslogg())
+    person.håndterSykepengegrunnlag(eventBus, fabrikk.lagSykepengegrunnlag(vedtaksperiodeId, 1.april), Aktivitetslogg())
 
     val overstyrArbeidsforhold =
         PersonHendelsefabrikk().lagOverstyrArbeidsforhold(
@@ -178,6 +179,7 @@ internal fun selvstendig(fødselsnummer: String): Person {
         )
     person.håndterRettighetskategori(eventBus, fabrikk.lagRettighetskategori(vedtaksperiodeId, 1.april), aktivitetslogg)
     person.håndterVilkårsgrunnlag(eventBus, vilkårsgrunnlag, aktivitetslogg)
+    person.håndterSykepengegrunnlag(eventBus, fabrikk.lagSykepengegrunnlag(vedtaksperiodeId, 1.april), aktivitetslogg)
 
     return person
 }

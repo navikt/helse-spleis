@@ -2213,8 +2213,8 @@ internal class Vedtaksperiode private constructor(
         val aktivitetsloggMedVedtaksperiodekontekst = registrerKontekst(aktivitetslogg)
         val nesteTilstand =
             when (tilstand) {
-                AvventerVilkårsprøving -> AvventerSykepengegrunnlag.etterVilkårsprøving
-                AvventerVilkårsprøvingRevurdering -> AvventerSykepengegrunnlag.etterVilkårsprøvingRevurdering
+                AvventerVilkårsprøving -> AvventerSykepengegrunnlag
+                AvventerVilkårsprøvingRevurdering -> AvventerSykepengegrunnlagRevurdering
 
                 Start,
                 Avsluttet,

@@ -1,7 +1,5 @@
 package no.nav.helse.spleis.e2e
 
-import no.nav.helse.EnableAvventerSykepengegrunnlag
-import no.nav.helse.Toggle
 import no.nav.helse.dsl.*
 import no.nav.helse.februar
 import no.nav.helse.hendelser.Dagtype
@@ -20,11 +18,16 @@ import no.nav.helse.person.aktivitetslogg.Varselkode.RV_VV_2
 import no.nav.helse.person.tilstandsmaskin.TilstandType.*
 import no.nav.helse.spleis.e2e.AktivitetsloggFilter.Companion.filter
 import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.util.*
 
-@EnableAvventerSykepengegrunnlag
 internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
+    @BeforeEach
+    fun `besvar sykepengegrunnlag manuelt`() {
+        testperson.behovshåndterer.besvarSykepengegrunnlagAutomatisk = false
+    }
+
     @Test
     fun `arbeidstaker med inntektsmelding går gjennom AvventerSykepengegrunnlag`() {
         a1 {
@@ -255,19 +258,6 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
         }
     }
 
-    @Test
-    fun `uten togglen går revurderingen rett til AvventerHistorikkRevurdering`() {
-        a1 {
-            vedtakMedSykepengegrunnlag()
-            Toggle.AvventerSykepengegrunnlag.disable {
-                håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
-                håndterVilkårsgrunnlag(1.vedtaksperiode)
-            }
-            assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK_REVURDERING)
-            assertTrue(sykepengegrunnlagbehov(1.vedtaksperiode).isEmpty())
-        }
-    }
-
     private fun TestPerson.TestArbeidsgiver.vedtakMedSykepengegrunnlag() {
         håndterSøknad(januar)
         håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
@@ -278,16 +268,4 @@ internal class AvventerSykepengegrunnlagTest : AbstractDslTest() {
         håndterUtbetalingsgodkjenning(1.vedtaksperiode)
         håndterUtbetalt()
     }
-
-    @Test
-    fun `uten togglen går perioden rett til AvventerHistorikk`() =
-        Toggle.AvventerSykepengegrunnlag.disable {
-            a1 {
-                håndterSøknad(januar)
-                håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
-                håndterVilkårsgrunnlag(1.vedtaksperiode)
-                assertSisteTilstand(1.vedtaksperiode, AVVENTER_HISTORIKK)
-                assertTrue(sykepengegrunnlagbehov(1.vedtaksperiode).isEmpty())
-            }
-        }
 }

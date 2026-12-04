@@ -4,6 +4,7 @@ import no.nav.helse.hendelser.Behandlingsporing
 import no.nav.helse.hendelser.Inntektsmelding
 import no.nav.helse.hendelser.InntektsmeldingerReplay
 import no.nav.helse.hendelser.Rettighetskategori
+import no.nav.helse.hendelser.Sykepengegrunnlag
 import no.nav.helse.hendelser.Utbetalingshistorikk
 import no.nav.helse.person.EventSubscription
 import no.nav.helse.person.tilstandsmaskin.TilstandType
@@ -24,6 +25,7 @@ class Behovshåndterer(
     private val tilstander = mutableMapOf<UUID, TilstandType>()
     private val uhåndterteInntektsmeldinger = mutableMapOf<UUID, Inntektsmeldingdetaljer>()
     internal var besvarRettighetskategoriAutomatisk = true
+    internal var besvarSykepengegrunnlagAutomatisk = true
 
     fun utbetalingsdetaljer(orgnummer: String): List<Behovsoppsamler.Behovsdetaljer.Utbetaling> =
         behovsoppsamler
@@ -138,6 +140,7 @@ class Behovshåndterer(
         håndterInntektsmeldingerReplay: (inntektsmeldingerReplay: InntektsmeldingerReplay) -> Unit,
         håndterInitiellHistorikkFraInfotrygd: (utbetalingshistorikk: Utbetalingshistorikk) -> Unit,
         håndterRettighetskategori: (rettighetskategori: Rettighetskategori) -> Unit,
+        håndterSykepengegrunnlag: (sykepengegrunnlag: Sykepengegrunnlag) -> Unit,
     ) {
         val nyeBehov =
             alleBehovSomOppstårSomFølgeAv {
@@ -180,6 +183,8 @@ class Behovshåndterer(
             håndterInntektsmeldingerReplay(løsning)
         }
 
+        besvarSykepengegrunnlag(nyeBehov, håndterSykepengegrunnlag)
+
         if (!besvarRettighetskategoriAutomatisk) return
         nyeBehov
             .filterIsInstance<Behovsoppsamler.Behovsdetaljer.Rettighetskategori>()
@@ -200,6 +205,25 @@ class Behovshåndterer(
                     )
                 behovsoppsamler.besvart(rettighetskategoriBehov)
                 håndterRettighetskategori(løsning)
+            }
+    }
+
+    private fun besvarSykepengegrunnlag(
+        nyeBehov: Set<Behovsoppsamler.Behovsdetaljer>,
+        håndterSykepengegrunnlag: (sykepengegrunnlag: Sykepengegrunnlag) -> Unit,
+    ) {
+        if (!besvarSykepengegrunnlagAutomatisk) return
+        nyeBehov
+            .filterIsInstance<Behovsoppsamler.Behovsdetaljer.Sykepengegrunnlag>()
+            .filter { tilstander[it.vedtaksperiodeId] in setOf(TilstandType.AVVENTER_SYKEPENGEGRUNNLAG, TilstandType.AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING) }
+            .distinctBy { it.vedtaksperiodeId }
+            .forEach { sykepengegrunnlagBehov ->
+                val yrkesaktivitetssporing = sykepengegrunnlagBehov.event.yrkesaktivitetssporing
+                val løsning =
+                    ArbeidsgiverHendelsefabrikk(yrkesaktivitetssporing.somOrganisasjonsnummer, yrkesaktivitetssporing)
+                        .lagSykepengegrunnlag(sykepengegrunnlagBehov.vedtaksperiodeId, sykepengegrunnlagBehov.event.skjæringstidspunkt)
+                behovsoppsamler.besvart(sykepengegrunnlagBehov)
+                håndterSykepengegrunnlag(løsning)
             }
     }
 

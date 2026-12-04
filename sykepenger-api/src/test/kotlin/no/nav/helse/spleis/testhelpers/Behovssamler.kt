@@ -30,6 +30,10 @@ internal class Behovssamler : EventSubscription {
         behov.add(event)
     }
 
+    override fun trengerSykepengegrunnlag(event: EventSubscription.TrengerSykepengegrunnlagEvent) {
+        behov.add(event)
+    }
+
     override fun trengerInitiellHistorikkFraInfotrygd(event: EventSubscription.TrengerInitiellHistorikkFraInfotrygdEvent) {
         behov.add(event)
     }

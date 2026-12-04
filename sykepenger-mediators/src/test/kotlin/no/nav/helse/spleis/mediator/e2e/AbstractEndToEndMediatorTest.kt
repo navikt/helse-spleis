@@ -69,6 +69,7 @@ internal abstract class AbstractEndToEndMediatorTest {
     protected lateinit var dataSource: TestDataSource
     private val utsender = TestUtsender()
     protected var besvarRettighetskategoriAutomatisk = true
+    protected var besvarSykepengegrunnlagAutomatisk = true
     protected val subsumsjoner: List<JsonNode> get() = utsender.ok.filter { it.mottaker == SUBSUMSJON }.map { it.json }
 
     @BeforeEach
@@ -96,6 +97,7 @@ internal abstract class AbstractEndToEndMediatorTest {
 
         testRapid.observer(InntektsmeldingerReplayObserver(testRapid, dataSource.ds))
         testRapid.observer(RettighetskategoriObserver())
+        testRapid.observer(SykepengegrunnlagObserver())
     }
 
     @BeforeEach
@@ -1075,6 +1077,36 @@ internal abstract class AbstractEndToEndMediatorTest {
                     rettighetskategoriId = UUID.randomUUID(),
                     hovedkategori = if (yrkesaktivitetstype == "SELVSTENDIG") "SELVSTENDIG_NÆRINGSDRIVENDE" else "ARBEIDSTAKER",
                     yrkesaktivitetstype = yrkesaktivitetstype,
+                    orgnummer = behov.path("organisasjonsnummer").takeIf { it.isTextual }?.asText(),
+                )
+            testRapid.sendTestMessage(løsning)
+        }
+    }
+
+    private inner class SykepengegrunnlagObserver :
+        TestRapid.TestRapidObserver,
+        TestUtsenderObservatør {
+        private val objectMapper = spleisJsonMapperBuilder().build()
+        private val besvarteBehov = mutableSetOf<String>()
+
+        override fun okMelding(melding: UtgåendeMelding) {
+            onMessagePublish(melding.json.toString())
+        }
+
+        override fun onMessagePublish(message: String) {
+            if (!besvarSykepengegrunnlagAutomatisk) return
+            val behov = objectMapper.readTree(message)
+            if (behov.path("@event_name").asText() != "behov") return
+            if (Behov.Behovstype.Sykepengegrunnlag.utgåendeNavn !in behov.path("@behov").values().map(JsonNode::asText)) return
+            if (!besvarteBehov.add(behov.path("@id").asText())) return
+            val detaljer = behov.path(Behov.Behovstype.Sykepengegrunnlag.utgåendeNavn)
+            val (_, løsning) =
+                TestMessageFactory(behov.path("fødselsnummer").asText(), ORGNUMMER, INNTEKT, UNG_PERSON_FØDSELSDATO).lagSykepengegrunnlag(
+                    vedtaksperiodeId = behov.path("vedtaksperiodeId").asText().toUUID(),
+                    behandlingId = behov.path("behandlingId").asText().toUUID(),
+                    skjæringstidspunkt = detaljer.path("skjæringstidspunkt").asLocalDate(),
+                    sykepengegrunnlagId = UUID.randomUUID().toString(),
+                    yrkesaktivitetstype = behov.path("yrkesaktivitetstype").asText(),
                     orgnummer = behov.path("organisasjonsnummer").takeIf { it.isTextual }?.asText(),
                 )
             testRapid.sendTestMessage(løsning)

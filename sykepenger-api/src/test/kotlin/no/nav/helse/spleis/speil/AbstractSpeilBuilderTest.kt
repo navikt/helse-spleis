@@ -154,6 +154,16 @@ internal abstract class AbstractSpeilBuilderTest {
                     hendelselogg,
                 )
             }
+
+            generateSequence { behovssamler.sisteEventuelle<EventSubscription.TrengerSykepengegrunnlagEvent>() }.forEach { behov ->
+                hendelselogg = Aktivitetslogg()
+                person.håndterSykepengegrunnlag(
+                    eventBus,
+                    YrkesaktivitetHendelsefabrikk(behov.yrkesaktivitetssporing)
+                        .lagSykepengegrunnlag(behov.vedtaksperiodeId, behov.skjæringstidspunkt),
+                    hendelselogg,
+                )
+            }
         }
 
     protected fun håndterSykmelding(

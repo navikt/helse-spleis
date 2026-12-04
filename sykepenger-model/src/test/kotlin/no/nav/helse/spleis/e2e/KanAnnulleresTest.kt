@@ -1,6 +1,5 @@
 package no.nav.helse.spleis.e2e
 
-import no.nav.helse.Toggle
 import no.nav.helse.dsl.AbstractDslTest
 import no.nav.helse.dsl.a1
 import no.nav.helse.dsl.nyttVedtak
@@ -64,27 +63,27 @@ internal class KanAnnulleresTest : AbstractDslTest() {
     }
 
     @Test
-    fun `revurdering som venter på vilkårsprøving og sykepengegrunnlag kan annulleres`() =
-        Toggle.AvventerSykepengegrunnlag.enable {
-            a1 {
-                håndterSøknad(januar)
-                håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
-                håndterVilkårsgrunnlag(1.vedtaksperiode)
-                håndterSykepengegrunnlag(1.vedtaksperiode)
-                håndterYtelser(1.vedtaksperiode)
-                håndterSimulering(1.vedtaksperiode)
-                håndterUtbetalingsgodkjenning(1.vedtaksperiode)
-                håndterUtbetalt()
+    fun `revurdering som venter på vilkårsprøving og sykepengegrunnlag kan annulleres`() {
+        testperson.behovshåndterer.besvarSykepengegrunnlagAutomatisk = false
+        a1 {
+            håndterSøknad(januar)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
+            håndterVilkårsgrunnlag(1.vedtaksperiode)
+            håndterSykepengegrunnlag(1.vedtaksperiode)
+            håndterYtelser(1.vedtaksperiode)
+            håndterSimulering(1.vedtaksperiode)
+            håndterUtbetalingsgodkjenning(1.vedtaksperiode)
+            håndterUtbetalt()
 
-                håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
-                assertSisteTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING_REVURDERING)
-                assertTrue(inspektør(1.vedtaksperiode).kanAnnulleres)
+            håndterRettighetskategoriEndret(1.januar, UUID.randomUUID())
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_VILKÅRSPRØVING_REVURDERING)
+            assertTrue(inspektør(1.vedtaksperiode).kanAnnulleres)
 
-                håndterVilkårsgrunnlag(1.vedtaksperiode)
-                assertSisteTilstand(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING)
-                assertTrue(inspektør(1.vedtaksperiode).kanAnnulleres)
-            }
+            håndterVilkårsgrunnlag(1.vedtaksperiode)
+            assertSisteTilstand(1.vedtaksperiode, AVVENTER_SYKEPENGEGRUNNLAG_REVURDERING)
+            assertTrue(inspektør(1.vedtaksperiode).kanAnnulleres)
         }
+    }
 
     @Test
     fun `revurdering som venter på rettighetskategori kan annulleres`() {

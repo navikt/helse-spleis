@@ -35,6 +35,7 @@ internal class InntekterFraSkattLagtTilGrunnKontraktTest : AbstractEndToEndMedia
             "AVVENTER_BLOKKERENDE_PERIODE",
             "AVVENTER_RETTIGHETSKATEGORI",
             "AVVENTER_VILKÅRSPRØVING",
+            "AVVENTER_SYKEPENGEGRUNNLAG",
             "AVVENTER_HISTORIKK",
         )
         testRapid.assertUtgåendeMelding(forventet)

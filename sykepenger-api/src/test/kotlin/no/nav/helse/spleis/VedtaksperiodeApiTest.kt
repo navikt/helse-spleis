@@ -103,6 +103,7 @@ internal class VedtaksperiodeApiTest : AbstractSpleisApiTest() {
             person.håndterYtelser(eventBus, ytelser(), Aktivitetslogg())
             person.håndterRettighetskategori(eventBus, rettighetskategori(), Aktivitetslogg())
             person.håndterVilkårsgrunnlag(eventBus, vilkårsgrunnlag(), Aktivitetslogg())
+            person.håndterSykepengegrunnlag(eventBus, sykepengegrunnlag(), Aktivitetslogg())
             person.håndterYtelser(eventBus, ytelser(), Aktivitetslogg())
             lagrePerson(testDataSource.ds, UNG_PERSON_FNR, person)
         }
