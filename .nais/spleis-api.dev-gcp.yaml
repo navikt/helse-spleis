@@ -22,10 +22,6 @@ spec:
     - secret: google-sql-helse-spleis-spleis-spleis-api-cf4f5c2c
       mountPath: /var/run/secrets/spleis_sql
   env:
-    # Midlertidig for å måle minnet utenfor heapen, se navikt/sas-issues#596.
-    # Ikke JAVA_TOOL_OPTIONS, for den setter autoinstrumenteringen, og vi vil ikke overstyre den.
-    - name: JDK_JAVA_OPTIONS
-      value: -XX:NativeMemoryTracking=summary
     - name: DATABASE_INSTANCE
       value: helse-spleis
     - name: SPEKEMAT_SCOPE
