@@ -14,14 +14,12 @@ import no.nav.helse.hendelser.til
 import no.nav.helse.januar
 import no.nav.helse.person.EventSubscription
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
-import no.nav.helse.person.aktivitetslogg.Varselkode.RV_SØ_8
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET_UTEN_UTBETALING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_AVSLUTTET_UTEN_UTBETALING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING_REVURDERING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK_REVURDERING
-import no.nav.helse.spleis.e2e.AktivitetsloggFilter.Companion.filter
 import no.nav.helse.økonomi.Prosentdel.Companion.prosent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,12 +28,12 @@ import java.util.UUID
 
 /**
  * a1 er syk hele januar og har ferie de dagene a2 har oppgitt opphold utenfor EØS. a2 har først en AUU med oppholdet,
- * så en forlengelse. Svaret fra sp-avslagsdager er stubbet: når behovet har dager der a2 er syk og har oppgitt
- * opphold, gir vi et varsel for a2, slik sp-avslagsdager gjør.
+ * så en forlengelse. Når forlengelsen beregnes, starter beregningsperioden på forlengelsen, så behovet har ikke
+ * dagene med opphold i AUU-en.
  */
 internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
     @Test
-    fun `AUU-en starter samme dag som a1 - varselet havner på forlengelsen når a1 revurderes`() =
+    fun `AUU-en starter samme dag som a1 - behovet for forlengelsen har ikke oppholdet i AUU-en`() =
         Toggle.Avslagsdagerbehov.enable {
             val auu = 1.januar til 10.januar
             val forlengelse = 11.januar til 31.januar
@@ -50,16 +48,12 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
                 assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
             }
             a1Revurderes(utlandsopphold)
-            a2 {
-                assertVarsler(emptyList(), 1.vedtaksperiode.filter())
-                assertVarsler(listOf(RV_SØ_8), 2.vedtaksperiode.filter())
-                assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK)
-            }
+            a2 { assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK) }
             forlengelsenHosA2HarIkkeOppholdetIBehovet(forlengelse, utlandsopphold)
         }
 
     @Test
-    fun `AUU-en starter etter a1 - AUU-en venter på a1 og skjuler forlengelsen, så varselet blir borte`() =
+    fun `AUU-en starter etter a1 - AUU-en venter på a1, og behovet for forlengelsen har ikke oppholdet i AUU-en`() =
         Toggle.Avslagsdagerbehov.enable {
             val auu = 7.januar til 16.januar
             val forlengelse = 17.januar til 31.januar
@@ -73,13 +67,9 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
                 håndterArbeidsgiveropplysninger(listOf(7.januar til 22.januar), vedtaksperiodeId = 2.vedtaksperiode)
                 assertSisteTilstand(1.vedtaksperiode, AVVENTER_AVSLUTTET_UTEN_UTBETALING)
             }
-            // perioderDetSkalBeregnesUtbetalingFor tar bare den første perioden som ikke er ferdig behandlet per yrkesaktivitet.
-            // For a2 er det den åpne AUU-en, som ikke skal utbetales, så forlengelsen er ikke med, og varselet for a2 blir borte
             a1Revurderes(utlandsopphold)
             a2 {
                 assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
-                assertVarsler(emptyList(), 1.vedtaksperiode.filter())
-                assertVarsler(emptyList(), 2.vedtaksperiode.filter())
                 assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK)
             }
             forlengelsenHosA2HarIkkeOppholdetIBehovet(forlengelse, utlandsopphold)
@@ -90,7 +80,10 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
         utlandsopphold: Periode,
     ) {
         a2 {
-            håndterSøknad(Sykdom(auu.start, auu.endInclusive, 100.prosent), Utlandsopphold(utlandsopphold.start, utlandsopphold.endInclusive))
+            håndterSøknad(
+                Sykdom(auu.start, auu.endInclusive, 100.prosent),
+                Utlandsopphold(utlandsopphold.start, utlandsopphold.endInclusive),
+            )
             assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
         }
         a1 {
@@ -102,16 +95,13 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
             assertEquals(januar, it.beregningsperiode)
             assertTrue(it.datoerFor(a2).containsAll(utlandsopphold.toList()))
         }
-        // a2 har ingen periode som beregnes, så varselet for a2 blir borte
         a1 {
-            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(varselFor = a2))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag())
             håndterSimulering(1.vedtaksperiode)
             håndterUtbetalingsgodkjenning(1.vedtaksperiode)
             håndterUtbetalt()
             assertSisteTilstand(1.vedtaksperiode, AVSLUTTET)
-            assertVarsler(emptyList(), 1.vedtaksperiode.filter())
         }
-        a2 { assertVarsler(emptyList(), 1.vedtaksperiode.filter()) }
     }
 
     private fun a1Revurderes(utlandsopphold: Periode) {
@@ -122,10 +112,9 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
             assertTrue(it.datoerFor(a2).containsAll(utlandsopphold.toList()))
         }
         a1 {
-            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(varselFor = a2))
+            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag())
             assertSisteTilstand(1.vedtaksperiode, AVVENTER_GODKJENNING_REVURDERING)
             håndterUtbetalingsgodkjenning(1.vedtaksperiode)
-            assertVarsler(emptyList(), 1.vedtaksperiode.filter())
         }
     }
 
@@ -151,10 +140,9 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
     private fun EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetIBeregningsperioden.datoer() =
         sykdomstidslinje.dager.map { it.dato }
 
-    private fun grunnlag(varselFor: String) =
+    private fun grunnlag() =
         Avslagsdager(
             avslagsdager = emptyList(),
             grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-            varsler = listOf(Avslagsdager.Varsel(Behandlingsporing.Yrkesaktivitet.Arbeidstaker(varselFor), RV_SØ_8)),
         )
 }

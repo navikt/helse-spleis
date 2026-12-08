@@ -1934,12 +1934,6 @@ internal class Vedtaksperiode private constructor(
                 it.registrerKontekst(aktivitetslogg).varsel(RV_UT_23)
             }
 
-        ytelser.avslagsdager?.varsler.orEmpty().forEach { varsel ->
-            perioderDetSkalBeregnesUtbetalingFor
-                .filter { it.yrkesaktivitet.yrkesaktivitetstype == varsel.yrkesaktivitet }
-                .forEach { it.registrerKontekst(aktivitetslogg).varsel(varsel.varselkode) }
-        }
-
         val graderteAndreYtelser = ytelser.graderteAndreYtelser()
         perioderDetSkalBeregnesUtbetalingFor
             .filter { other ->
@@ -3630,7 +3624,12 @@ internal class Vedtaksperiode private constructor(
                 yrkesaktivitetssporing = yrkesaktivitet.yrkesaktivitetstype,
                 skjæringstidspunkt = skjæringstidspunkt,
                 rettighetskategoriId = grunnlag.rettighetskategoriId,
-                arbeidsgivere = inntektsgrunnlag.arbeidsgiverInntektsopplysninger.map { it.tilSykepengegrunnlagbehov(arbeidsgivereMedSøknad) },
+                arbeidsgivere =
+                    inntektsgrunnlag.arbeidsgiverInntektsopplysninger.map {
+                        it.tilSykepengegrunnlagbehov(
+                            arbeidsgivereMedSøknad,
+                        )
+                    },
                 selvstendig =
                     inntektsgrunnlag.selvstendigInntektsopplysning?.let {
                         EventSubscription.TrengerSykepengegrunnlagEvent.Selvstendig(
@@ -3643,7 +3642,9 @@ internal class Vedtaksperiode private constructor(
         eventBus.trengerSykepengegrunnlag(event)
     }
 
-    private fun ArbeidsgiverInntektsopplysning.tilSykepengegrunnlagbehov(arbeidsgivereMedSøknad: Set<String>): EventSubscription.TrengerSykepengegrunnlagEvent.Arbeidsgiver {
+    private fun ArbeidsgiverInntektsopplysning.tilSykepengegrunnlagbehov(
+        arbeidsgivereMedSøknad: Set<String>,
+    ): EventSubscription.TrengerSykepengegrunnlagEvent.Arbeidsgiver {
         val (inntektskilde, inntektsmeldingMeldingsreferanseId) =
             when (faktaavklartInntekt.inntektsopplysningskilde) {
                 Arbeidstakerinntektskilde.Arbeidsgiver ->

@@ -1,28 +1,20 @@
 package no.nav.helse.hendelser
 
 import no.nav.helse.person.AvslagsdagerFraLøsning
-import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.Avslagstidslinje
+import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.aktivitetslogg.Varselkode
 import java.time.LocalDate
 
 /**
  * Løsningen på behovet `Avslagsdager` fra sp-avslagsdager for beregningsperioden: [avslagsdager] er dagene som er
  * avslått etter et løpende vilkår. [grunnlagForLøpendeVilkårId] peker på grunnlaget
- * sp-avslagsdager har lagret for beregningen (ADR 0023), og [varsler] er varslene sp-avslagsdager vil ha på
- * vedtaksperiodene til hver yrkesaktivitet.
+ * sp-avslagsdager har lagret for beregningen (ADR 0023). Løsningen gir ingen varsler: RV_SØ_8 kommer fra Spesialist.
  */
 data class Avslagsdager(
     val avslagsdager: List<Avslagsdag>,
     val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkårId,
-    val varsler: List<Varsel>,
 ) {
-    data class Varsel(
-        val yrkesaktivitet: Behandlingsporing.Yrkesaktivitet,
-        val varselkode: Varselkode,
-    )
-
     data class Avslagsdag(
         val dato: LocalDate,
         val vilkår: LøpendeVilkår,
@@ -76,29 +68,6 @@ data class Avslagsdager(
                 "UNNTAK_INNLAGT_HELSEINSTITUSJON",
                 "UNNTAK_GODKJENT_OPPHOLD_INNTIL_FIRE_UKER",
             )
-
-        fun yrkesaktivitet(
-            yrkesaktivitetstype: String,
-            organisasjonsnummer: String?,
-        ): Behandlingsporing.Yrkesaktivitet =
-            when (yrkesaktivitetstype) {
-                "ARBEIDSTAKER" ->
-                    Behandlingsporing.Yrkesaktivitet.Arbeidstaker(
-                        requireNotNull(organisasjonsnummer) {
-                            "Mangler organisasjonsnummer for arbeidstaker"
-                        },
-                    )
-                "FRILANS" -> Behandlingsporing.Yrkesaktivitet.Frilans
-                "SELVSTENDIG" -> Behandlingsporing.Yrkesaktivitet.Selvstendig
-                "ARBEIDSLEDIG" -> Behandlingsporing.Yrkesaktivitet.Arbeidsledig
-                else -> throw IllegalArgumentException("Ukjent yrkesaktivitetstype fra sp-avslagsdager: $yrkesaktivitetstype")
-            }
-
-        fun varselkode(varselkode: String): Varselkode =
-            when (varselkode) {
-                "RV_SØ_8" -> Varselkode.RV_SØ_8
-                else -> throw IllegalArgumentException("Ukjent varselkode fra sp-avslagsdager: $varselkode")
-            }
 
         fun løpendeVilkår(vilkår: String): LøpendeVilkår =
             when (vilkår) {

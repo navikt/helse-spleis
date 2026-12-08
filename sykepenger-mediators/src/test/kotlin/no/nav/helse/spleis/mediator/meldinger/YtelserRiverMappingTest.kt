@@ -7,13 +7,11 @@ import no.nav.helse.Toggle
 import no.nav.helse.april
 import no.nav.helse.februar
 import no.nav.helse.hendelser.*
-import no.nav.helse.hendelser.Behandlingsporing
 import no.nav.helse.januar
 import no.nav.helse.juni
 import no.nav.helse.mars
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
-import no.nav.helse.person.aktivitetslogg.Varselkode
 import no.nav.helse.serde.spleisJsonMapperBuilder
 import no.nav.helse.spleis.IMessageMediator
 import no.nav.helse.spleis.meldinger.YtelserRiver
@@ -178,7 +176,6 @@ internal class YtelserRiverMappingTest :
                             avslagsdag("2018-01-02", "OPPHOLD_I_NORGE_IKKE_EØS_BORGER", "UNNTAK_MEDLEM_ETTER_2_5_2_6_2_8"),
                         ),
                     grunnlagForLøpendeVilkårId = grunnlagId,
-                    varsler = listOf(varsel("ARBEIDSTAKER", "987654321"), varsel("SELVSTENDIG", null)),
                 )
             assertEquals(
                 Avslagsdager(
@@ -188,11 +185,6 @@ internal class YtelserRiverMappingTest :
                             Avslagsdager.Avslagsdag(2.januar, LøpendeVilkår.Oppholdskrav),
                         ),
                     grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagId),
-                    varsler =
-                        listOf(
-                            Avslagsdager.Varsel(Behandlingsporing.Yrkesaktivitet.Arbeidstaker("987654321"), Varselkode.RV_SØ_8),
-                            Avslagsdager.Varsel(Behandlingsporing.Yrkesaktivitet.Selvstendig, Varselkode.RV_SØ_8),
-                        ),
                 ),
                 sendJson(json).avslagsdager,
             )
@@ -203,7 +195,7 @@ internal class YtelserRiverMappingTest :
         Toggle.Avslagsdagerbehov.enable {
             val grunnlagId = UUID.randomUUID()
             assertEquals(
-                Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()),
+                Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId)),
                 sendJson(medAvslagsdager(grunnlagForLøpendeVilkårId = grunnlagId)).avslagsdager,
             )
         }
@@ -257,16 +249,6 @@ internal class YtelserRiverMappingTest :
         putArray("vilkårskoder").apply { vilkårskoder.forEach { add(it) } }
     }
 
-    private fun varsel(
-        yrkesaktivitetstype: String,
-        organisasjonsnummer: String?,
-        varselkode: String = "RV_SØ_8",
-    ) = spleisJsonMapperBuilder().build().createObjectNode().apply {
-        put("yrkesaktivitetstype", yrkesaktivitetstype)
-        if (organisasjonsnummer != null) put("organisasjonsnummer", organisasjonsnummer) else putNull("organisasjonsnummer")
-        put("varselkode", varselkode)
-    }
-
     @Test
     fun `Løsning uten grunnlagForLøpendeVilkårId avvises`() =
         Toggle.Avslagsdagerbehov.enable {
@@ -276,43 +258,39 @@ internal class YtelserRiverMappingTest :
         }
 
     @Test
-    fun `Løsning uten varsler avvises`() =
+    fun `Løsning uten varsler godtas`() =
         Toggle.Avslagsdagerbehov.enable {
-            val json = spleisJsonMapperBuilder().build().readTree(medAvslagsdager()) as ObjectNode
-            (json.path("@løsning").path("Avslagsdager") as ObjectNode).remove("varsler")
-            assertThrows<IllegalStateException> { sendJson(json.toString()) }
+            val grunnlagId = UUID.randomUUID()
+            assertEquals(
+                Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId)),
+                sendJson(medAvslagsdager(grunnlagForLøpendeVilkårId = grunnlagId)).avslagsdager,
+            )
         }
 
     @Test
-    fun `Varsel med ukjent varselkode avvises`() =
+    fun `Løsning med varsler fra en eldre sp-avslagsdager godtas`() =
         Toggle.Avslagsdagerbehov.enable {
-            val json = medAvslagsdager(varsler = listOf(varsel("ARBEIDSTAKER", "987654321", varselkode = "RV_SØ_57")))
-            assertThrows<IllegalStateException> { sendJson(json) }
-        }
-
-    @Test
-    fun `Varsel med ukjent yrkesaktivitetstype avvises`() =
-        Toggle.Avslagsdagerbehov.enable {
-            val json = medAvslagsdager(varsler = listOf(varsel("FISKER", null)))
-            assertThrows<IllegalStateException> { sendJson(json) }
-        }
-
-    @Test
-    fun `Varsel for arbeidstaker uten organisasjonsnummer avvises`() =
-        Toggle.Avslagsdagerbehov.enable {
-            val json = medAvslagsdager(varsler = listOf(varsel("ARBEIDSTAKER", null)))
-            assertThrows<IllegalStateException> { sendJson(json) }
+            val grunnlagId = UUID.randomUUID()
+            val json = spleisJsonMapperBuilder().build().readTree(medAvslagsdager(grunnlagForLøpendeVilkårId = grunnlagId)) as ObjectNode
+            (json.path("@løsning").path("Avslagsdager") as ObjectNode)
+                .putArray("varsler")
+                .addObject()
+                .put("yrkesaktivitetstype", "ARBEIDSTAKER")
+                .put("organisasjonsnummer", "987654321")
+                .put("varselkode", "RV_SØ_8")
+            assertEquals(
+                Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId)),
+                sendJson(json.toString()).avslagsdager,
+            )
         }
 
     private fun medAvslagsdager(
         grunnlagForLøpendeVilkårId: UUID = UUID.randomUUID(),
-        varsler: List<ObjectNode> = emptyList(),
         avslagsdager: List<ObjectNode> = emptyList(),
     ): String {
         val json = spleisJsonMapperBuilder().build().readTree(medArray)
         val løsning = (json.path("@løsning") as ObjectNode).putObject("Avslagsdager")
         løsning.put("grunnlagForLøpendeVilkårId", grunnlagForLøpendeVilkårId.toString())
-        løsning.putArray("varsler").addAll(varsler)
         løsning.putArray("avslagsdager").addAll(avslagsdager)
         return json.toString()
     }

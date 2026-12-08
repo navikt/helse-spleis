@@ -22,7 +22,6 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 avslagsdager = listOf(avslagsdag(3.januar)),
                 grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                varsler = emptyList(),
             )
 
         val resultat = løsning.forPeriode(1.januar til 31.januar, 1.januar til 31.januar, Avslagstidslinje())
@@ -37,7 +36,6 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 avslagsdager = listOf(avslagsdag(9.januar)),
                 grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                varsler = emptyList(),
             )
 
         val resultat = løsning.forPeriode(8.januar til 31.januar, 1.januar til 12.januar, eksisterende)
@@ -54,7 +52,6 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 avslagsdager = listOf(avslagsdag(2.januar), avslagsdag(20.januar)),
                 grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                varsler = emptyList(),
             )
 
         val resultat = løsning.forPeriode(1.januar til 31.januar, 1.januar til 10.januar, Avslagstidslinje())
@@ -69,7 +66,6 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 avslagsdager = listOf(avslagsdag(1.januar)),
                 grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                varsler = emptyList(),
             )
 
         assertThrows<IllegalStateException> {
@@ -84,7 +80,6 @@ internal class AvslagsdagerTest {
             Avslagsdager(
                 avslagsdager = emptyList(),
                 grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                varsler = emptyList(),
             )
 
         val resultat = løsning.forPeriode(1.januar til 2.januar, 1.januar til 2.januar, eksisterende)

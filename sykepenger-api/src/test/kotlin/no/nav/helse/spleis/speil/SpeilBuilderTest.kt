@@ -229,7 +229,6 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
                 Avslagsdager(
                     avslagsdager = listOf(Avslagsdager.Avslagsdag(22.januar, LøpendeVilkår.Oppholdskrav)),
                     grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-                    varsler = emptyList(),
                 ),
         )
         håndterSimulering()
@@ -910,7 +909,7 @@ internal class SpeilBuilderTest : AbstractSpeilBuilderTest() {
     fun `beregnet periode har grunnlaget for løpende vilkår som behandlingen ble beregnet med`() {
         val grunnlagId = UUID.randomUUID()
         tilYtelser(1.januar, 31.januar, a1 to 1)
-        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId), emptyList()))
+        håndterYtelser(avslagsdager = Avslagsdager(emptyList(), GrunnlagForLøpendeVilkårId(grunnlagId)))
 
         assertEquals(grunnlagId, beregnedePerioder().single().grunnlagForLøpendeVilkårId)
     }

@@ -105,23 +105,10 @@ internal class YtelserMessage(
                                 vilkår = Avslagsdager.løpendeVilkår(dag.path("vilkår").asString()),
                             )
                         },
-                    grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.fromString(løsning.path("grunnlagForLøpendeVilkårId").asString())),
-                    varsler =
-                        løsning.path("varsler").values().map { varsel ->
-                            Avslagsdager.Varsel(
-                                yrkesaktivitet =
-                                    Avslagsdager.yrkesaktivitet(
-                                        yrkesaktivitetstype = varsel.path("yrkesaktivitetstype").asString(),
-                                        organisasjonsnummer =
-                                            varsel
-                                                .path(
-                                                    "organisasjonsnummer",
-                                                ).takeUnless { it.isMissingOrNull() }
-                                                ?.asString(),
-                                    ),
-                                varselkode = Avslagsdager.varselkode(varsel.path("varselkode").asString()),
-                            )
-                        },
+                    grunnlagForLøpendeVilkårId =
+                        GrunnlagForLøpendeVilkårId(
+                            UUID.fromString(løsning.path("grunnlagForLøpendeVilkårId").asString()),
+                        ),
                 )
             }
 

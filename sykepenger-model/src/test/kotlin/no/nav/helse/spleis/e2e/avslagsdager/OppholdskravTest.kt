@@ -209,13 +209,11 @@ internal class OppholdskravTest : AbstractDslTest() {
         Avslagsdager(
             avslagsdager = periode.map { Avslagsdager.Avslagsdag(it, LøpendeVilkår.Oppholdskrav) },
             grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-            varsler = emptyList(),
         )
 
     private fun utenAvslag() =
         Avslagsdager(
             avslagsdager = emptyList(),
             grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
-            varsler = emptyList(),
         )
 }

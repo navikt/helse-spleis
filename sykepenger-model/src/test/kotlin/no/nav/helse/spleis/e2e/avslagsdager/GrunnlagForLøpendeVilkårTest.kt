@@ -21,7 +21,6 @@ import no.nav.helse.inspectors.inspektør
 import no.nav.helse.januar
 import no.nav.helse.person.EventSubscription
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
-import no.nav.helse.person.aktivitetslogg.Varselkode.RV_SØ_8
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING
 import no.nav.helse.serde.tilPersonData
 import no.nav.helse.serde.tilSerialisertPerson
@@ -88,15 +87,9 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
     }
 
     @Test
-    fun `varslene i løsningen legges på vedtaksperioden til yrkesaktiviteten`() {
+    fun `ID-en fra løsningen lagres på vedtaksperioden til hver yrkesaktivitet`() {
         val grunnlagId = UUID.randomUUID()
-        a1 {
-            håndterSøknad(
-                Sykdom(1.januar, 31.januar, 100.prosent),
-                Ferie(22.januar, 26.januar),
-                Utlandsopphold(22.januar, 26.januar),
-            )
-        }
+        a1 { håndterSøknad(januar) }
         a2 { håndterSøknad(januar) }
         a3 { håndterSøknad(januar) }
         listOf(a1, a2, a3).forEach { orgnummer ->
@@ -104,22 +97,15 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
         }
         a1 {
             håndterVilkårsgrunnlagFlereArbeidsgivere(1.vedtaksperiode, a1, a2, a3)
-            håndterYtelser(
-                1.vedtaksperiode,
-                avslagsdager = grunnlag(grunnlagId, varsler = listOf(arbeidstaker(a2), arbeidstaker(a3))),
-            )
+            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(grunnlagId))
         }
         a2 {
-            assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
         a3 {
-            assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
         a1 {
-            // Alle utlandsdagene er ferie hos a1, så søknaden gir ikke RV_SØ_8, og løsningen har ikke varsel for a1
-            assertVarsler(emptyList(), 1.vedtaksperiode.filter())
             assertEquals(listOf(grunnlagId), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.grunnlagForLøpendeVilkårIder)
         }
     }
@@ -134,19 +120,6 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
                 håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(UUID.randomUUID()))
 
                 assertVarsler(emptyList(), 1.vedtaksperiode.filter())
-            }
-        }
-
-    @Test
-    fun `RV_SØ_8 kommer fra løsningen når behovet for avslagsdager er på`() =
-        Toggle.Avslagsdagerbehov.enable {
-            a1 {
-                håndterSøknad(Sykdom(1.januar, 31.januar, 100.prosent), Utlandsopphold(22.januar, 26.januar))
-                håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
-                håndterVilkårsgrunnlag(1.vedtaksperiode)
-                håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(UUID.randomUUID(), varsler = listOf(arbeidstaker(a1))))
-
-                assertVarsler(listOf(RV_SØ_8), 1.vedtaksperiode.filter())
             }
         }
 
@@ -238,12 +211,9 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
 
     private fun arbeidstaker(orgnummer: String) = Behandlingsporing.Yrkesaktivitet.Arbeidstaker(orgnummer)
 
-    private fun grunnlag(
-        grunnlagForLøpendeVilkårId: UUID,
-        varsler: List<Behandlingsporing.Yrkesaktivitet> = emptyList(),
-    ) = Avslagsdager(
-        avslagsdager = emptyList(),
-        grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId),
-        varsler = varsler.map { Avslagsdager.Varsel(it, RV_SØ_8) },
-    )
+    private fun grunnlag(grunnlagForLøpendeVilkårId: UUID) =
+        Avslagsdager(
+            avslagsdager = emptyList(),
+            grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(grunnlagForLøpendeVilkårId),
+        )
 }

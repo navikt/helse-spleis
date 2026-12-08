@@ -93,16 +93,6 @@ internal class YtelserRiver(
                     }
                 }
                 message.require("@løsning.${Avslagsdager.utgåendeNavn}.grunnlagForLøpendeVilkårId") { UUID.fromString(it.asString()) }
-                message.require("@løsning.${Avslagsdager.utgåendeNavn}.varsler") { varsler ->
-                    check(varsler.isArray) { "Forventet varsler som liste" }
-                    varsler.values().forEach { varsel ->
-                        AvslagsdagerHendelse.yrkesaktivitet(
-                            yrkesaktivitetstype = varsel.path("yrkesaktivitetstype").asString(),
-                            organisasjonsnummer = varsel.path("organisasjonsnummer").takeUnless(JsonNode::isMissingOrNull)?.asString(),
-                        )
-                        AvslagsdagerHendelse.varselkode(varsel.path("varselkode").asString())
-                    }
-                }
             }
         }
 

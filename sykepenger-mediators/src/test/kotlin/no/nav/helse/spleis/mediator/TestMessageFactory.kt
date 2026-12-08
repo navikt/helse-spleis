@@ -1117,7 +1117,6 @@ internal class TestMessageFactory(
                                     mapOf(
                                         "grunnlagForLøpendeVilkårId" to it,
                                         "avslagsdager" to emptyList<Any>(),
-                                        "varsler" to emptyList<Any>(),
                                     )
                             },
                         ),
