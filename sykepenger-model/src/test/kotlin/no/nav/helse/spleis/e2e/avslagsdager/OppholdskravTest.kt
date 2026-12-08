@@ -19,6 +19,8 @@ import no.nav.helse.januar
 import no.nav.helse.person.Avslagstidslinje
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
+import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET
+import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET_UTEN_UTBETALING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK
 import no.nav.helse.utbetalingstidslinje.Begrunnelse
@@ -107,6 +109,37 @@ internal class OppholdskravTest : AbstractDslTest() {
             håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttIFebruar))
             håndterSimulering(2.vedtaksperiode)
             assertAvslåttForOppholdskrav(2.vedtaksperiode, avslåttIFebruar)
+            assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
+        }
+    }
+
+    @Test
+    fun `avslag i en tidligere periode i sykefraværstilfellet endrer ikke beregningen`() {
+        val avslåttIFebruar = 5.februar til 9.februar
+        a1 {
+            nyttVedtak(januar)
+            håndterSøknad(februar)
+            håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslåttePerioden, avslåttIFebruar))
+            håndterSimulering(2.vedtaksperiode)
+
+            assertAvslåttForOppholdskrav(2.vedtaksperiode, avslåttIFebruar)
+            assertSisteTilstand(1.vedtaksperiode, AVSLUTTET)
+            assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
+        }
+    }
+
+    @Test
+    fun `avslag i en AUU forlengelsen grenser inntil endrer ikke beregningen`() {
+        a1 {
+            håndterSøknad(1.januar til 16.januar)
+            håndterSøknad(17.januar til 31.januar)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), vedtaksperiodeId = 2.vedtaksperiode)
+            håndterVilkårsgrunnlag(2.vedtaksperiode)
+            håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(3.januar til 8.januar, avslåttePerioden))
+            håndterSimulering(2.vedtaksperiode)
+
+            assertAvslåttForOppholdskrav(2.vedtaksperiode, avslåttePerioden)
+            assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
             assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(1.vedtaksperiode).inspektør.avslagstidslinje)
         }
     }
@@ -205,9 +238,9 @@ internal class OppholdskravTest : AbstractDslTest() {
         }
     }
 
-    private fun oppholdskravIkkeOppfylt(periode: Periode) =
+    private fun oppholdskravIkkeOppfylt(vararg perioder: Periode) =
         Avslagsdager(
-            avslagsdager = periode.map { Avslagsdager.Avslagsdag(it, LøpendeVilkår.Oppholdskrav) },
+            avslagsdager = perioder.flatMap { it.toList() }.map { Avslagsdager.Avslagsdag(it, LøpendeVilkår.Oppholdskrav) },
             grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkårId(UUID.randomUUID()),
         )
 

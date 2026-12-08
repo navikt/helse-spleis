@@ -3502,7 +3502,8 @@ internal class Vedtaksperiode private constructor(
     ) {
         val søkevinduFamilieytelser = periode.familieYtelserPeriode
         val grunnlag = vilkårsgrunnlag ?: error("forventer vilkårsgrunnlag når vi beregner")
-        val (beregningsperiode, perioderIBeregningen) = perioderSomMåHensyntasVedBeregning()
+        val (beregningsperiode, _) = perioderSomMåHensyntasVedBeregning()
+        val (periodeForLøpendeVilkår, perioderForLøpendeVilkår) = perioderForLøpendeVilkår(beregningsperiode)
 
         val event =
             EventSubscription.TrengerInformasjonTilBeregningEvent(
@@ -3522,25 +3523,26 @@ internal class Vedtaksperiode private constructor(
                 opptjeningsvurderingId = grunnlag.opptjeningsvurderingId,
                 medlemskapsvurderingId = grunnlag.medlemskapsvurderingId,
                 rettighetskategoriId = grunnlag.rettighetskategoriId,
-                yrkesaktiviteterIBeregningsperioden = yrkesaktiviteterIBeregningsperioden(beregningsperiode, perioderIBeregningen),
+                periodeForLøpendeVilkår = periodeForLøpendeVilkår,
+                yrkesaktiviteterForLøpendeVilkår = yrkesaktiviteterForLøpendeVilkår(periodeForLøpendeVilkår, perioderForLøpendeVilkår),
             )
         aktivitetslogg.info("Sender ut event om at vi trenger informasjon til beregning")
         eventBus.trengerInformasjonTilBeregning(event)
     }
 
-    private fun yrkesaktiviteterIBeregningsperioden(
-        beregningsperiode: Periode,
-        perioderIBeregningen: List<Vedtaksperiode>,
-    ) = perioderIBeregningen
+    private fun yrkesaktiviteterForLøpendeVilkår(
+        periodeForLøpendeVilkår: Periode,
+        perioderForLøpendeVilkår: List<Vedtaksperiode>,
+    ) = perioderForLøpendeVilkår
         .groupBy { it.yrkesaktivitet.yrkesaktivitetstype }
         .map { (yrkesaktivitetstype, vedtaksperioder) ->
-            EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetIBeregningsperioden(
+            EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetForLøpendeVilkår(
                 yrkesaktivitetssporing = yrkesaktivitetstype,
                 sykdomstidslinje =
                     vedtaksperioder
                         .map { it.sykdomstidslinje }
                         .merge()
-                        .subset(beregningsperiode)
+                        .subset(periodeForLøpendeVilkår)
                         .dto(),
                 søknadIder = vedtaksperioder.flatMap { it.behandlinger.søknadIder() }.map { it.id }.toSet(),
             )
@@ -4032,6 +4034,19 @@ internal class Vedtaksperiode private constructor(
         val tom = perioderSomMåHensyntasVedBeregning.maxOf { it.periode.endInclusive }
         val beregningsperiode = periode.start til tom
         return beregningsperiode to perioderSomMåHensyntasVedBeregning
+    }
+
+    /**
+     * Perioder med samme skjæringstidspunkt som starter senest på tom for beregningsperioden. Løpende vilkår som
+     * oppholdskravet vurderes over hele sykefraværstilfellet, også dager i AUU-er og perioder som er beregnet før.
+     */
+    private fun perioderForLøpendeVilkår(beregningsperiode: Periode): Pair<Periode, List<Vedtaksperiode>> {
+        val perioder =
+            person
+                .vedtaksperioder(MED_SKJÆRINGSTIDSPUNKT(skjæringstidspunkt))
+                .filter { it.periode.start <= beregningsperiode.endInclusive }
+        val periodeForLøpendeVilkår = perioder.minOf { it.periode.start } til beregningsperiode.endInclusive
+        return periodeForLøpendeVilkår to perioder
     }
 
     internal fun skalArbeidstakerBehandlesISpeil(): Boolean {

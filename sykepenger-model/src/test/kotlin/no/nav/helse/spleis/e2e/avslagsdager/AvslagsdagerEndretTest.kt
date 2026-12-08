@@ -16,6 +16,7 @@ import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.LøpendeVilkår
 import no.nav.helse.person.aktivitetslogg.Varselkode
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET
+import no.nav.helse.person.tilstandsmaskin.TilstandType.AVSLUTTET_UTEN_UTBETALING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING_REVURDERING
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_HISTORIKK_REVURDERING
@@ -129,6 +130,29 @@ internal class AvslagsdagerEndretTest : AbstractDslTest() {
             håndterYtelser(1.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(avslått))
             håndterSimulering(1.vedtaksperiode)
             assertAvslåttForOppholdskrav(1.vedtaksperiode, avslått)
+        }
+    }
+
+    @Test
+    fun `endrede avslagsdager bare i en AUU gir revurdering av forlengelsen`() {
+        a1 {
+            håndterSøknad(1.januar til 16.januar)
+            håndterSøknad(17.januar til 31.januar)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), vedtaksperiodeId = 2.vedtaksperiode)
+            håndterVilkårsgrunnlag(2.vedtaksperiode)
+            håndterYtelser(2.vedtaksperiode, avslagsdager = utenAvslag())
+            håndterSimulering(2.vedtaksperiode)
+            håndterUtbetalingsgodkjenning(2.vedtaksperiode)
+            håndterUtbetalt()
+
+            håndterAvslagsdagerEndret(3.januar)
+            assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
+            assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK_REVURDERING)
+            assertEquals(januar, observatør.trengerInformasjonTilBeregningEventer.last().periodeForLøpendeVilkår)
+
+            håndterYtelser(2.vedtaksperiode, avslagsdager = oppholdskravIkkeOppfylt(3.januar til 8.januar))
+            assertSisteTilstand(2.vedtaksperiode, AVVENTER_GODKJENNING_REVURDERING)
+            assertEquals(Avslagstidslinje(), inspektør.vedtaksperioder(2.vedtaksperiode).inspektør.avslagstidslinje)
         }
     }
 

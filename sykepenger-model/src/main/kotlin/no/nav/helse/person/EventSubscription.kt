@@ -786,9 +786,11 @@ interface EventSubscription {
         val opptjeningsvurderingId: UUID,
         val medlemskapsvurderingId: UUID,
         val rettighetskategoriId: UUID,
-        val yrkesaktiviteterIBeregningsperioden: List<YrkesaktivitetIBeregningsperioden>,
+        // fra første dag i sykefraværstilfellet til tom for beregningsperioden
+        val periodeForLøpendeVilkår: Periode,
+        val yrkesaktiviteterForLøpendeVilkår: List<YrkesaktivitetForLøpendeVilkår>,
     ) : Event {
-        data class YrkesaktivitetIBeregningsperioden(
+        data class YrkesaktivitetForLøpendeVilkår(
             val yrkesaktivitetssporing: Behandlingsporing.Yrkesaktivitet,
             val sykdomstidslinje: SykdomstidslinjeDto,
             val søknadIder: Set<UUID>,

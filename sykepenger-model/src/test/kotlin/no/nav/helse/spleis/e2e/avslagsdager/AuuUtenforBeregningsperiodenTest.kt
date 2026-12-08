@@ -28,12 +28,13 @@ import java.util.UUID
 
 /**
  * a1 er syk hele januar og har ferie de dagene a2 har oppgitt opphold utenfor EØS. a2 har først en AUU med oppholdet,
- * så en forlengelse. Når forlengelsen beregnes, starter beregningsperioden på forlengelsen, så behovet har ikke
- * dagene med opphold i AUU-en.
+ * så en forlengelse. Beregningsperioden for forlengelsen starter på forlengelsen, men behovet for avslagsdager dekker
+ * hele sykefraværstilfellet, så det har dagene med opphold i AUU-en.
  */
+
 internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
     @Test
-    fun `AUU-en starter samme dag som a1 - behovet for forlengelsen har ikke oppholdet i AUU-en`() =
+    fun `AUU-en starter samme dag som a1 - behovet for forlengelsen har oppholdet i AUU-en`() =
         Toggle.Avslagsdagerbehov.enable {
             val auu = 1.januar til 10.januar
             val forlengelse = 11.januar til 31.januar
@@ -49,11 +50,11 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
             }
             a1Revurderes(utlandsopphold)
             a2 { assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK) }
-            forlengelsenHosA2HarIkkeOppholdetIBehovet(forlengelse, utlandsopphold)
+            forlengelsenHosA2HarOppholdetIBehovet(forlengelse, utlandsopphold)
         }
 
     @Test
-    fun `AUU-en starter etter a1 - AUU-en venter på a1, og behovet for forlengelsen har ikke oppholdet i AUU-en`() =
+    fun `AUU-en starter etter a1 - AUU-en venter på a1, og behovet for forlengelsen har oppholdet i AUU-en`() =
         Toggle.Avslagsdagerbehov.enable {
             val auu = 7.januar til 16.januar
             val forlengelse = 17.januar til 31.januar
@@ -72,7 +73,7 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
                 assertSisteTilstand(1.vedtaksperiode, AVSLUTTET_UTEN_UTBETALING)
                 assertSisteTilstand(2.vedtaksperiode, AVVENTER_HISTORIKK)
             }
-            forlengelsenHosA2HarIkkeOppholdetIBehovet(forlengelse, utlandsopphold)
+            forlengelsenHosA2HarOppholdetIBehovet(forlengelse, utlandsopphold)
         }
 
     private fun a1BeregnesMedAuuHosA2(
@@ -118,26 +119,27 @@ internal class AuuUtenforBeregningsperiodenTest : AbstractDslTest() {
         }
     }
 
-    // Beregningsperioden starter på forlengelsen, så dagene med opphold i AUU-en er kuttet bort
-    private fun forlengelsenHosA2HarIkkeOppholdetIBehovet(
+    private fun forlengelsenHosA2HarOppholdetIBehovet(
         forlengelse: Periode,
         utlandsopphold: Periode,
     ) {
         sisteBehov().also {
             assertEquals(Behandlingsporing.Yrkesaktivitet.Arbeidstaker(a2), it.yrkesaktivitetssporing)
             assertEquals(forlengelse, it.beregningsperiode)
-            assertTrue(it.yrkesaktiviteterIBeregningsperioden.flatMap { ya -> ya.datoer() }.none { dato -> dato in utlandsopphold })
+            assertEquals(forlengelse, it.graderteAndreYtelserPeriode)
+            assertEquals(januar, it.periodeForLøpendeVilkår)
+            assertTrue(it.datoerFor(a2).containsAll(utlandsopphold.toList()))
         }
     }
 
     private fun sisteBehov() = observatør.trengerInformasjonTilBeregningEventer.last()
 
     private fun EventSubscription.TrengerInformasjonTilBeregningEvent.datoerFor(orgnummer: String) =
-        yrkesaktiviteterIBeregningsperioden
+        yrkesaktiviteterForLøpendeVilkår
             .single { it.yrkesaktivitetssporing == Behandlingsporing.Yrkesaktivitet.Arbeidstaker(orgnummer) }
             .datoer()
 
-    private fun EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetIBeregningsperioden.datoer() =
+    private fun EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetForLøpendeVilkår.datoer() =
         sykdomstidslinje.dager.map { it.dato }
 
     private fun grunnlag() =

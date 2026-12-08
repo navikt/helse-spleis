@@ -91,7 +91,7 @@ internal class EventBusOversetter(
                 Behandlingsporing.Yrkesaktivitet.Selvstendig -> "SELVSTENDIG"
             }
 
-    private fun TrengerInformasjonTilBeregningEvent.YrkesaktivitetIBeregningsperioden.tilAvslagsdagerbehov() =
+    private fun TrengerInformasjonTilBeregningEvent.YrkesaktivitetForLøpendeVilkår.tilAvslagsdagerbehov() =
         mapOf(
             "yrkesaktivitetstype" to yrkesaktivitetssporing.somYrkesaktivitetstype,
             "organisasjonsnummer" to (yrkesaktivitetssporing as? Behandlingsporing.Yrkesaktivitet.Arbeidstaker)?.organisasjonsnummer,
@@ -806,9 +806,9 @@ internal class EventBusOversetter(
                     Behov(
                         Behov.Behovstype.Avslagsdager,
                         mapOf(
-                            "fom" to event.beregningsperiode.start,
-                            "tom" to event.beregningsperiode.endInclusive,
-                            "yrkesaktiviteter" to event.yrkesaktiviteterIBeregningsperioden.map { it.tilAvslagsdagerbehov() },
+                            "fom" to event.periodeForLøpendeVilkår.start,
+                            "tom" to event.periodeForLøpendeVilkår.endInclusive,
+                            "yrkesaktiviteter" to event.yrkesaktiviteterForLøpendeVilkår.map { it.tilAvslagsdagerbehov() },
                         ),
                     )
                 } else {

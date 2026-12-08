@@ -19,6 +19,7 @@ import no.nav.helse.hendelser.Søknad.Søknadsperiode.Utlandsopphold
 import no.nav.helse.hendelser.til
 import no.nav.helse.inspectors.inspektør
 import no.nav.helse.januar
+import no.nav.helse.mars
 import no.nav.helse.person.EventSubscription
 import no.nav.helse.person.GrunnlagForLøpendeVilkårId
 import no.nav.helse.person.tilstandsmaskin.TilstandType.AVVENTER_GODKJENNING
@@ -33,7 +34,7 @@ import java.util.UUID
 
 internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
     @Test
-    fun `behovet har sykdomstidslinja og søknadene for hver yrkesaktivitet i beregningsperioden`() {
+    fun `behovet har sykdomstidslinja og søknadene for hver yrkesaktivitet i sykefraværstilfellet`() {
         val søknadA1 = UUID.randomUUID()
         val søknadA2 = UUID.randomUUID()
         val søknadA3 = UUID.randomUUID()
@@ -45,7 +46,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
         }
         a1 { håndterVilkårsgrunnlagFlereArbeidsgivere(1.vedtaksperiode, a1, a2, a3) }
 
-        val yrkesaktiviteter = sisteBehov().yrkesaktiviteterIBeregningsperioden.associateBy { it.yrkesaktivitetssporing }
+        val yrkesaktiviteter = sisteBehov().yrkesaktiviteterForLøpendeVilkår.associateBy { it.yrkesaktivitetssporing }
         assertEquals(
             mapOf(arbeidstaker(a1) to setOf(søknadA1), arbeidstaker(a2) to setOf(søknadA2), arbeidstaker(a3) to setOf(søknadA3)),
             yrkesaktiviteter.mapValues { (_, it) -> it.søknadIder },
@@ -60,16 +61,61 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
     }
 
     @Test
-    fun `behovet har bare dagene og søknadene i beregningsperioden`() {
+    fun `behovet har dagene og søknadene i hele sykefraværstilfellet`() {
+        val søknadJanuar = UUID.randomUUID()
         val søknadFebruar = UUID.randomUUID()
         a1 {
-            nyttVedtak(januar)
+            håndterSøknad(januar, søknadId = søknadJanuar)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
+            håndterVilkårsgrunnlag(1.vedtaksperiode)
+            håndterYtelser(1.vedtaksperiode)
+            håndterSimulering(1.vedtaksperiode)
+            håndterUtbetalingsgodkjenning(1.vedtaksperiode)
+            håndterUtbetalt()
             håndterSøknad(februar, søknadId = søknadFebruar)
 
-            val yrkesaktivitet = sisteBehov().yrkesaktiviteterIBeregningsperioden.single()
+            val behov = sisteBehov()
+            assertEquals(februar, behov.beregningsperiode)
+            assertEquals(februar, behov.graderteAndreYtelserPeriode)
+            assertEquals(1.januar til 28.februar, behov.periodeForLøpendeVilkår)
+            val yrkesaktivitet = behov.yrkesaktiviteterForLøpendeVilkår.single()
             assertEquals(arbeidstaker(a1), yrkesaktivitet.yrkesaktivitetssporing)
-            assertEquals(februar.toList(), yrkesaktivitet.datoer())
-            assertEquals(setOf(søknadFebruar), yrkesaktivitet.søknadIder)
+            assertEquals((1.januar til 28.februar).toList(), yrkesaktivitet.datoer())
+            assertEquals(setOf(søknadJanuar, søknadFebruar), yrkesaktivitet.søknadIder)
+        }
+    }
+
+    @Test
+    fun `behovet har AUU-en som forlengelsen grenser inntil`() {
+        val søknadAuu = UUID.randomUUID()
+        val søknadForlengelse = UUID.randomUUID()
+        a1 {
+            håndterSøknad(1.januar til 16.januar, søknadId = søknadAuu)
+            håndterSøknad(17.januar til 31.januar, søknadId = søknadForlengelse)
+            håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar), vedtaksperiodeId = 2.vedtaksperiode)
+            håndterVilkårsgrunnlag(2.vedtaksperiode)
+
+            val behov = sisteBehov()
+            assertEquals(17.januar til 31.januar, behov.beregningsperiode)
+            assertEquals(januar, behov.periodeForLøpendeVilkår)
+            val yrkesaktivitet = behov.yrkesaktiviteterForLøpendeVilkår.single()
+            assertEquals(januar.toList(), yrkesaktivitet.datoer())
+            assertEquals(setOf(søknadAuu, søknadForlengelse), yrkesaktivitet.søknadIder)
+        }
+    }
+
+    @Test
+    fun `behovet har ikke et tidligere periodeForLøpendeVilkår`() {
+        val søknadMars = UUID.randomUUID()
+        a1 {
+            nyttVedtak(januar)
+            håndterSøknad(mars, søknadId = søknadMars)
+            håndterArbeidsgiveropplysninger(listOf(1.mars til 16.mars), vedtaksperiodeId = 2.vedtaksperiode)
+            håndterVilkårsgrunnlag(2.vedtaksperiode)
+
+            val behov = sisteBehov()
+            assertEquals(mars, behov.periodeForLøpendeVilkår)
+            assertEquals(setOf(søknadMars), behov.yrkesaktiviteterForLøpendeVilkår.single().søknadIder)
         }
     }
 
@@ -80,7 +126,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
             håndterFørstegangssøknadSelvstendig(januar, søknadId = søknad)
             håndterVilkårsgrunnlagSelvstendig(1.vedtaksperiode)
 
-            val yrkesaktivitet = sisteBehov().yrkesaktiviteterIBeregningsperioden.single()
+            val yrkesaktivitet = sisteBehov().yrkesaktiviteterForLøpendeVilkår.single()
             assertEquals(Behandlingsporing.Yrkesaktivitet.Selvstendig, yrkesaktivitet.yrkesaktivitetssporing)
             assertEquals(setOf(søknad), yrkesaktivitet.søknadIder)
         }
@@ -206,7 +252,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
     private fun sisteBehov(): EventSubscription.TrengerInformasjonTilBeregningEvent =
         observatør.trengerInformasjonTilBeregningEventer.last()
 
-    private fun EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetIBeregningsperioden.datoer() =
+    private fun EventSubscription.TrengerInformasjonTilBeregningEvent.YrkesaktivitetForLøpendeVilkår.datoer() =
         sykdomstidslinje.dager.map { it.dato }
 
     private fun arbeidstaker(orgnummer: String) = Behandlingsporing.Yrkesaktivitet.Arbeidstaker(orgnummer)

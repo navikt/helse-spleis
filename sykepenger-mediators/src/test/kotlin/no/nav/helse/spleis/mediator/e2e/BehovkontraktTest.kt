@@ -357,6 +357,20 @@ internal class BehovkontraktTest : AbstractEndToEndMediatorTest() {
         }
 
     @Test
+    fun `behovet for avslagsdager starter på første dag i sykefraværstilfellet`() =
+        Toggle.Avslagsdagerbehov.enable {
+            sendNySøknad(SoknadsperiodeDTO(fom = 3.januar, tom = 18.januar, sykmeldingsgrad = 100))
+            sendSøknad(perioder = listOf(SoknadsperiodeDTO(fom = 3.januar, tom = 18.januar, sykmeldingsgrad = 100)))
+            sendNySøknad(SoknadsperiodeDTO(fom = 19.januar, tom = 31.januar, sykmeldingsgrad = 100))
+            sendSøknad(perioder = listOf(SoknadsperiodeDTO(fom = 19.januar, tom = 31.januar, sykmeldingsgrad = 100)))
+            sendNavNoInntektsmelding(listOf(Periode(fom = 3.januar, tom = 18.januar)))
+            sendVilkårsgrunnlag(1)
+            val behov = testRapid.inspektør.etterspurteBehov(InntekterForBeregning)
+            assertEquals(3.januar, LocalDate.parse(behov.path(Avslagsdager.utgåendeNavn).path("fom").asString()))
+            assertEquals(31.januar, LocalDate.parse(behov.path(Avslagsdager.utgåendeNavn).path("tom").asString()))
+        }
+
+    @Test
     fun `ytelser med toggle for medlemskapsvurderingresultat`() {
         sendNySøknad(SoknadsperiodeDTO(fom = 3.januar, tom = 26.januar, sykmeldingsgrad = 100))
         sendSøknad(
