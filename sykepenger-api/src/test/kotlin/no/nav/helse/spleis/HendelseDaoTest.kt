@@ -47,7 +47,7 @@ internal class HendelseDaoTest {
     fun `hentHendelser sql er valid`() {
         val dao = HendelseDao(dataSource::ds, mockk(relaxed = true))
         val ingenEvents = dao.hentHendelser(UNG_PERSON_FNR.toLong())
-        Assertions.assertEquals(1, ingenEvents.size)
+        Assertions.assertEquals(1, ingenEvents.hendelser.size)
     }
 
     @Test

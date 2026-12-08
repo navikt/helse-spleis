@@ -13,6 +13,7 @@ import no.nav.helse.januar
 import no.nav.helse.spleis.AbstractPersonressursTest
 import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
 import no.nav.helse.spleis.assertApiMetrikker
+import no.nav.helse.spleis.assertStørrelsesmetrikker
 import no.nav.helse.spleis.saksbehandlertoken
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Test
@@ -97,6 +98,21 @@ internal class RefusjonApiTest : AbstractPersonressursTest() {
                 meterRegistry,
                 ressurs = "refusjoner",
                 operasjoner = setOf("hent_person", "deserialiser_person", "bygg_snapshot", "map_til_api", "serialiser_svar"),
+            )
+        }
+    }
+
+    @Test
+    fun `publiserer størrelsen på personen og svaret`() {
+        nyttVedtak(1.januar, 31.januar)
+
+        medApp { personPseudoId ->
+            assertEquals(HttpStatusCode.OK, hentRefusjoner(personPseudoId, "2018-01-01").status)
+
+            assertStørrelsesmetrikker(
+                meterRegistry,
+                ressurs = "refusjoner",
+                metrikker = setOf("spleis_api_person_json_bytes", "spleis_api_svar_bytes"),
             )
         }
     }

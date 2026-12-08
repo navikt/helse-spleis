@@ -17,7 +17,9 @@ import no.nav.helse.person.EventBus
 import no.nav.helse.person.Person
 import no.nav.helse.spleis.AbstractSpleisApiTest
 import no.nav.helse.spleis.SpekematClient
+import no.nav.helse.spleis.alleSnapshotdeler
 import no.nav.helse.spleis.assertApiMetrikker
+import no.nav.helse.spleis.assertStørrelsesmetrikker
 import no.nav.helse.spleis.testhelpers.FakeSpekemat
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.Spekemat
@@ -97,6 +99,29 @@ internal class PersonApiTest : AbstractSpleisApiTest() {
                         "map_til_api",
                         "serialiser_svar",
                     ),
+            )
+        }
+    }
+
+    @Test
+    fun `publiserer størrelsen på personen, hendelsene, snapshotet og svaret`() {
+        val fødselsnummer = nyttFødselsnummer()
+        val person = Person(Personidentifikator(fødselsnummer), UNG_PERSON_FØDSELSDATO.alder, EmptyLog)
+        spleisApiTestApplication(spekematClient = FakeSpekemat(), testdata = { lagrePerson(it.ds, fødselsnummer, person) }) {
+            hentPerson("""{"fødselsnummer":"$fødselsnummer"}""", HttpStatusCode.OK)
+
+            assertStørrelsesmetrikker(
+                meterRegistry,
+                ressurs = "person",
+                metrikker =
+                    setOf(
+                        "spleis_api_person_json_bytes",
+                        "spleis_api_hendelser_antall",
+                        "spleis_api_hendelser_bytes",
+                        "spleis_api_snapshot_storrelse",
+                        "spleis_api_svar_bytes",
+                    ),
+                deler = alleSnapshotdeler,
             )
         }
     }

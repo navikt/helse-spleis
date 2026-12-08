@@ -25,6 +25,7 @@ import no.nav.helse.spleis.AbstractSpleisApiTest
 import no.nav.helse.spleis.Applikasjonsservere
 import no.nav.helse.spleis.apptoken
 import no.nav.helse.spleis.assertApiMetrikker
+import no.nav.helse.spleis.assertStørrelsesmetrikker
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.TestObservatør
 import no.nav.helse.spleis.testhelpers.YrkesaktivitetHendelsefabrikk
@@ -168,6 +169,14 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
             hentMaksdato(infotrygdperioder("""{"fom":"2018-02-05","tom":"2018-02-09","type":"FERIE"}"""))
 
             assertApiMetrikker(meterRegistry, ressurs = "annen", operasjoner = setOf("hent_person", "deserialiser_person"))
+        }
+
+    @Test
+    fun `publiserer størrelsen på personen`() =
+        spleisApiTestApplication(testdata = opprettPerson()) {
+            hentMaksdato(infotrygdperioder("""{"fom":"2018-02-05","tom":"2018-02-09","type":"FERIE"}"""))
+
+            assertStørrelsesmetrikker(meterRegistry, ressurs = "annen", metrikker = setOf("spleis_api_person_json_bytes"))
         }
 
     @Test
