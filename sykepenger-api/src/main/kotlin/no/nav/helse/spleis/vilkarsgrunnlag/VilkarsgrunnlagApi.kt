@@ -4,18 +4,19 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.openapi.jsonSchema
 import io.ktor.server.plugins.callid.callId
-import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
 import io.ktor.utils.io.ExperimentalKtorApi
-import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.ApiProblemDetails
+import no.nav.helse.spleis.Operasjon
 import no.nav.helse.spleis.Spekematoppslag
 import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.hentSpeilperson
+import no.nav.helse.spleis.respondMålt
 import no.nav.helse.spleis.respondProblem
 import no.nav.helse.spleis.speil.dto.Arbeidsgiverinntekt
 import no.nav.helse.spleis.speil.dto.InfotrygdVilkårsgrunnlag
@@ -32,7 +33,7 @@ import java.util.UUID
 internal fun Route.vilkarsgrunnlagApi(
     spekematClient: Spekematoppslag,
     personDao: PersonDao,
-    meterRegistry: MeterRegistry,
+    metrikker: ApiMetrikker,
 ) {
     get("/vilkarsgrunnlag/{vilkarsgrunnlagId}") {
         val vilkårsgrunnlagId =
@@ -42,9 +43,12 @@ internal fun Route.vilkarsgrunnlagApi(
         val callId = call.callId ?: UUID.randomUUID().toString()
         val vilkårsgrunnlag =
             withContext(Dispatchers.IO) {
-                hentSpeilperson(spekematClient, personDao, fødselsnummer, callId, meterRegistry)?.vilkårsgrunnlag?.get(vilkårsgrunnlagId)
+                hentSpeilperson(spekematClient, personDao, fødselsnummer, callId, metrikker)?.vilkårsgrunnlag?.get(vilkårsgrunnlagId)
             } ?: return@get call.respondProblem(HttpStatusCode.NotFound, "Ikke funnet", "Fant ikke vilkårsgrunnlaget")
-        call.respond(vilkårsgrunnlag.tilApi(vilkårsgrunnlagId))
+        withContext(Dispatchers.IO) {
+            val svar = metrikker.mål(Operasjon.MAP_TIL_API) { vilkårsgrunnlag.tilApi(vilkårsgrunnlagId) }
+            call.respondMålt(metrikker, svar)
+        }
     }.describe {
         tag("vilkarsgrunnlag")
         operationId = "hentVilkarsgrunnlag"

@@ -10,15 +10,17 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
-import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 import net.logstash.logback.argument.StructuredArguments.keyValue
+import no.nav.helse.spleis.ApiMetrikker
+import no.nav.helse.spleis.Operasjon
 import no.nav.helse.spleis.Spekematoppslag
 import no.nav.helse.spleis.dao.HendelseDao
 import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.hentPersonSnapshot
+import no.nav.helse.spleis.respondMålt
 import no.nav.helse.spleis.rest.dto.ApiPerson
 import org.slf4j.LoggerFactory
 import java.util.UUID
@@ -34,7 +36,7 @@ internal fun Application.personApi(
     spekematClient: Spekematoppslag,
     hendelseDao: HendelseDao,
     personDao: PersonDao,
-    meterRegistry: MeterRegistry,
+    metrikker: ApiMetrikker,
 ) {
     routing {
         authenticate {
@@ -53,9 +55,9 @@ internal fun Application.personApi(
                                 hendelseDao = hendelseDao,
                                 ident = ident,
                                 callId = callId,
-                                meterRegistry = meterRegistry,
+                                metrikker = metrikker,
                             )
-                        call.respond(person)
+                        call.respondMålt(metrikker, person)
                     } catch (err: IOException) {
                         logger.warn("callId=$callId Kunne ikke bygge personsnapshot, se i Team Logs for detaljer.")
                         sikkerlogger.warn(
@@ -85,7 +87,7 @@ private fun hentPerson(
     hendelseDao: HendelseDao,
     ident: String,
     callId: String,
-    meterRegistry: MeterRegistry,
+    metrikker: ApiMetrikker,
 ): ApiPerson {
     val snapshot =
         hentPersonSnapshot(
@@ -94,7 +96,7 @@ private fun hentPerson(
             hendelseDao = hendelseDao,
             fnr = ident,
             callId = callId,
-            meterRegistry = meterRegistry,
+            metrikker = metrikker,
         )
             ?: return ApiPerson(
                 fodselsnummer = ident,
@@ -102,7 +104,7 @@ private fun hentPerson(
                 dodsdato = null,
                 vilkarsgrunnlag = emptyList(),
             )
-    return mapTilPerson(person = snapshot.person, fnr = ident, hendelser = snapshot.hendelser)
+    return metrikker.mål(Operasjon.MAP_TIL_API) { mapTilPerson(person = snapshot.person, fnr = ident, hendelser = snapshot.hendelser) }
 }
 
 @JsonIgnoreProperties(ignoreUnknown = true)

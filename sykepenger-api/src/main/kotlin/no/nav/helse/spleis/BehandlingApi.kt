@@ -24,7 +24,10 @@ import kotlin.math.roundToInt
 
 private val fødselsnummerRegex = "\\d{11}".toRegex()
 
-internal fun Application.behandlingApi(personDao: PersonDao) {
+internal fun Application.behandlingApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
     routing {
         authenticate {
             post("/api/behandling") {
@@ -39,11 +42,11 @@ internal fun Application.behandlingApi(personDao: PersonDao) {
 
                 withContext(Dispatchers.IO) {
                     val serialisertPerson =
-                        personDao.hentPersonFraFnr(fødselsnummer.toLong())
+                        hentSerialisertPerson(personDao, fødselsnummer, metrikker)
                             ?: throw NotFoundException("Fant ikke person")
                     val behandling =
-                        serialisertPerson
-                            .tilPersonDto()
+                        metrikker
+                            .mål(Operasjon.DESERIALISER_PERSON) { serialisertPerson.tilPersonDto() }
                             .arbeidsgivere
                             .firstNotNullOfOrNull { it.finnBehandling(behandlingId) }
                             ?: throw NotFoundException("Fant ikke behandling")

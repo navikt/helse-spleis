@@ -18,9 +18,9 @@ import no.nav.helse.dto.serialisering.InntektsdataUtDto
 import no.nav.helse.dto.serialisering.PersonUtDto
 import no.nav.helse.dto.serialisering.SelvstendigInntektsopplysningUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -218,11 +218,11 @@ private fun InntektsdataUtDto.tilDto() = InntektsdataDto(hendelseId.id, dato, be
 
 private fun InntektDto.årlig() = årlig.beløp.toBigDecimal()
 
-internal fun Application.sykepengegrunnlagApi(personDao: PersonDao) {
-    fun person(fødselsnummer: String): PersonUtDto? {
-        val serialisertPerson = personDao.hentPersonFraFnr(fødselsnummer.toLong()) ?: return null
-        return Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto()).dto()
-    }
+internal fun Application.sykepengegrunnlagApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
+    fun person(fødselsnummer: String): PersonUtDto? = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker)?.dto()
 
     routing {
         authenticate {

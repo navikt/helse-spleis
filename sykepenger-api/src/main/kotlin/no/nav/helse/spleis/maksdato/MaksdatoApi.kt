@@ -11,13 +11,13 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
 import no.nav.helse.person.infotrygdhistorikk.ArbeidsgiverUtbetalingsperiode
 import no.nav.helse.person.infotrygdhistorikk.Friperiode
 import no.nav.helse.person.infotrygdhistorikk.Infotrygdperiode
 import no.nav.helse.person.infotrygdhistorikk.PersonUtbetalingsperiode
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.AndreMedlemmer
 import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.NormalArbeidstaker
 import no.nav.helse.utbetalingstidslinje.MaksimumSykepengedagerregler.Companion.TrygdenBetalerFraFørsteDag
@@ -56,7 +56,10 @@ private data class MaksdatoResponse(
     val maksdato: LocalDate,
 )
 
-internal fun Application.maksdatoApi(personDao: PersonDao) {
+internal fun Application.maksdatoApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
     routing {
         authenticate {
             post("/api/maksdato") {
@@ -72,10 +75,9 @@ internal fun Application.maksdatoApi(personDao: PersonDao) {
                     }
 
                 withContext(Dispatchers.IO) {
-                    val serialisertPerson =
-                        personDao.hentPersonFraFnr(request.fødselsnummer.toLong())
+                    val person =
+                        hentOgGjenopprettPerson(personDao, request.fødselsnummer, metrikker)
                             ?: throw NotFoundException("Fant ikke person")
-                    val person = Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto())
                     val beregnet =
                         person.beregnGjenståendeSykedager(infotrygdperioder, regler)
                             ?: throw NotFoundException("Fant ingen utbetalte dager å beregne gjenstående sykedager fra")

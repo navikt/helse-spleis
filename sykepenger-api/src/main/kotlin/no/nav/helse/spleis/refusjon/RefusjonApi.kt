@@ -3,19 +3,18 @@ package no.nav.helse.spleis.refusjon
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.openapi.jsonSchema
-import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
 import io.ktor.utils.io.ExperimentalKtorApi
-import io.micrometer.core.instrument.MeterRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
 import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.ApiProblemDetails
+import no.nav.helse.spleis.Operasjon
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
+import no.nav.helse.spleis.respondMålt
 import no.nav.helse.spleis.respondProblem
 import no.nav.helse.spleis.speil.builders.IArbeidsgiverrefusjon
 import no.nav.helse.spleis.speil.builders.SpeilGenerasjonerBuilder
@@ -31,7 +30,7 @@ import java.util.UUID
 @OptIn(ExperimentalKtorApi::class)
 internal fun Route.refusjonApi(
     personDao: PersonDao,
-    meterRegistry: MeterRegistry,
+    metrikker: ApiMetrikker,
 ) {
     get("/sykefravaerstilfeller/{skjaeringstidspunkt}/refusjoner") {
         val skjæringstidspunkt =
@@ -40,9 +39,12 @@ internal fun Route.refusjonApi(
         val fødselsnummer = call.fødselsnummer.value
         val refusjoner =
             withContext(Dispatchers.IO) {
-                hentRefusjoner(personDao, fødselsnummer, meterRegistry)[skjæringstidspunkt]
+                hentRefusjoner(personDao, fødselsnummer, metrikker)[skjæringstidspunkt]
             } ?: return@get call.respondProblem(HttpStatusCode.NotFound, "Ikke funnet", "Fant ikke sykefraværstilfellet")
-        call.respond(refusjoner.map { it.tilApi() })
+        withContext(Dispatchers.IO) {
+            val svar = metrikker.mål(Operasjon.MAP_TIL_API) { refusjoner.map { it.tilApi() } }
+            call.respondMålt(metrikker, svar)
+        }
     }.describe {
         tag("refusjon")
         operationId = "hentRefusjoner"
@@ -65,15 +67,16 @@ internal fun Route.refusjonApi(
 private fun hentRefusjoner(
     personDao: PersonDao,
     fødselsnummer: String,
-    meterRegistry: MeterRegistry,
+    metrikker: ApiMetrikker,
 ): Map<LocalDate, List<IArbeidsgiverrefusjon>> {
-    val serialisertPerson = ApiMetrikker.målDatabase(meterRegistry) { personDao.hentPersonFraFnr(fødselsnummer.toLong()) } ?: return emptyMap()
-    val person = ApiMetrikker.målDeserialisering(meterRegistry) { Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto()) }
-    return person
-        .dto()
-        .arbeidsgivere
-        .flatMap { SpeilGenerasjonerBuilder.gjeldendeRefusjonsopplysninger(it).entries }
-        .groupBy({ it.key }, { it.value })
+    val person = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker) ?: return emptyMap()
+    return metrikker.mål(Operasjon.BYGG_SNAPSHOT) {
+        person
+            .dto()
+            .arbeidsgivere
+            .flatMap { SpeilGenerasjonerBuilder.gjeldendeRefusjonsopplysninger(it).entries }
+            .groupBy({ it.key }, { it.value })
+    }
 }
 
 private fun datoOrNull(verdi: String): LocalDate? =

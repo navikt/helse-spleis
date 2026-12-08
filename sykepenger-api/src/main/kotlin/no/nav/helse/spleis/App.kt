@@ -106,8 +106,8 @@ internal fun createApp(
             val personDao = PersonDao(dataSourceProvider, meterRegistry)
             personressurser(personoppslag) {
                 inntektsmeldingerApi(hendelseDao)
-                vilkarsgrunnlagApi(spekematClient, personDao, meterRegistry)
-                refusjonApi(personDao, meterRegistry)
+                vilkarsgrunnlagApi(spekematClient, personDao, ApiMetrikker(meterRegistry, Ressurs.VILKARSGRUNNLAG))
+                refusjonApi(personDao, ApiMetrikker(meterRegistry, Ressurs.REFUSJONER))
             }
         }
     },
@@ -124,17 +124,18 @@ internal fun Application.lagApplikasjonsmodul(
     val personDao = PersonDao(dataSourceProvider, meterRegistry)
     val sendtDao = SendtDao(dataSourceProvider)
 
-    spannerApi(hendelseDao, personDao, sendtDao)
+    val annenMetrikker = ApiMetrikker(meterRegistry, Ressurs.ANNEN)
+    spannerApi(hendelseDao, personDao, sendtDao, annenMetrikker)
     personApi(
         spekematClient = spekematClient,
         hendelseDao = hendelseDao,
         personDao = personDao,
-        meterRegistry = meterRegistry,
+        metrikker = ApiMetrikker(meterRegistry, Ressurs.PERSON),
     )
-    opptjeningApi(personDao)
-    medlemskapApi(personDao)
-    rettighetskategoriApi(personDao)
-    sykepengegrunnlagApi(personDao)
-    behandlingApi(personDao)
-    maksdatoApi(personDao)
+    opptjeningApi(personDao, annenMetrikker)
+    medlemskapApi(personDao, annenMetrikker)
+    rettighetskategoriApi(personDao, annenMetrikker)
+    sykepengegrunnlagApi(personDao, annenMetrikker)
+    behandlingApi(personDao, annenMetrikker)
+    maksdatoApi(personDao, annenMetrikker)
 }

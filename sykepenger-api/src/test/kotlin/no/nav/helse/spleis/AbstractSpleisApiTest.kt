@@ -36,8 +36,11 @@ import javax.sql.DataSource
  * testdatabase, med en falsk autentisering som alltid slipper igjennom.
  */
 internal abstract class AbstractSpleisApiTest : AbstractObservableTest() {
+    protected lateinit var meterRegistry: PrometheusMeterRegistry
+        private set
+
     protected fun spleisApiTestApplication(
-        spekematClient: SpekematClient = mockk<SpekematClient>(),
+        spekematClient: Spekematoppslag = mockk<SpekematClient>(),
         testdata: (TestDataSource) -> Unit = { },
         testblokk: suspend TestContext.() -> Unit,
     ) {
@@ -47,11 +50,11 @@ internal abstract class AbstractSpleisApiTest : AbstractObservableTest() {
     }
 
     private fun lagTestapplikasjon(
-        spekematClient: SpekematClient,
+        spekematClient: Spekematoppslag,
         testDataSource: TestDataSource,
         testblokk: suspend TestContext.() -> Unit,
     ) {
-        val meterRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
+        meterRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT)
         naisfulTestApp(
             testApplicationModule = {
                 authentication {

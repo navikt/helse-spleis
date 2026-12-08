@@ -14,9 +14,9 @@ import no.nav.helse.dto.serialisering.ArbeidsgiverUtDto
 import no.nav.helse.dto.serialisering.PersonUtDto
 import no.nav.helse.dto.serialisering.VedtaksperiodeUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import no.nav.helse.spleis.objectMapper
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -77,11 +77,11 @@ internal fun rettighetskategorier(person: PersonUtDto): List<Rettighetskategori>
         }
 }
 
-internal fun Application.rettighetskategoriApi(personDao: PersonDao) {
-    fun person(fødselsnummer: String): PersonUtDto? {
-        val serialisertPerson = personDao.hentPersonFraFnr(fødselsnummer.toLong()) ?: return null
-        return Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto()).dto()
-    }
+internal fun Application.rettighetskategoriApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
+    fun person(fødselsnummer: String): PersonUtDto? = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker)?.dto()
 
     fun somJson(rettighetskategori: Rettighetskategori) =
         objectMapper.createObjectNode().apply {

@@ -9,6 +9,7 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.serialization.jackson3.*
+import io.micrometer.core.instrument.MeterRegistry
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import kotlinx.coroutines.*
@@ -126,7 +127,7 @@ internal class Applikasjonsservere {
         private val testContext by lazy {
             app.start(wait = false)
             val port = runBlocking { app.engine.resolvedConnectors().first().port }
-            BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger, personProvider, spekemat)
+            BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger, personProvider, spekemat, registry)
         }
 
         fun kjørTest(
@@ -175,6 +176,7 @@ internal class Applikasjonsservere {
         val auditlogger: FakeAuditlogger,
         val personProvider: FakePersonProvider,
         val spekemat: FakeSpekemat,
+        val meterRegistry: MeterRegistry,
     ) {
         suspend fun post(
             path: String,

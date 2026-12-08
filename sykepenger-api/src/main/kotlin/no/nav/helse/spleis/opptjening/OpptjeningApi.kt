@@ -12,9 +12,9 @@ import kotlinx.coroutines.withContext
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagInnslagUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlaghistorikkUtDto
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import no.nav.helse.spleis.objectMapper
 import java.time.LocalDateTime
 import java.util.UUID
@@ -52,11 +52,15 @@ internal fun opptjeningsvurderinger(historikk: List<VilkårsgrunnlagInnslagUtDto
             )
         }
 
-internal fun Application.opptjeningApi(personDao: PersonDao) {
+internal fun Application.opptjeningApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
     fun vilkårsgrunnlagHistorikk(fødselsnummer: String): VilkårsgrunnlaghistorikkUtDto {
-        val serialisertPerson = personDao.hentPersonFraFnr(fødselsnummer.toLong()) ?: return VilkårsgrunnlaghistorikkUtDto(emptyList())
-        val utDto = Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto()).dto()
-        return utDto.vilkårsgrunnlagHistorikk
+        val person =
+            hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker)
+                ?: return VilkårsgrunnlaghistorikkUtDto(emptyList())
+        return person.dto().vilkårsgrunnlagHistorikk
     }
 
     fun somJson(vurdering: Opptjeningsvurdering) =

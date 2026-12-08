@@ -24,6 +24,7 @@ import no.nav.helse.person.aktivitetslogg.Aktivitetslogg
 import no.nav.helse.spleis.AbstractSpleisApiTest
 import no.nav.helse.spleis.Applikasjonsservere
 import no.nav.helse.spleis.apptoken
+import no.nav.helse.spleis.assertApiMetrikker
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.TestObservatør
 import no.nav.helse.spleis.testhelpers.YrkesaktivitetHendelsefabrikk
@@ -159,6 +160,14 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
 
             assertEquals(GJENSTÅENDE_DAGER_ETTER_VEDTAKET, svar.gjenståendeDager)
             assertEquals(TOM.toString(), svar.vurdertTilOgMed)
+        }
+
+    @Test
+    fun `publiserer tid og allokering for henting og gjenoppretting av personen`() =
+        spleisApiTestApplication(testdata = opprettPerson()) {
+            hentMaksdato(infotrygdperioder("""{"fom":"2018-02-05","tom":"2018-02-09","type":"FERIE"}"""))
+
+            assertApiMetrikker(meterRegistry, ressurs = "annen", operasjoner = setOf("hent_person", "deserialiser_person"))
         }
 
     @Test

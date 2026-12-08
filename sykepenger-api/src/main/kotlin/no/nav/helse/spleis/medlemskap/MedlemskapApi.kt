@@ -13,9 +13,9 @@ import no.nav.helse.dto.MedlemskapsvurderingDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagInnslagUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
 import no.nav.helse.dto.serialisering.VilkårsgrunnlaghistorikkUtDto
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
+import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.dao.PersonDao
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import no.nav.helse.spleis.objectMapper
 import java.time.LocalDateTime
 
@@ -45,11 +45,15 @@ internal fun medlemskapsvurderinger(historikk: List<VilkårsgrunnlagInnslagUtDto
         .map { Medlemskapsvurdering(tidligstOpprettet(it), it) }
 }
 
-internal fun Application.medlemskapApi(personDao: PersonDao) {
+internal fun Application.medlemskapApi(
+    personDao: PersonDao,
+    metrikker: ApiMetrikker,
+) {
     fun vilkårsgrunnlagHistorikk(fødselsnummer: String): VilkårsgrunnlaghistorikkUtDto {
-        val serialisertPerson = personDao.hentPersonFraFnr(fødselsnummer.toLong()) ?: return VilkårsgrunnlaghistorikkUtDto(emptyList())
-        val utDto = Person.gjenopprett(EmptyLog, serialisertPerson.tilPersonDto()).dto()
-        return utDto.vilkårsgrunnlagHistorikk
+        val person =
+            hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker)
+                ?: return VilkårsgrunnlaghistorikkUtDto(emptyList())
+        return person.dto().vilkårsgrunnlagHistorikk
     }
 
     fun somJson(

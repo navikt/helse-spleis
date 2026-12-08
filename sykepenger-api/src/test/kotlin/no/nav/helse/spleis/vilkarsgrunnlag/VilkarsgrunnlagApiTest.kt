@@ -15,6 +15,7 @@ import no.nav.helse.mars
 import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
 import no.nav.helse.spleis.saksbehandlertoken
 import no.nav.helse.spleis.AbstractPersonressursTest
+import no.nav.helse.spleis.assertApiMetrikker
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
 import no.nav.helse.økonomi.Inntekt.Companion.månedlig
 import org.intellij.lang.annotations.Language
@@ -238,6 +239,22 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
             val response = hentVilkårsgrunnlag(ukjentPerson, vilkårsgrunnlag.vilkårsgrunnlagId)
 
             assertProblem(response, HttpStatusCode.NotFound, "/api/personer/$ukjentPerson/vilkarsgrunnlag/${vilkårsgrunnlag.vilkårsgrunnlagId}")
+        }
+    }
+
+    @Test
+    fun `publiserer tid og allokering for hvert steg`() {
+        nyttVedtak(1.januar, 31.januar)
+        val vilkårsgrunnlag = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Spleis>().single()
+
+        medApp { personPseudoId ->
+            assertEquals(HttpStatusCode.OK, hentVilkårsgrunnlag(personPseudoId, vilkårsgrunnlag.vilkårsgrunnlagId).status)
+
+            assertApiMetrikker(
+                meterRegistry,
+                ressurs = "vilkarsgrunnlag",
+                operasjoner = setOf("hent_person", "hent_spekemat", "deserialiser_person", "bygg_snapshot", "map_til_api", "serialiser_svar"),
+            )
         }
     }
 

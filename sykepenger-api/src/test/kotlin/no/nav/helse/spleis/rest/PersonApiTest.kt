@@ -12,10 +12,13 @@ import io.mockk.mockk
 import no.nav.helse.Alder.Companion.alder
 import no.nav.helse.Personidentifikator
 import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
+import no.nav.helse.nyttFødselsnummer
 import no.nav.helse.person.EventBus
 import no.nav.helse.person.Person
 import no.nav.helse.spleis.AbstractSpleisApiTest
 import no.nav.helse.spleis.SpekematClient
+import no.nav.helse.spleis.assertApiMetrikker
+import no.nav.helse.spleis.testhelpers.FakeSpekemat
 import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.testhelpers.Spekemat
 import no.nav.helse.spleis.testhelpers.TestObservatør
@@ -70,6 +73,30 @@ internal class PersonApiTest : AbstractSpleisApiTest() {
                 forventetPayload,
                 restBody.utenVariableVerdier(UNG_PERSON_FNR),
                 STRICT,
+            )
+        }
+    }
+
+    @Test
+    fun `publiserer tid og allokering for hvert steg`() {
+        val fødselsnummer = nyttFødselsnummer()
+        val person = Person(Personidentifikator(fødselsnummer), UNG_PERSON_FØDSELSDATO.alder, EmptyLog)
+        spleisApiTestApplication(spekematClient = FakeSpekemat(), testdata = { lagrePerson(it.ds, fødselsnummer, person) }) {
+            hentPerson("""{"fødselsnummer":"$fødselsnummer"}""", HttpStatusCode.OK)
+
+            assertApiMetrikker(
+                meterRegistry,
+                ressurs = "person",
+                operasjoner =
+                    setOf(
+                        "hent_person",
+                        "hent_spekemat",
+                        "deserialiser_person",
+                        "bygg_snapshot",
+                        "hent_hendelser",
+                        "map_til_api",
+                        "serialiser_svar",
+                    ),
             )
         }
     }

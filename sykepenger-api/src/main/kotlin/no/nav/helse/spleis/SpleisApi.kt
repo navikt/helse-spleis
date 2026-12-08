@@ -13,8 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import no.nav.helse.dto.SpannerPersonDto
 import no.nav.helse.dto.tilSpannerPersonDto
-import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
-import no.nav.helse.person.Person
 import no.nav.helse.spleis.dao.HendelseDao
 import no.nav.helse.spleis.dao.PersonDao
 import no.nav.helse.spleis.dao.SendtDao
@@ -25,17 +23,16 @@ internal fun Application.spannerApi(
     hendelseDao: HendelseDao,
     personDao: PersonDao,
     sendtDao: SendtDao,
+    metrikker: ApiMetrikker,
 ) {
     routing {
         authenticate {
             post("/api/person-json") {
                 val request = call.receive<PersonRequest>()
                 withContext(Dispatchers.IO) {
-                    val serialisertPerson =
-                        personDao.hentPersonFraFnr(request.fødselsnummer.toLong())
+                    val person =
+                        hentOgGjenopprettPerson(personDao, request.fødselsnummer, metrikker)
                             ?: throw NotFoundException("Kunne ikke finne person for fødselsnummer")
-                    val dto = serialisertPerson.tilPersonDto()
-                    val person = Person.gjenopprett(EmptyLog, dto)
                     call.respond(person.dto().tilSpannerPersonDto())
                 }
             }
@@ -56,11 +53,9 @@ internal fun Application.spannerApi(
 
                 val request = call.receive<PersonRequest>()
                 withContext(Dispatchers.IO) {
-                    val serialisertPerson =
-                        personDao.hentPersonFraFnr(request.fødselsnummer.toLong())
+                    val person =
+                        hentOgGjenopprettPerson(personDao, request.fødselsnummer, metrikker)
                             ?: throw NotFoundException("Kunne ikke finne person for fødselsnummer")
-                    val dto = serialisertPerson.tilPersonDto()
-                    val person = Person.gjenopprett(EmptyLog, dto)
                     val personDto = person.dto().tilSpannerPersonDto()
 
                     val vedtaksperiode =
