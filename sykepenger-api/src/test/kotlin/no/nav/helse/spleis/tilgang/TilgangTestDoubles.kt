@@ -12,7 +12,11 @@ import java.util.UUID
 internal class FakePersonProvider : PersonPseudoIdProvider {
     private val personer = mutableMapOf<PersonPseudoId, Identitetsnummer>()
 
-    override fun nyPersonPseudoId(identitetsnummer: Identitetsnummer): PersonPseudoId = PersonPseudoId(UUID.randomUUID()).also { personer[it] = identitetsnummer }
+    override fun nyPersonPseudoId(identitetsnummer: Identitetsnummer): PersonPseudoId =
+        PersonPseudoId(UUID.randomUUID()).also {
+            personer[it] =
+                identitetsnummer
+        }
 
     override fun finnIdentitetsnummer(personPseudoId: PersonPseudoId): Identitetsnummer? = personer[personPseudoId]
 }

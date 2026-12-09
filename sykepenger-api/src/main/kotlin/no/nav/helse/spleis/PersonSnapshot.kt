@@ -108,7 +108,13 @@ internal class ApiMetrikker(
 
     fun snapshot(størrelser: Map<Snapshotdel, Int>) =
         størrelser.forEach { (del, antall) ->
-            størrelse("spleis_api_snapshot_storrelse", "Antall av hver del i snapshotet som ble bygget", null, antall.toLong(), "del" to del.tag)
+            størrelse(
+                "spleis_api_snapshot_storrelse",
+                "Antall av hver del i snapshotet som ble bygget",
+                null,
+                antall.toLong(),
+                "del" to del.tag,
+            )
         }
 
     fun svar(bytes: Int) = størrelse("spleis_api_svar_bytes", "Størrelsen på det serialiserte svaret", "bytes", bytes.toLong())

@@ -20,8 +20,8 @@ import no.nav.helse.spleis.SpekematClient
 import no.nav.helse.spleis.alleSnapshotdeler
 import no.nav.helse.spleis.assertApiMetrikker
 import no.nav.helse.spleis.assertStørrelsesmetrikker
-import no.nav.helse.spleis.testhelpers.FakeSpekemat
 import no.nav.helse.spleis.objectMapper
+import no.nav.helse.spleis.testhelpers.FakeSpekemat
 import no.nav.helse.spleis.testhelpers.Spekemat
 import no.nav.helse.spleis.testhelpers.TestObservatør
 import org.junit.jupiter.api.Assertions.assertEquals

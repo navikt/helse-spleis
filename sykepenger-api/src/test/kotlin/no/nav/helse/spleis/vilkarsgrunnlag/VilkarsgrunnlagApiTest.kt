@@ -12,12 +12,12 @@ import no.nav.helse.dto.serialisering.VilkårsgrunnlagUtDto
 import no.nav.helse.hendelser.til
 import no.nav.helse.januar
 import no.nav.helse.mars
-import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
-import no.nav.helse.spleis.saksbehandlertoken
 import no.nav.helse.spleis.AbstractPersonressursTest
+import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
 import no.nav.helse.spleis.alleSnapshotdeler
 import no.nav.helse.spleis.assertApiMetrikker
 import no.nav.helse.spleis.assertStørrelsesmetrikker
+import no.nav.helse.spleis.saksbehandlertoken
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
 import no.nav.helse.økonomi.Inntekt.Companion.månedlig
 import org.intellij.lang.annotations.Language
@@ -187,7 +187,11 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
         medApp { personPseudoId ->
             val response = hentVilkårsgrunnlag(personPseudoId, rettighetskategorigrunnlag.vilkårsgrunnlagId)
 
-            assertProblem(response, HttpStatusCode.NotFound, "/api/personer/$personPseudoId/vilkarsgrunnlag/${rettighetskategorigrunnlag.vilkårsgrunnlagId}")
+            assertProblem(
+                response,
+                HttpStatusCode.NotFound,
+                "/api/personer/$personPseudoId/vilkarsgrunnlag/${rettighetskategorigrunnlag.vilkårsgrunnlagId}",
+            )
         }
     }
 
@@ -225,7 +229,11 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
 
             val response = hentVilkårsgrunnlag(personPseudoId, vilkårsgrunnlag.vilkårsgrunnlagId)
 
-            assertProblem(response, HttpStatusCode.Forbidden, "/api/personer/$personPseudoId/vilkarsgrunnlag/${vilkårsgrunnlag.vilkårsgrunnlagId}")
+            assertProblem(
+                response,
+                HttpStatusCode.Forbidden,
+                "/api/personer/$personPseudoId/vilkarsgrunnlag/${vilkårsgrunnlag.vilkårsgrunnlagId}",
+            )
             assertEquals(listOf(false), auditlogger.innslag.map { it.tillatt })
         }
     }
@@ -240,7 +248,11 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
 
             val response = hentVilkårsgrunnlag(ukjentPerson, vilkårsgrunnlag.vilkårsgrunnlagId)
 
-            assertProblem(response, HttpStatusCode.NotFound, "/api/personer/$ukjentPerson/vilkarsgrunnlag/${vilkårsgrunnlag.vilkårsgrunnlagId}")
+            assertProblem(
+                response,
+                HttpStatusCode.NotFound,
+                "/api/personer/$ukjentPerson/vilkarsgrunnlag/${vilkårsgrunnlag.vilkårsgrunnlagId}",
+            )
         }
     }
 
@@ -255,7 +267,15 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
             assertApiMetrikker(
                 meterRegistry,
                 ressurs = "vilkarsgrunnlag",
-                operasjoner = setOf("hent_person", "hent_spekemat", "deserialiser_person", "bygg_snapshot", "map_til_api", "serialiser_svar"),
+                operasjoner =
+                    setOf(
+                        "hent_person",
+                        "hent_spekemat",
+                        "deserialiser_person",
+                        "bygg_snapshot",
+                        "map_til_api",
+                        "serialiser_svar",
+                    ),
             )
         }
     }

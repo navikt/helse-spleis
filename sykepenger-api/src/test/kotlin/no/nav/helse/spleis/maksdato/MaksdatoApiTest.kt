@@ -80,8 +80,14 @@ internal class MaksdatoApiTest : AbstractSpleisApiTest() {
         spleisApiTestApplication(testdata = opprettPerson()) {
             val periode = """{"fom":"2018-02-05","tom":"2018-02-18","type":"UTBETALING"}"""
 
-            assertEquals(GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 2, hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 250)).gjenståendeDager)
-            assertEquals(GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 12, hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 260)).gjenståendeDager)
+            assertEquals(
+                GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 2,
+                hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 250)).gjenståendeDager,
+            )
+            assertEquals(
+                GJENSTÅENDE_DAGER_ETTER_VEDTAKET - 10 + 12,
+                hentMaksdato(infotrygdperioder(periode, maksSykepengedager = 260)).gjenståendeDager,
+            )
         }
 
     @Test

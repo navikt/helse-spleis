@@ -20,7 +20,9 @@ internal suspend fun ApplicationCall.respondProblem(
     detail: String,
 ) {
     respondText(
-        objectMapper.writeValueAsString(ApiProblemDetails(title = title, status = status.value, detail = detail, instance = request.path())),
+        objectMapper.writeValueAsString(
+            ApiProblemDetails(title = title, status = status.value, detail = detail, instance = request.path()),
+        ),
         ContentType.Application.ProblemJson,
         status,
     )

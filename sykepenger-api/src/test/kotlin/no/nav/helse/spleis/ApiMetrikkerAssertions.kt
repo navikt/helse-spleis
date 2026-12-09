@@ -12,7 +12,15 @@ internal fun assertApiMetrikker(
     listOf("person_snapshot_api", "spleis_api_allokert_bytes").forEach { navn ->
         val målinger = meterRegistry.find(navn).tag("ressurs", ressurs).meters()
         assertEquals(operasjoner, målinger.map { it.id.getTag("operasjon") }.toSet(), "operasjoner for $navn")
-        målinger.forEach { assertEquals(setOf("ressurs", "operasjon"), it.id.tags.map { tag -> tag.key }.toSet(), "tags for $navn") }
+        målinger.forEach {
+            assertEquals(
+                setOf("ressurs", "operasjon"),
+                it.id.tags
+                    .map { tag -> tag.key }
+                    .toSet(),
+                "tags for $navn",
+            )
+        }
     }
 }
 
@@ -35,12 +43,26 @@ internal fun assertStørrelsesmetrikker(
     metrikker: Set<String>,
     deler: Set<String> = emptySet(),
 ) {
-    val publisert = størrelsesmetrikker.filter { meterRegistry.find(it).tag("ressurs", ressurs).meters().isNotEmpty() }.toSet()
+    val publisert =
+        størrelsesmetrikker
+            .filter {
+                meterRegistry
+                    .find(it)
+                    .tag("ressurs", ressurs)
+                    .meters()
+                    .isNotEmpty()
+            }.toSet()
     assertEquals(metrikker, publisert, "størrelsesmetrikker for $ressurs")
     publisert.forEach { navn ->
         val forventedeTags = if (navn == "spleis_api_snapshot_storrelse") setOf("ressurs", "del") else setOf("ressurs")
         meterRegistry.find(navn).tag("ressurs", ressurs).meters().forEach {
-            assertEquals(forventedeTags, it.id.tags.map { tag -> tag.key }.toSet(), "tags for $navn")
+            assertEquals(
+                forventedeTags,
+                it.id.tags
+                    .map { tag -> tag.key }
+                    .toSet(),
+                "tags for $navn",
+            )
         }
     }
     val publiserteDeler =
@@ -53,4 +75,5 @@ internal fun assertStørrelsesmetrikker(
     assertEquals(deler, publiserteDeler, "deler for spleis_api_snapshot_storrelse")
 }
 
-internal val alleSnapshotdeler = setOf("vedtaksperioder", "behandlinger", "generasjoner", "perioder_i_generasjoner", "tidslinjedager", "spekemat_rader")
+internal val alleSnapshotdeler =
+    setOf("vedtaksperioder", "behandlinger", "generasjoner", "perioder_i_generasjoner", "tidslinjedager", "spekemat_rader")

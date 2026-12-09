@@ -14,15 +14,15 @@ import no.nav.helse.spleis.objectMapper
 import no.nav.helse.spleis.speil.AbstractSpeilBuilderTest
 import no.nav.helse.spleis.testhelpers.OverstyrtArbeidsgiveropplysning
 import no.nav.helse.testdatabase.TestDataSource
+import no.nav.helse.økonomi.Inntekt
+import no.nav.helse.økonomi.Inntekt.Companion.INGEN
+import no.nav.helse.økonomi.Inntekt.Companion.månedlig
+import no.nav.helse.økonomi.Inntekt.Companion.årlig
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.skyscreamer.jsonassert.JSONAssert
 import org.skyscreamer.jsonassert.JSONCompareMode.LENIENT
-import no.nav.helse.økonomi.Inntekt
-import no.nav.helse.økonomi.Inntekt.Companion.INGEN
-import no.nav.helse.økonomi.Inntekt.Companion.månedlig
-import no.nav.helse.økonomi.Inntekt.Companion.årlig
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
 import java.time.LocalDateTime
@@ -390,7 +390,14 @@ internal class SykepengegrunnlagApiTest : AbstractSpeilBuilderTest() {
 
     private fun erstattTidspunkter(node: JsonNode) {
         if (node is ObjectNode) {
-            val tidspunkter = if (node.path("opphav").asString() == "BACKFILL_INFOTRYGD") listOf("tidsstempel") else listOf("opprettet", "tidsstempel")
+            val tidspunkter =
+                if (node.path("opphav").asString() ==
+                    "BACKFILL_INFOTRYGD"
+                ) {
+                    listOf("tidsstempel")
+                } else {
+                    listOf("opprettet", "tidsstempel")
+                }
             tidspunkter
                 .filter { node.hasNonNull(it) }
                 .forEach { felt ->

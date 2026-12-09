@@ -6,8 +6,8 @@ import no.nav.helse.etterlevelse.Regelverkslogg
 import no.nav.helse.etterlevelse.Regelverkslogg.Companion.EmptyLog
 import no.nav.helse.februar
 import no.nav.helse.gjenopprettFraJSON
-import no.nav.helse.hendelser.Avslagsdager
 import no.nav.helse.hendelser.ArbeidsgiverInntekt
+import no.nav.helse.hendelser.Avslagsdager
 import no.nav.helse.hendelser.Behandlingsporing
 import no.nav.helse.hendelser.ForsikringsvurderingResultat
 import no.nav.helse.hendelser.GraderteAndreYtelserForBeregning

@@ -98,6 +98,7 @@ private fun personPseudoIdOrNull(verdi: String): PersonPseudoId? =
         null
     }
 
-private suspend fun ApplicationCall.respondManglerTilgang(detail: String) = respondProblem(HttpStatusCode.Forbidden, "Mangler tilgang", detail)
+private suspend fun ApplicationCall.respondManglerTilgang(detail: String) =
+    respondProblem(HttpStatusCode.Forbidden, "Mangler tilgang", detail)
 
 private suspend fun ApplicationCall.respondPersonIkkeFunnet() = respondProblem(HttpStatusCode.NotFound, "Ikke funnet", "Fant ikke personen")

@@ -116,7 +116,11 @@ internal class Applikasjonsservere {
                         issuerUrl = issuer.navn,
                         jwkProviderUri = issuer.jwksUri().toString(),
                     ),
-                tilgangsgrupper = TilgangsgrupperTilTilganger(tilgangLesGruppeIder = setOf(LESEGRUPPE), tilgangSkrivGruppeIder = emptySet()),
+                tilgangsgrupper =
+                    TilgangsgrupperTilTilganger(
+                        tilgangLesGruppeIder = setOf(LESEGRUPPE),
+                        tilgangSkrivGruppeIder = emptySet(),
+                    ),
                 personoppslag = Personoppslag(personProvider, tilgangskontroll, auditlogger),
                 spekematClient = spekemat,
                 dataSourceProvider = { testDataSource.ds },
@@ -126,7 +130,13 @@ internal class Applikasjonsservere {
 
         private val testContext by lazy {
             app.start(wait = false)
-            val port = runBlocking { app.engine.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    app.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             BlackboxTestContext(lagHttpklient(port), issuer, tilgangskontroll, auditlogger, personProvider, spekemat, registry)
         }
 

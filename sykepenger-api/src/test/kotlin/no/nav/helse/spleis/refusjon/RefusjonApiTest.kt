@@ -69,7 +69,11 @@ internal class RefusjonApiTest : AbstractPersonressursTest() {
         medApp { personPseudoId ->
             val response = hentRefusjoner(personPseudoId, "ikke-en-dato")
 
-            assertProblem(response, HttpStatusCode.BadRequest, "/api/personer/$personPseudoId/sykefravaerstilfeller/ikke-en-dato/refusjoner")
+            assertProblem(
+                response,
+                HttpStatusCode.BadRequest,
+                "/api/personer/$personPseudoId/sykefravaerstilfeller/ikke-en-dato/refusjoner",
+            )
         }
     }
 

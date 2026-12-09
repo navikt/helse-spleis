@@ -51,8 +51,17 @@ internal class SaksbehandlerautentiseringTest {
                     jwkProvider = JwkProviderBuilder(issuer.jwksUri().toURL()).build(),
                     grupperUtenPopulasjonskontroll = emptySet(),
                 ),
-            saksbehandlerConfig = AzureAdConfig(clientId = issuer.audience, issuerUrl = issuer.navn, jwkProviderUri = issuer.jwksUri().toString()),
-            tilgangsgrupper = TilgangsgrupperTilTilganger(tilgangLesGruppeIder = setOf(lesegruppe), tilgangSkrivGruppeIder = emptySet()),
+            saksbehandlerConfig =
+                AzureAdConfig(
+                    clientId = issuer.audience,
+                    issuerUrl = issuer.navn,
+                    jwkProviderUri = issuer.jwksUri().toString(),
+                ),
+            tilgangsgrupper =
+                TilgangsgrupperTilTilganger(
+                    tilgangLesGruppeIder = setOf(lesegruppe),
+                    tilgangSkrivGruppeIder = emptySet(),
+                ),
         )
         val personoppslag = Personoppslag(personProvider, FakeTilgangskontroll(), auditlogger)
         routing {

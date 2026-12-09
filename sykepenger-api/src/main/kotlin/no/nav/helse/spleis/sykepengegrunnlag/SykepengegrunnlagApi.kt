@@ -112,8 +112,12 @@ private fun sykepengegrunnlag(person: PersonUtDto): List<SykepengegrunnlagDto> {
 
     fun tidligstOpprettet(vilkårsgrunnlag: VilkårsgrunnlagUtDto.Komplett) =
         historikk
-            .filter { innslag -> innslag.vilkårsgrunnlag.any { it is VilkårsgrunnlagUtDto.Komplett && it.vilkårsgrunnlagId == vilkårsgrunnlag.vilkårsgrunnlagId } }
-            .minOf { it.opprettet }
+            .filter { innslag ->
+                innslag.vilkårsgrunnlag.any {
+                    it is VilkårsgrunnlagUtDto.Komplett &&
+                        it.vilkårsgrunnlagId == vilkårsgrunnlag.vilkårsgrunnlagId
+                }
+            }.minOf { it.opprettet }
 
     fun arbeidsgivereMedSøknad(skjæringstidspunkt: LocalDate) =
         person.arbeidsgivere
@@ -191,7 +195,10 @@ private fun ArbeidsgiverInntektsopplysningUtDto.tilDto(
 private fun SelvstendigInntektsopplysningUtDto.tilDto(beregningsgrunnlag: InntektDto) =
     SelvstendigDto(
         faktaavklartInntekt = faktaavklartInntekt.inntektsdata.tilDto(),
-        pensjonsgivendeInntekter = faktaavklartInntekt.pensjonsgivendeInntekter.map { PensjonsgivendeInntektDto(it.årstall.value, it.beløp.årlig()) },
+        pensjonsgivendeInntekter =
+            faktaavklartInntekt.pensjonsgivendeInntekter.map {
+                PensjonsgivendeInntektDto(it.årstall.value, it.beløp.årlig())
+            },
         anvendtGrunnbeløp = faktaavklartInntekt.anvendtGrunnbeløp.årlig(),
         beregningsgrunnlag = beregningsgrunnlag.årlig(),
         skjønnsmessigFastsatt = skjønnsmessigFastsatt?.inntektsdata?.tilDto(),

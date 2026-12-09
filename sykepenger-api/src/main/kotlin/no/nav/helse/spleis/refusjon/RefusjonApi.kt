@@ -35,7 +35,11 @@ internal fun Route.refusjonApi(
     get("/sykefravaerstilfeller/{skjaeringstidspunkt}/refusjoner") {
         val skjæringstidspunkt =
             call.parameters["skjaeringstidspunkt"]?.let(::datoOrNull)
-                ?: return@get call.respondProblem(HttpStatusCode.BadRequest, "Ugyldig forespørsel", "skjaeringstidspunkt må være en dato (ÅÅÅÅ-MM-DD)")
+                ?: return@get call.respondProblem(
+                    HttpStatusCode.BadRequest,
+                    "Ugyldig forespørsel",
+                    "skjaeringstidspunkt må være en dato (ÅÅÅÅ-MM-DD)",
+                )
         val fødselsnummer = call.fødselsnummer.value
         val refusjoner =
             withContext(Dispatchers.IO) {
