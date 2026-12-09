@@ -4039,12 +4039,24 @@ internal class Vedtaksperiode private constructor(
     /**
      * Perioder med samme skjæringstidspunkt som starter senest på tom for beregningsperioden. Løpende vilkår som
      * oppholdskravet vurderes over hele sykefraværstilfellet, også dager i AUU-er og perioder som er beregnet før.
+     *
+     * Perioder fra gammel ordning er ikke med. Det er vedtak fattet uten grunnlag for løpende vilkår, og AUU-er som
+     * et slikt vedtak slutter samme dag som eller etter. En revurdering åpner en ny behandling, og da er perioden med igjen.
      */
     private fun perioderForLøpendeVilkår(beregningsperiode: Periode): Pair<Periode, List<Vedtaksperiode>> {
-        val perioder =
+        val perioderITilfellet =
             person
                 .vedtaksperioder(MED_SKJÆRINGSTIDSPUNKT(skjæringstidspunkt))
                 .filter { it.periode.start <= beregningsperiode.endInclusive }
+        val vedtakFraGammelOrdning = perioderITilfellet.filter { it.behandlinger.erFattetUtenGrunnlagForLøpendeVilkår() }
+        val perioder =
+            perioderITilfellet.filterNot { periode ->
+                periode in vedtakFraGammelOrdning ||
+                    (
+                        periode.behandlinger.erAvsluttetUtenVedtak() &&
+                            vedtakFraGammelOrdning.any { it.periode.endInclusive >= periode.periode.endInclusive }
+                    )
+            }
         val periodeForLøpendeVilkår = perioder.minOf { it.periode.start } til beregningsperiode.endInclusive
         return periodeForLøpendeVilkår to perioder
     }

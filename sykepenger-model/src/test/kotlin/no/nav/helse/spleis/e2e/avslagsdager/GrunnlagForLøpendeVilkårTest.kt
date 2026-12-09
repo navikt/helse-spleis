@@ -68,7 +68,7 @@ internal class GrunnlagForLøpendeVilkårTest : AbstractDslTest() {
             håndterSøknad(januar, søknadId = søknadJanuar)
             håndterArbeidsgiveropplysninger(listOf(1.januar til 16.januar))
             håndterVilkårsgrunnlag(1.vedtaksperiode)
-            håndterYtelser(1.vedtaksperiode)
+            håndterYtelser(1.vedtaksperiode, avslagsdager = grunnlag(UUID.randomUUID()))
             håndterSimulering(1.vedtaksperiode)
             håndterUtbetalingsgodkjenning(1.vedtaksperiode)
             håndterUtbetalt()

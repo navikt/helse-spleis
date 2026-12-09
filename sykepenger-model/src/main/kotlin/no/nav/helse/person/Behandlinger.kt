@@ -225,6 +225,10 @@ internal class Behandlinger private constructor(
 
     internal fun erAvsluttet() = sisteBehandling.erAvsluttet()
 
+    internal fun erFattetUtenGrunnlagForLøpendeVilkår() = sisteBehandling.erFattetUtenGrunnlagForLøpendeVilkår()
+
+    internal fun erAvsluttetUtenVedtak() = sisteBehandling.erAvsluttet() && !sisteBehandling.erFattetVedtak()
+
     internal fun skalAnnulleres() = sisteBehandling.skalAnnulleres()
 
     internal fun erAnnullert() = sisteBehandling.erAnnullert()
@@ -1280,6 +1284,8 @@ internal class Behandlinger private constructor(
             }
 
         internal fun erFattetVedtak() = vedtakFattet != null
+
+        internal fun erFattetUtenGrunnlagForLøpendeVilkår() = erFattetVedtak() && gjeldende.grunnlagForLøpendeVilkårId == null
 
         internal fun erTidligereVilkårsprøvd() = endringer.any { it.grunnlagsdata != null }
 
