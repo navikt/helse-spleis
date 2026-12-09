@@ -106,7 +106,7 @@ internal fun createApp(
             val personDao = PersonDao(dataSourceProvider, meterRegistry)
             personressurser(personoppslag) {
                 inntektsmeldingerApi(hendelseDao)
-                vilkarsgrunnlagApi(spekematClient, personDao, ApiMetrikker(meterRegistry, Ressurs.VILKARSGRUNNLAG))
+                vilkarsgrunnlagApi(personDao, ApiMetrikker(meterRegistry, Ressurs.VILKARSGRUNNLAG))
                 refusjonApi(personDao, ApiMetrikker(meterRegistry, Ressurs.REFUSJONER))
             }
         }

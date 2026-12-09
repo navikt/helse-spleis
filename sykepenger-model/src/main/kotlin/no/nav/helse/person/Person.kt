@@ -1053,6 +1053,10 @@ class Person private constructor(
         ).beregnMaksdatoForHistorikken(sisteUtbetalteDag)
     }
 
+    fun vilkårsgrunnlagHistorikkDto() = vilkårsgrunnlagHistorikk.dto()
+
+    fun alderDto() = alder.dto()
+
     fun dto() =
         PersonUtDto(
             fødselsnummer = personidentifikator.toString(),

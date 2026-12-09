@@ -3,21 +3,22 @@ package no.nav.helse.spleis.vilkarsgrunnlag
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.openapi.jsonSchema
-import io.ktor.server.plugins.callid.callId
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
 import io.ktor.utils.io.ExperimentalKtorApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import no.nav.helse.person.Person
 import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.ApiProblemDetails
 import no.nav.helse.spleis.Operasjon
-import no.nav.helse.spleis.Spekematoppslag
 import no.nav.helse.spleis.dao.PersonDao
-import no.nav.helse.spleis.hentSpeilperson
+import no.nav.helse.spleis.hentOgGjenopprettPerson
 import no.nav.helse.spleis.respondMålt
 import no.nav.helse.spleis.respondProblem
+import no.nav.helse.spleis.speil.builders.VilkårsgrunnlagBuilder
+import no.nav.helse.spleis.speil.dto.AlderDTO
 import no.nav.helse.spleis.speil.dto.Arbeidsgiverinntekt
 import no.nav.helse.spleis.speil.dto.InfotrygdVilkårsgrunnlag
 import no.nav.helse.spleis.speil.dto.Inntekt
@@ -31,7 +32,6 @@ import java.util.UUID
 /** Vilkårsgrunnlaget slik Speil ser det. Et vilkårsgrunnlag endres aldri, så samme id gir alltid samme svar. */
 @OptIn(ExperimentalKtorApi::class)
 internal fun Route.vilkarsgrunnlagApi(
-    spekematClient: Spekematoppslag,
     personDao: PersonDao,
     metrikker: ApiMetrikker,
 ) {
@@ -40,14 +40,13 @@ internal fun Route.vilkarsgrunnlagApi(
             call.parameters["vilkarsgrunnlagId"]?.let(::uuidOrNull)
                 ?: return@get call.respondProblem(HttpStatusCode.BadRequest, "Ugyldig forespørsel", "vilkarsgrunnlagId må være en UUID")
         val fødselsnummer = call.fødselsnummer.value
-        val callId = call.callId ?: UUID.randomUUID().toString()
         val vilkårsgrunnlag =
             withContext(Dispatchers.IO) {
-                hentSpeilperson(spekematClient, personDao, fødselsnummer, callId, metrikker)?.vilkårsgrunnlag?.get(vilkårsgrunnlagId)
+                val person = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker) ?: return@withContext null
+                metrikker.mål(Operasjon.MAP_TIL_API) { person.vilkårsgrunnlag(vilkårsgrunnlagId)?.tilApi(vilkårsgrunnlagId) }
             } ?: return@get call.respondProblem(HttpStatusCode.NotFound, "Ikke funnet", "Fant ikke vilkårsgrunnlaget")
         withContext(Dispatchers.IO) {
-            val svar = metrikker.mål(Operasjon.MAP_TIL_API) { vilkårsgrunnlag.tilApi(vilkårsgrunnlagId) }
-            call.respondMålt(metrikker, svar)
+            call.respondMålt(metrikker, vilkårsgrunnlag)
         }
     }.describe {
         tag("vilkarsgrunnlag")
@@ -73,6 +72,15 @@ private fun uuidOrNull(verdi: String): UUID? =
     } catch (_: IllegalArgumentException) {
         null
     }
+
+/** Slår opp i hele vilkårsgrunnlagshistorikken, også grunnlag som ingen periode i Speil bruker. */
+private fun Person.vilkårsgrunnlag(vilkårsgrunnlagId: UUID): Vilkårsgrunnlag? {
+    val alder = alderDto()
+    return VilkårsgrunnlagBuilder(vilkårsgrunnlagHistorikkDto(), AlderDTO(alder.fødselsdato, alder.dødsdato))
+        .build()
+        .finn(vilkårsgrunnlagId)
+        ?.toDTO(refusjonsopplysningerFraBehandlinger = emptyList())
+}
 
 internal fun Vilkårsgrunnlag.tilApi(id: UUID): ApiVilkarsgrunnlag =
     when (this) {

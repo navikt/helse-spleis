@@ -150,10 +150,10 @@ internal class IVilkårsgrunnlagHistorikk(
     internal fun inngårIkkeISammenligningsgrunnlag(organisasjonsnummer: String) =
         vilkårsgrunnlagIBruk.all { (_, a) -> a.inngårIkkeISammenligningsgrunnlag(organisasjonsnummer) }
 
-    internal fun finnSpleisVilkårsgrunnlag(vilkårsgrunnlagId: UUID): ISpleisGrunnlag? =
-        tilgjengeligeVilkårsgrunnlag.firstNotNullOf { elementer ->
-            elementer[vilkårsgrunnlagId]
-        } as? ISpleisGrunnlag
+    internal fun finnSpleisVilkårsgrunnlag(vilkårsgrunnlagId: UUID): ISpleisGrunnlag? = checkNotNull(finn(vilkårsgrunnlagId)) as? ISpleisGrunnlag
+
+    internal fun finn(vilkårsgrunnlagId: UUID): IVilkårsgrunnlag? =
+        tilgjengeligeVilkårsgrunnlag.firstNotNullOfOrNull { elementer -> elementer[vilkårsgrunnlagId] }
 
     internal fun arbeidsgivere() =
         vilkårsgrunnlagIBruk
@@ -181,11 +181,7 @@ internal class IVilkårsgrunnlagHistorikk(
         }
 
     internal fun leggIBøtta(vilkårsgrunnlagId: UUID): IVilkårsgrunnlag =
-        vilkårsgrunnlagIBruk.getOrPut(vilkårsgrunnlagId) {
-            tilgjengeligeVilkårsgrunnlag.firstNotNullOf { elementer ->
-                elementer[vilkårsgrunnlagId]
-            }
-        }
+        vilkårsgrunnlagIBruk.getOrPut(vilkårsgrunnlagId) { checkNotNull(finn(vilkårsgrunnlagId)) }
 
     internal fun leggRefusjonsopplysningerIBøtta(
         vilkårsgrunnlagId: UUID,

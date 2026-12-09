@@ -14,7 +14,6 @@ import no.nav.helse.januar
 import no.nav.helse.mars
 import no.nav.helse.spleis.AbstractPersonressursTest
 import no.nav.helse.spleis.Applikasjonsservere.BlackboxTestContext
-import no.nav.helse.spleis.alleSnapshotdeler
 import no.nav.helse.spleis.assertApiMetrikker
 import no.nav.helse.spleis.assertStørrelsesmetrikker
 import no.nav.helse.spleis.saksbehandlertoken
@@ -27,6 +26,7 @@ import org.skyscreamer.jsonassert.JSONCompareMode.LENIENT
 import org.skyscreamer.jsonassert.JSONCompareMode.STRICT
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
     @Test
@@ -168,6 +168,28 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
     }
 
     @Test
+    fun `vilkårsgrunnlag som ingen periode bruker, kan hentes med id-en sin`() {
+        tilGodkjenning(1.januar, 31.januar)
+        val opprinnelig = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Spleis>().single()
+        håndterSkjønnsmessigFastsettelse(1.januar, listOf(OverstyrtArbeidsgiveropplysning(a1, 50000.månedlig)))
+        val ubrukt = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Spleis>().single { it.vilkårsgrunnlagId != opprinnelig.vilkårsgrunnlagId }
+        håndterSkjønnsmessigFastsettelse(1.januar, listOf(OverstyrtArbeidsgiveropplysning(a1, 52000.månedlig)))
+        håndterYtelserTilGodkjenning()
+        assertFalse(ubrukt.vilkårsgrunnlagId in speilApi().vilkårsgrunnlag, "forutsetter at ingen periode i Speil bruker grunnlaget")
+
+        medApp { personPseudoId ->
+            val response = hentVilkårsgrunnlag(personPseudoId, ubrukt.vilkårsgrunnlagId)
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            JSONAssert.assertEquals(
+                """{ "id": "${ubrukt.vilkårsgrunnlagId}", "beregningsgrunnlag": "600000.0", "skjonnsmessigFastsattAarlig": 600000.0 }""",
+                response.bodyAsText(),
+                LENIENT,
+            )
+        }
+    }
+
+    @Test
     fun `ukjent vilkårsgrunnlag gir 404 med problem details`() {
         nyttVedtak(1.januar, 31.januar)
         val ukjentId = UUID.randomUUID()
@@ -257,7 +279,7 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
     }
 
     @Test
-    fun `publiserer tid og allokering for hvert steg`() {
+    fun `publiserer tid og allokering for hvert steg uten å hente spekemat eller bygge snapshotet`() {
         nyttVedtak(1.januar, 31.januar)
         val vilkårsgrunnlag = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Spleis>().single()
 
@@ -267,21 +289,13 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
             assertApiMetrikker(
                 meterRegistry,
                 ressurs = "vilkarsgrunnlag",
-                operasjoner =
-                    setOf(
-                        "hent_person",
-                        "hent_spekemat",
-                        "deserialiser_person",
-                        "bygg_snapshot",
-                        "map_til_api",
-                        "serialiser_svar",
-                    ),
+                operasjoner = setOf("hent_person", "deserialiser_person", "map_til_api", "serialiser_svar"),
             )
         }
     }
 
     @Test
-    fun `publiserer størrelsen på personen, snapshotet og svaret`() {
+    fun `publiserer størrelsen på personen og svaret`() {
         nyttVedtak(1.januar, 31.januar)
         val vilkårsgrunnlag = vilkårsgrunnlag<VilkårsgrunnlagUtDto.Spleis>().single()
 
@@ -291,8 +305,7 @@ internal class VilkarsgrunnlagApiTest : AbstractPersonressursTest() {
             assertStørrelsesmetrikker(
                 meterRegistry,
                 ressurs = "vilkarsgrunnlag",
-                metrikker = setOf("spleis_api_person_json_bytes", "spleis_api_snapshot_storrelse", "spleis_api_svar_bytes"),
-                deler = alleSnapshotdeler,
+                metrikker = setOf("spleis_api_person_json_bytes", "spleis_api_svar_bytes"),
             )
         }
     }
