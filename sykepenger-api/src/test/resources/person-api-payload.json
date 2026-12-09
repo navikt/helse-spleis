@@ -448,6 +448,7 @@
                             "periodetype": "Forstegangsbehandling",
                             "erForkastet": false,
                             "opprettet": "2018-01-01T00:00:00",
+                            "behandlingLukket": "2018-01-01T00:00:00Z",
                             "vedtaksperiodeId": "00000000-0000-0000-0000-000000000000",
                             "periodetilstand": "Utbetalt",
                             "skjaeringstidspunkt": "2018-01-01",

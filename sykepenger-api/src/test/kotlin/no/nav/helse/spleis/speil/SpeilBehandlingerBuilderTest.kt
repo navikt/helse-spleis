@@ -5,11 +5,11 @@ import no.nav.helse.april
 import no.nav.helse.august
 import no.nav.helse.desember
 import no.nav.helse.dto.InntektDto
-import no.nav.helse.dto.PeriodeDto
 import no.nav.helse.dto.InntektbeløpDto.DagligDouble
 import no.nav.helse.dto.InntektbeløpDto.DagligInt
 import no.nav.helse.dto.InntektbeløpDto.MånedligDouble
 import no.nav.helse.dto.InntektbeløpDto.Årlig
+import no.nav.helse.dto.PeriodeDto
 import no.nav.helse.dto.serialisering.SelvstendigFaktaavklartInntektUtDto.PensjonsgivendeInntektDto
 import no.nav.helse.erHelg
 import no.nav.helse.februar
@@ -59,11 +59,11 @@ import no.nav.helse.spleis.speil.dto.Tidslinjeperiodetype.FORLENGELSE
 import no.nav.helse.spleis.speil.dto.Tidslinjeperiodetype.FØRSTEGANGSBEHANDLING
 import no.nav.helse.spleis.speil.dto.UberegnetPeriode
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus
-import no.nav.helse.spleis.speil.dto.UtbetalingstidslinjedagType
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.GodkjentUtenUtbetaling
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.IkkeGodkjent
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.Overført
 import no.nav.helse.spleis.speil.dto.Utbetalingstatus.Ubetalt
+import no.nav.helse.spleis.speil.dto.UtbetalingstidslinjedagType
 import no.nav.helse.spleis.speil.dto.Utbetalingtype
 import no.nav.helse.spleis.speil.dto.Utbetalingtype.ANNULLERING
 import no.nav.helse.spleis.speil.dto.Utbetalingtype.REVURDERING
@@ -80,12 +80,95 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDate.EPOCH
+import java.time.LocalDateTime
 import java.time.Year
+import java.time.ZoneId
 import java.util.UUID
 
 internal class SpeilBehandlingerBuilderTest : AbstractSpeilBuilderTest() {
+    @Test
+    fun `åpen behandling er ikke lukket`() {
+        tilGodkjenning(1.januar, 31.januar)
+        generasjoner {
+            0.generasjon {
+                beregnetPeriode(0) medTilstand TilGodkjenning lukket null
+            }
+        }
+    }
+
+    @Test
+    fun `behandlingen er lukket når vedtaket er fattet, før utbetalingen er ferdig`() {
+        tilGodkjenning(1.januar, 31.januar)
+        val førGodkjenning = nåIOsloTid()
+        håndterUtbetalingsgodkjenning()
+        val etterGodkjenning = nåIOsloTid()
+        generasjoner {
+            0.generasjon {
+                beregnetPeriode(0) medTilstand TilUtbetaling lukketMellom (førGodkjenning to etterGodkjenning)
+            }
+        }
+    }
+
+    @Test
+    fun `utbetalt behandling er lukket da vedtaket ble fattet`() {
+        tilGodkjenning(1.januar, 31.januar)
+        val førGodkjenning = nåIOsloTid()
+        håndterUtbetalingsgodkjenning()
+        val etterGodkjenning = nåIOsloTid()
+        håndterUtbetalt()
+        generasjoner {
+            0.generasjon {
+                beregnetPeriode(0) medTilstand Utbetalt lukketMellom (førGodkjenning to etterGodkjenning)
+            }
+        }
+    }
+
+    @Test
+    fun `behandling avsluttet uten vedtak er lukket`() {
+        val førSøknad = nåIOsloTid()
+        håndterSøknad(1.januar til 10.januar)
+        val etterSøknad = nåIOsloTid()
+        generasjoner {
+            0.generasjon {
+                uberegnetPeriode(0) medTilstand IngenUtbetaling lukketMellom (førSøknad to etterSøknad)
+            }
+        }
+    }
+
+    @Test
+    fun `forkastet behandling er lukket`() {
+        nyttVedtak(1.januar, 31.januar)
+        val førForkasting = nåIOsloTid()
+        håndterAnnullerUtbetaling()
+        håndterUtbetalt()
+        val etterForkasting = nåIOsloTid()
+        generasjoner {
+            0.generasjon {
+                annullertPeriode(0) medTilstand Annullert forkastet true lukketMellom (førForkasting to etterForkasting)
+            }
+        }
+    }
+
+    @Test
+    fun `endring mens perioden er til utbetaling lukker ikke den nye behandlingen`() {
+        tilGodkjenning(1.januar, 31.januar)
+        val førGodkjenning = nåIOsloTid()
+        håndterUtbetalingsgodkjenning()
+        val etterGodkjenning = nåIOsloTid()
+        håndterOverstyrTidslinje(listOf(ManuellOverskrivingDag(31.januar, Dagtype.Feriedag)))
+        generasjoner {
+            0.generasjon {
+                uberegnetPeriode(0) lukket null
+            }
+            1.generasjon {
+                beregnetPeriode(0) lukketMellom (førGodkjenning to etterGodkjenning)
+            }
+        }
+    }
+
     @Test
     fun `mapper annullerte utbetalinger på beregnede annullerte perioder`() {
         nyttVedtak(1.januar, 31.januar)
@@ -2898,6 +2981,19 @@ internal class SpeilBehandlingerBuilderTest : AbstractSpeilBuilderTest() {
                 "Forventet å finne vilkårsgrunnlag for periode"
             }
 
+        infix fun <T : SpeilTidslinjeperiode> T.lukket(forventet: Instant?): T {
+            assertEquals(forventet, mapTidslinjeperiode(this, emptyList()).behandlingLukket)
+            return this
+        }
+
+        infix fun <T : SpeilTidslinjeperiode> T.lukketMellom(tidsrom: Pair<Instant, Instant>): T {
+            val lukket = mapTidslinjeperiode(this, emptyList()).behandlingLukket
+            assertTrue(lukket != null && lukket in tidsrom.first..tidsrom.second) {
+                "Forventet behandlingLukket mellom ${tidsrom.first} og ${tidsrom.second}, var $lukket"
+            }
+            return this
+        }
+
         infix fun <T : SpeilTidslinjeperiode> T.forkastet(forkastet: Boolean): T {
             assertEquals(forkastet, this.erForkastet)
             return this
@@ -2967,3 +3063,6 @@ internal class SpeilBehandlingerBuilderTest : AbstractSpeilBuilderTest() {
         ).apply(block)
     }
 }
+
+// Spleis stempler med LocalDateTime.now(), så vinduet må tolkes som Oslo-tid slik snapshotet gjør
+private fun nåIOsloTid(): Instant = LocalDateTime.now().atZone(ZoneId.of("Europe/Oslo")).toInstant()

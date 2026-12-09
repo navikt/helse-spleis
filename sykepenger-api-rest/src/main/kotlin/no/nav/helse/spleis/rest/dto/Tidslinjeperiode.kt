@@ -3,6 +3,7 @@ package no.nav.helse.spleis.rest.dto
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
@@ -195,6 +196,7 @@ sealed interface ApiTidslinjeperiode {
     val inntektstype: ApiInntektstype
     val erForkastet: Boolean
     val opprettet: LocalDateTime
+    val behandlingLukket: Instant?
     val vedtaksperiodeId: UUID
     val periodetilstand: ApiPeriodetilstand
     val skjaeringstidspunkt: LocalDate
@@ -213,6 +215,7 @@ data class ApiUberegnetPeriode(
     override val periodetype: ApiPeriodetype,
     override val erForkastet: Boolean,
     override val opprettet: LocalDateTime,
+    override val behandlingLukket: Instant?,
     override val vedtaksperiodeId: UUID,
     override val periodetilstand: ApiPeriodetilstand,
     override val skjaeringstidspunkt: LocalDate,
@@ -234,6 +237,7 @@ data class ApiBeregnetPeriode(
     override val periodetype: ApiPeriodetype,
     override val erForkastet: Boolean,
     override val opprettet: LocalDateTime,
+    override val behandlingLukket: Instant?,
     override val vedtaksperiodeId: UUID,
     override val periodetilstand: ApiPeriodetilstand,
     override val skjaeringstidspunkt: LocalDate,

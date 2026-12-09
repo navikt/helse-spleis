@@ -13,6 +13,7 @@ import no.nav.helse.spleis.speil.dto.SpeilTidslinjeperiode.Companion.utledPeriod
 import no.nav.helse.spleis.speil.merge
 import no.nav.helse.økonomi.Inntekt.Companion.daglig
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.*
 
@@ -82,6 +83,8 @@ internal class SpeilGenerasjonerBuilder(
         }
     }
 
+    private fun BehandlingUtDto.lukket() = (vedtakFattet ?: avsluttet)?.atZone(ZoneId.of("Europe/Oslo"))?.toInstant()
+
     private fun mapTilInfotrygdperiode(
         vedtaksperiode: VedtaksperiodeUtDto,
         forrigePeriode: SpeilTidslinjeperiode?,
@@ -117,6 +120,7 @@ internal class SpeilGenerasjonerBuilder(
             periodetype = Tidslinjeperiodetype.FØRSTEGANGSBEHANDLING, // feltet gir ikke mening for uberegnede perioder
             erForkastet = erForkastet,
             opprettet = generasjon.endringer.first().tidsstempel,
+            behandlingLukket = generasjon.lukket(),
             oppdatert = sisteEndring.tidsstempel,
             skjæringstidspunkt = vedtaksperiode.skjæringstidspunkt,
             hendelser = dokumenterTilOgMedDenneGenerasjonen(vedtaksperiode, generasjon),
@@ -196,6 +200,7 @@ internal class SpeilGenerasjonerBuilder(
             erForkastet = false,
             periodetype = Tidslinjeperiodetype.FØRSTEGANGSBEHANDLING, // TODO: fikse
             opprettet = vedtaksperiode.opprettet,
+            behandlingLukket = generasjon.lukket(),
             behandlingOpprettet = generasjon.endringer.first().tidsstempel,
             oppdatert = vedtaksperiode.oppdatert,
             periodetilstand = utledePeriodetilstand(vedtaksperiode.tilstand, generasjon.tilstand, utbetalingstidslinje),
@@ -250,6 +255,7 @@ internal class SpeilGenerasjonerBuilder(
             fom = sisteEndring.periode.fom,
             tom = sisteEndring.periode.tom,
             opprettet = generasjon.endringer.first().tidsstempel,
+            behandlingLukket = generasjon.lukket(),
             // feltet gir ikke mening for annullert periode:
             vilkår =
                 BeregnetPeriode.Vilkår(

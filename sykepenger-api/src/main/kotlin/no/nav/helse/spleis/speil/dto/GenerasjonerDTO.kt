@@ -7,6 +7,7 @@ import no.nav.helse.dto.serialisering.SelvstendigFaktaavklartInntektUtDto
 import no.nav.helse.spleis.speil.builders.ISpleisGrunnlag
 import no.nav.helse.spleis.speil.builders.IVilkårsgrunnlagHistorikk
 import no.nav.helse.spleis.speil.dto.Periodetilstand.IngenUtbetaling
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -63,6 +64,7 @@ sealed class SpeilTidslinjeperiode : Comparable<SpeilTidslinjeperiode> {
     abstract val periodetype: Tidslinjeperiodetype
     abstract val erForkastet: Boolean
     abstract val opprettet: LocalDateTime
+    abstract val behandlingLukket: Instant?
     abstract val oppdatert: LocalDateTime
     abstract val periodetilstand: Periodetilstand
     abstract val skjæringstidspunkt: LocalDate
@@ -116,6 +118,7 @@ data class UberegnetPeriode(
     override val periodetype: Tidslinjeperiodetype, // feltet gir ikke mening for uberegnede perioder
     override val erForkastet: Boolean,
     override val opprettet: LocalDateTime,
+    override val behandlingLukket: Instant?,
     override val oppdatert: LocalDateTime,
     override val periodetilstand: Periodetilstand,
     override val skjæringstidspunkt: LocalDate,
@@ -151,6 +154,7 @@ data class BeregnetPeriode(
     override val erForkastet: Boolean, // feltet trengs ikke i speil
     override val periodetype: Tidslinjeperiodetype,
     override val opprettet: LocalDateTime,
+    override val behandlingLukket: Instant?,
     val behandlingOpprettet: LocalDateTime,
     override val oppdatert: LocalDateTime,
     override val periodetilstand: Periodetilstand,
@@ -214,6 +218,7 @@ data class AnnullertPeriode(
     override val fom: LocalDate,
     override val tom: LocalDate,
     override val opprettet: LocalDateTime,
+    override val behandlingLukket: Instant?,
     val vilkår: BeregnetPeriode.Vilkår, // feltet gir ikke mening for annullert periode
     val beregnet: LocalDateTime,
     override val oppdatert: LocalDateTime,
