@@ -7,6 +7,7 @@ import no.nav.helse.dto.deserialisering.ArbeidsgiverInnDto
 import no.nav.helse.dto.deserialisering.YrkesaktivitetstypeDto
 import no.nav.helse.dto.serialisering.ArbeidsgiverUtDto
 import no.nav.helse.dto.serialisering.FeriepengeUtDto
+import no.nav.helse.dto.serialisering.GjeldendeRefusjonUtDto
 import no.nav.helse.dto.serialisering.UbrukteRefusjonsopplysningerUtDto
 import no.nav.helse.erHelg
 import no.nav.helse.etterlevelse.Regelverkslogg
@@ -1292,6 +1293,21 @@ internal class Yrkesaktivitet private constructor(
         vedtaksperioder.filter(SAMME_ARBEIDSGIVERPERIODE(this, arbeidsgiverperiode))
 
     internal fun vedtaksperioderEtter(dato: LocalDate) = vedtaksperioder.filter { it.slutterEtter(dato) }
+
+    internal fun gjeldendeRefusjonDto() =
+        GjeldendeRefusjonUtDto(
+            organisasjonsnummer = organisasjonsnummer,
+            vedtaksperioder =
+                vedtaksperioder.map { vedtaksperiode ->
+                    val refusjonstidslinje =
+                        if (vedtaksperiode === vedtaksperioder.last()) {
+                            vedtaksperiode.hensyntattUbrukteRefusjonsopplysninger(ubrukteRefusjonsopplysninger)
+                        } else {
+                            vedtaksperiode.refusjonstidslinje
+                        }
+                    GjeldendeRefusjonUtDto.Vedtaksperiode(vedtaksperiode.skjæringstidspunkt, refusjonstidslinje.dto())
+                },
+        )
 
     internal fun dto(nestemann: Vedtaksperiode?): ArbeidsgiverUtDto {
         val vedtaksperioderDto = vedtaksperioder.map { it.dto(nestemann) }

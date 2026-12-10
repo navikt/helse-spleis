@@ -535,13 +535,32 @@ internal class SpeilGenerasjonerBuilder(
     companion object {
         /** Refusjonsopplysningene fra siste behandling på hver aktive vedtaksperiode, samlet per skjæringstidspunkt. */
         internal fun gjeldendeRefusjonsopplysninger(arbeidsgiver: ArbeidsgiverUtDto): Map<LocalDate, IArbeidsgiverrefusjon> =
-            arbeidsgiver.vedtaksperioder
-                .groupBy { it.skjæringstidspunkt }
-                .tilRefusjonstidslinjer(arbeidsgiver.ubrukteRefusjonsopplysninger)
+            gjeldendeRefusjonsopplysninger(
+                GjeldendeRefusjonUtDto(
+                    organisasjonsnummer = arbeidsgiver.organisasjonsnummer,
+                    vedtaksperioder =
+                        arbeidsgiver.vedtaksperioder.map { periode ->
+                            val sisteBehandling = periode.behandlinger.behandlinger.last()
+                            GjeldendeRefusjonUtDto.Vedtaksperiode(
+                                skjæringstidspunkt = periode.skjæringstidspunkt,
+                                refusjonstidslinje =
+                                    mapRefusjonstidslinje(
+                                        arbeidsgiver.ubrukteRefusjonsopplysninger,
+                                        sisteBehandling.id,
+                                        sisteBehandling.endringer.last().refusjonstidslinje,
+                                    ),
+                            )
+                        },
+                ),
+            )
+
+        internal fun gjeldendeRefusjonsopplysninger(refusjon: GjeldendeRefusjonUtDto): Map<LocalDate, IArbeidsgiverrefusjon> =
+            refusjon.vedtaksperioder
+                .groupBy({ it.skjæringstidspunkt }, { it.refusjonstidslinje })
                 .slåSammenSammenhengendeRefusjonstidslinjer()
                 .tilRefusjonselementerUtenGapOgÅpenHale()
                 .mapValues { (_, refusjonselementer) ->
-                    IArbeidsgiverrefusjon(arbeidsgiver.organisasjonsnummer, refusjonselementer)
+                    IArbeidsgiverrefusjon(refusjon.organisasjonsnummer, refusjonselementer)
                 }
 
         private fun mapRefusjonstidslinje(
@@ -551,20 +570,6 @@ internal class SpeilGenerasjonerBuilder(
         ): BeløpstidslinjeDto {
             if (ubrukteRefusjonsopplysninger.sisteBehandlingId != behandlingId) return refusjonstidslinje
             return ubrukteRefusjonsopplysninger.sisteRefusjonstidslinje!!
-        }
-
-        private fun Map<LocalDate, List<VedtaksperiodeUtDto>>.tilRefusjonstidslinjer(
-            ubrukteRefusjonsopplysninger: UbrukteRefusjonsopplysningerUtDto,
-        ) = mapValues { (_, perioder) ->
-            perioder.map { periode ->
-                periode.behandlinger.behandlinger.last().let { sisteBehandling ->
-                    mapRefusjonstidslinje(
-                        ubrukteRefusjonsopplysninger,
-                        sisteBehandling.id,
-                        sisteBehandling.endringer.last().refusjonstidslinje,
-                    )
-                }
-            }
         }
 
         private fun Map<LocalDate, List<BeløpstidslinjeDto>>.slåSammenSammenhengendeRefusjonstidslinjer() =

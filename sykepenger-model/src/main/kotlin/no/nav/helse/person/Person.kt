@@ -1057,6 +1057,8 @@ class Person private constructor(
 
     fun alderDto() = alder.dto()
 
+    fun gjeldendeRefusjonDto() = yrkesaktiviteter.map { it.gjeldendeRefusjonDto() }
+
     fun dto() =
         PersonUtDto(
             fødselsnummer = personidentifikator.toString(),

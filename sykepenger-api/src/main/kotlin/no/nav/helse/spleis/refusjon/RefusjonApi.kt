@@ -9,6 +9,7 @@ import io.ktor.server.routing.openapi.describe
 import io.ktor.utils.io.ExperimentalKtorApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import no.nav.helse.person.Person
 import no.nav.helse.spleis.ApiMetrikker
 import no.nav.helse.spleis.ApiProblemDetails
 import no.nav.helse.spleis.Operasjon
@@ -43,11 +44,11 @@ internal fun Route.refusjonApi(
         val fødselsnummer = call.fødselsnummer.value
         val refusjoner =
             withContext(Dispatchers.IO) {
-                hentRefusjoner(personDao, fødselsnummer, metrikker)[skjæringstidspunkt]
+                val person = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker) ?: return@withContext null
+                metrikker.mål(Operasjon.MAP_TIL_API) { person.refusjoner(skjæringstidspunkt)?.map { it.tilApi() } }
             } ?: return@get call.respondProblem(HttpStatusCode.NotFound, "Ikke funnet", "Fant ikke sykefraværstilfellet")
         withContext(Dispatchers.IO) {
-            val svar = metrikker.mål(Operasjon.MAP_TIL_API) { refusjoner.map { it.tilApi() } }
-            call.respondMålt(metrikker, svar)
+            call.respondMålt(metrikker, refusjoner)
         }
     }.describe {
         tag("refusjon")
@@ -68,20 +69,10 @@ internal fun Route.refusjonApi(
     }
 }
 
-private fun hentRefusjoner(
-    personDao: PersonDao,
-    fødselsnummer: String,
-    metrikker: ApiMetrikker,
-): Map<LocalDate, List<IArbeidsgiverrefusjon>> {
-    val person = hentOgGjenopprettPerson(personDao, fødselsnummer, metrikker) ?: return emptyMap()
-    return metrikker.mål(Operasjon.BYGG_SNAPSHOT) {
-        person
-            .dto()
-            .arbeidsgivere
-            .flatMap { SpeilGenerasjonerBuilder.gjeldendeRefusjonsopplysninger(it).entries }
-            .groupBy({ it.key }, { it.value })
-    }
-}
+private fun Person.refusjoner(skjæringstidspunkt: LocalDate): List<IArbeidsgiverrefusjon>? =
+    gjeldendeRefusjonDto()
+        .mapNotNull { SpeilGenerasjonerBuilder.gjeldendeRefusjonsopplysninger(it)[skjæringstidspunkt] }
+        .takeIf { it.isNotEmpty() }
 
 private fun datoOrNull(verdi: String): LocalDate? =
     try {
