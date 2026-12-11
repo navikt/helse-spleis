@@ -19,7 +19,7 @@ permissions:
 jobs:
   deploy-dev:
     name: Deploy til dev
-    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@b34afa2e28c72e92d6c3ef2f9607f982b0a8283f # v1.0.14
+    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@47784a8baa4d31b365ea698ed331078136b80818 # v1.0.16
     with:
       manifest: .nais/teknisk.v1.yaml
       environment: dev-gcp
@@ -30,7 +30,7 @@ jobs:
 
   deploy-prod:
     name: Deploy til prod
-    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@b34afa2e28c72e92d6c3ef2f9607f982b0a8283f # v1.0.14
+    uses: navikt/sykepenger-github-workflows/.github/workflows/deploy-v2.yml@47784a8baa4d31b365ea698ed331078136b80818 # v1.0.16
     with:
       manifest: .nais/teknisk.v1.yaml
       environment: prod-gcp
