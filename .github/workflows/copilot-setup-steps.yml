@@ -19,6 +19,6 @@ jobs:
       contents: read
 
     steps:
-      - uses: navikt/sykepenger-github-workflows/.github/actions/copilot-setup-steps@b34afa2e28c72e92d6c3ef2f9607f982b0a8283f # v1.0.14
+      - uses: navikt/sykepenger-github-workflows/.github/actions/copilot-setup-steps@47784a8baa4d31b365ea698ed331078136b80818 # v1.0.16
         with:
           kotlin: true
